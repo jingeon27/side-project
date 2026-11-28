@@ -42,5 +42,16 @@
     "message": "오늘은 점수보다 고생했다는 말을 먼저 듣고 싶어.",
     "alternative": "오늘 듣고 싶은 말을 나에게 한 문장 써주기",
     "image": "/images/seongjeokpyo-nal.webp"
+  },
+  {
+    "slug": "hyeongwan-bul",
+    "title": "엄마, 오늘은 내가 켰어",
+    "topic": "admission",
+    "hook": "야자가 끝나고 집에 도착했는데, 어두운 계단에서 열쇠가 손에서 빠졌다.",
+    "description": "사주에서 정화(丁火)는 가까운 자리를 밝히는 등불에 빗댑니다. 엄마가 발밑을 밝혀 준 다음 날, 딸도 늦게 퇴근하는 엄마를 위해 먼저 현관 불을 켰어요.",
+    "action": "늦게 오는 가족을 위해 현관 불 켜 두기",
+    "message": "엄마, 오늘은 내가 불 켜 뒀어. 계단 조심해서 올라와.",
+    "alternative": "늦는 가족에게 조심히 오라는 말 한 줄 보내기",
+    "image": "/images/hyeongwan-bul.webp"
   }
 ]

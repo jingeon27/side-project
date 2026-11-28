@@ -367,5 +367,98 @@
         "endcard": 0.57
       }
     ]
+  },
+  "hyeongwan-bul": {
+    "narrator": "ko-casual-female",
+    "cover": "엄마, 오늘은 내가 켰어",
+    "intro": "엄마, 오늘은\n내가 켰어",
+    "tonic": 52,
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "공동 계단의 긴 여백"
+      },
+      {
+        "at": 6.3,
+        "mode": "tap",
+        "note": "빛이 켜진 계단"
+      },
+      {
+        "at": 8.1,
+        "mode": "silence",
+        "note": "열쇠를 주운 뒤 조용해진 집"
+      },
+      {
+        "at": 25.0,
+        "mode": "resolve",
+        "note": "엄마와 눈이 마주치고 난 뒤"
+      }
+    ],
+    "shots": [
+      {
+        "seconds": 6,
+        "art": 1,
+        "focus": [0.52, 1],
+        "heading": "어두운 계단",
+        "voice": "엄마, 불 좀 켜 줘. 열쇠가 안 보여.",
+        "caption": "엄마, 불 좀 켜 줘.\n열쇠가 안 보여.",
+        "voiceLead": 0.8,
+        "visual": "야간자율학습을 마친 수험생이 오래된 집의 어두운 공동 계단에서 열쇠를 떨어뜨린다. 어두워 바로 찾지 못한다.",
+        "motion": {
+          "seed": 5179,
+          "duration": 5,
+          "tiling": "aggressive",
+          "prompt": "A continuous locked camera shot of this dark, hand painted Korean gouache storyboard. The tired high school senior in navy uniform and cream backpack pauses and lowers her gaze toward the floor in search of the tiny fallen keys. Her posture leans a little closer but she stays at the closed door. Preserve wardrobe, backpack, low evening illumination, railing and objects. Keep the existing keys on the same step if visible. Very small natural motion. No edit, no flicker, no lights turning on, no new subjects, no moving the keys, no text."
+        }
+      },
+      {
+        "seconds": 5,
+        "art": 2,
+        "focus": [0.51, 0.53],
+        "heading": "발밑이 보일 때",
+        "visual": "문 안쪽 엄마가 스위치를 켠 직후. 계단에 따뜻한 불빛이 닿고, 딸이 밝아진 발밑에서 열쇠를 줍는다."
+      },
+      {
+        "seconds": 9,
+        "art": 3,
+        "focus": [0.48, 0.5],
+        "heading": "정화의 등불",
+        "voice": "정화는 가까운 자리를 밝히는 등불. 어젯밤 현관 불이 떠올랐다.",
+        "caption": "정화(丁火)는 가까운 자리를 밝히는 등불\n어젯밤 현관 불이 떠올랐다",
+        "voiceLead": 0.6,
+        "visual": "수험생이 책상에서 사주를 읽다 고개를 들어 방문 너머 현관 쪽 불빛을 본다.",
+        "insert": {
+          "kind": "paper",
+          "label": "사주에서 읽은 비유",
+          "text": "정화(丁火)",
+          "from": 0.08,
+          "until": 0.42
+        }
+      },
+      {
+        "seconds": 10,
+        "art": 4,
+        "focus": [0.52, 0.5],
+        "heading": "이번에는 먼저",
+        "voice": "엄마, 오늘은 내가 켰어.",
+        "caption": "엄마, 오늘은 내가 켰어.",
+        "voiceLead": 2.05,
+        "visual": "다른 날 밤. 딸이 미리 켜 둔 현관 불 아래에서, 늦게 퇴근해 돌아온 엄마와 딸의 눈이 마주친다.",
+        "insert": {
+          "kind": "notice",
+          "text": "다음 날 밤",
+          "from": 0.03,
+          "until": 0.175
+        },
+        "endcard": 0.61,
+        "motion": {
+          "seed": 9271,
+          "duration": 5,
+          "tiling": "aggressive",
+          "prompt": "A continuous locked camera shot of this existing hand painted Korean gouache frame. Two people exchange a brief quiet glance; the mother in work clothes at the entrance gently looks up toward the daughter, and her expression softens slightly. Keep the two people distinct, keep their faces, clothing and the illuminated exterior stairway and old doorway consistent. Steady household lamp already on. No switching lights, cuts, movements of the camera, acting to camera, mouth movement, extra people, text, or new objects."
+        }
+      }
+    ]
   }
 }

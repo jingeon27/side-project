@@ -72,3 +72,22 @@ test('public topic links retain the browser URL and selected tab', async ({ page
   await expect(page.getByRole('heading', { name: '결과를 기다리는 부모의 7일' })).toBeVisible();
   await expect(shop.getByRole('link', { name: '부모용' })).toHaveAttribute('aria-current', 'page');
 });
+
+test('opens the new episode from the story gallery and exposes its action and preview', async ({
+  page,
+  request,
+}) => {
+  const episodeUrl = '/cards/hyeongwan-bul';
+  await page.goto('/stories');
+  const story = page.getByRole('link', { name: '엄마, 오늘은 내가 켰어' });
+  await expect(story).toHaveAttribute('href', episodeUrl);
+  await story.click();
+  await expect(page).toHaveURL(episodeUrl);
+  await expect(page.getByRole('heading', { name: '엄마, 오늘은 내가 켰어' })).toBeVisible();
+  await expect(page.getByText(/정화\(丁火\).*가까운 자리를 밝히는 등불/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: '늦게 오는 가족을 위해 현관 불 켜 두기' })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + episodeUrl);
+  const preview = await request.get('/images/cards/hyeongwan-bul.jpg');
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});

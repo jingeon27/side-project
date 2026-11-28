@@ -1,6 +1,6 @@
 # 사이드 프로젝트
 
-글로벌 게임 서비스 **Game Mate**와 사진 커뮤니티 **피식**을 개발하는 모노레포입니다. 각 서비스의 웹, API, 모바일 앱을 함께 관리하고, 만들면서 겪은 문제와 기술 선택은 블로그에 기록합니다.
+글로벌 게임 서비스 **Game Mate**, 사진 커뮤니티 **피식**, 사주와 맞춤 덕담 서비스 **덕담집**을 개발하는 모노레포입니다. 각 서비스의 웹, API, 모바일 앱을 함께 관리하고, 만들면서 겪은 문제와 기술 선택은 블로그에 기록합니다.
 
 ## 서비스
 
@@ -66,6 +66,12 @@ Game Mate와 피식 화면의 계정과 게시물은 예시 데이터입니다.
 
 두 서비스의 모바일 앱은 Expo WebView로 웹 화면을 공유합니다. 웹 배포와 앱스토어 배포는 각각 진행합니다.
 
+### 덕담집
+
+사주에서 오늘 해볼 일을 읽고, 맞춤 덕담을 엽서로 만들어 나누는 모바일 웹입니다. 사주극장의 창작 쇼츠와 회차별 카드도 볼 수 있습니다. 쇼츠는 매일 오전 9시와 오후 9시(KST) 제작합니다.
+
+[서비스 열기](https://deokdam.bambyul.com) | [실행과 제작](projects/deokdam/README.md)
+
 ### 개발 블로그
 
 서비스를 만들면서 겪은 문제와 선택한 이유를 한국어와 영어로 정리합니다. 글은 Git 기반 MDX로 관리하고, 별도 API나 데이터베이스 없이 Vercel에 배포합니다.
@@ -96,6 +102,7 @@ Game Mate와 피식의 API·웹, 블로그 웹을 함께 시작합니다. 서비
 | --------- | ---------------------------------------- | --------------------------------------------- | ------------------------------------------------------- |
 | Game Mate | `yarn workspace @side/game-feedback dev` | [localhost:3300/ko](http://localhost:3300/ko) | [설정 안내](projects/game-feedback/README.md#빠른-시작) |
 | 피식      | `yarn workspace @side/photo-contest dev` | [localhost:3200](http://localhost:3200)       | [설정 안내](projects/photo-contest/README.md#빠른-시작) |
+| 덕담집    | `yarn workspace @side/deokdam dev`       | [127.0.0.1:3460](http://127.0.0.1:3460)       | [설정 안내](projects/deokdam/README.md#실행)            |
 | 블로그    | `yarn workspace @side/blog dev`          | [localhost:3100/ko](http://localhost:3100/ko) | [설정 안내](projects/blog/README.md#빠른-시작)          |
 
 전체 실행은 일반 개발 모드를 사용합니다. Game Mate의 테스트 인증과 예시 콘텐츠가 필요하면 별도로 `yarn workspace @side/game-feedback dev:test`를 실행합니다. 피식은 개발 DB와 마이그레이션 준비가 필요하며, 두 서비스의 미디어 업로드는 로컬에서도 실제 AWS S3를 사용합니다. Ctrl+C 또는 서비스 프로세스의 종료는 전체 실행이 시작한 서버를 함께 정리하며, DB 중지는 각 프로젝트 명령을 따릅니다.
@@ -114,6 +121,7 @@ Game Mate와 피식의 API·웹, 블로그 웹을 함께 시작합니다. 서비
 projects/
   game-feedback/        # Game Mate: Next.js, NestJS REST, Expo
   photo-contest/        # 피식: Next.js, NestJS GraphQL, Expo
+  deokdam/              # 덕담집: Next.js, SQLite, 로컬 Qwen, 쇼츠
   blog/                 # 개발 기록: Next.js, 다국어 MDX
 packages/
   design-system/        # 공통 UI, 토큰, Storybook

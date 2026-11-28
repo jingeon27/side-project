@@ -41,3 +41,10 @@ projects/story-studio/shorts verify "$SHORTS_HOME/export-recut/$episode/short.mp
 - 첫 화면, 소품을 보여주는 장면, 웹 카드가 등장하기 전과 후를 모바일 크기로 확인한다. 얼굴과 손을 문구로 가리지 않고 카드의 행동 문장 끝까지 읽혀야 한다. 몸짓과 표정은 실제 MP4의 초반, 중간, 마지막에서 확인한다. 소리를 끄고도 메시지를 보낸 사람과 이야기가 달라진 계기를 짚을 수 있어야 한다.
 - 내레이션과 자막에서 숫자, 화자가 바뀌는 지점, 말끝을 확인한다. 음성 인식과 실제 재생을 구분하여 결과를 기록한다.
 - `short.mp4`, `cover.jpg`, `captions.srt`, `publish.md`를 전달한다. 공개할 때는 프로필 링크에 웹 주소와 회차를 연결한다. 시청자가 프로필에서 찾을 수 있도록 안내의 제목과 링크 이름을 맞춘다. [YouTube 링크 안내](https://support.google.com/youtube/answer/13748639?hl=ko) · [YouTube AI 사용 공개](https://support.google.com/youtube/answer/14328491?hl=ko)
+
+
+## 오전과 저녁 제작 기록
+
+매일 오전 9시와 오후 9시(Asia/Seoul)에 서로 다른 회차를 한 편씩 준비한다. 해당 날짜의 `daily/YYYY-MM-DD/0900/complete.json` 또는 `daily/YYYY-MM-DD/2100/complete.json`으로 제작 상태를 확인한다. 이미 네 파일과 완료 기록이 함께 있다면 그 회차를 사용한다. 두 시각의 완료 여부를 따로 확인한다.
+
+먼저 임시 작업 폴더에서 제작과 검수를 마친다. 실패한 컷은 `--shot`과 새 `--output`으로 다시 생성할 수 있다. 재시도에서는 확인이 끝난 원화와 클립을 이어서 사용한다. 해당 시간 폴더에 MP4, 표지, SRT, 게시 문구를 모두 두고 마지막에 `date`, `slot`, `timezone`, `slug`, `title`, `artifacts`를 담은 `complete.json`을 기록한다. 완료본은 보존한다. YouTube의 게시와 공개 범위는 별도 확인 단계에서 정한다.
