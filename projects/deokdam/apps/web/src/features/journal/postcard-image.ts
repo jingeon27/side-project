@@ -50,6 +50,7 @@ export interface IPostcardContent {
   message: string;
   art?: string;
   journal?: boolean;
+  custom?: boolean;
 }
 
 export async function createPostcard(content: IPostcardContent) {
@@ -75,7 +76,7 @@ export async function createPostcard(content: IPostcardContent) {
     .filter((part) => part.trim());
   const groups = paragraphs.map((line) => linesThatFit(context, line, textWidth));
   const artHeight = art ? 370 : 0;
-  const contentTop = artHeight + 164;
+  const contentTop = artHeight + (content.custom ? 132 : 164);
   const gap = content.journal ? 36 : 12;
   const groupHeights = groups.map((group) => group.length * lineHeight + gap);
   const footerY = contentTop + groupHeights.reduce((sum, n) => sum + n, 0) + 36;
@@ -100,12 +101,14 @@ export async function createPostcard(content: IPostcardContent) {
   }
 
   context.textBaseline = 'middle';
-  context.fillStyle = clay;
-  context.font = '700 30px ' + sans;
-  context.fillText(content.journal ? '기록장에서' : '이야기에서', inset, artHeight + 62);
+  if (!content.custom) {
+    context.fillStyle = clay;
+    context.font = '700 30px ' + sans;
+    context.fillText(content.journal ? '기록장에서' : '이야기에서', inset, artHeight + 62);
+  }
   context.fillStyle = ink;
   context.font = '700 46px ' + serif;
-  context.fillText(content.title, inset, artHeight + 115, width - 2 * inset);
+  context.fillText(content.title, inset, artHeight + (content.custom ? 72 : 115), width - 2 * inset);
   context.textBaseline = 'top';
   context.font = bodyFont;
   groups.reduce((y, group, index) => {

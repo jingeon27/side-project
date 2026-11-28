@@ -115,6 +115,8 @@ test('a guest composes and saves a postcard while each template keeps its own dr
   await expect(menu(page).getByRole('link', { name: '덕담' })).toHaveAttribute('aria-current', 'page');
   await expect(menu(page).locator('[aria-current]')).toHaveCount(1);
   await expect(page.getByRole('contentinfo')).toHaveCount(0);
+  await page.getByText('기존 덕담 문장 고르기', { exact: true }).click();
+  await page.getByRole('radio', { name: first.title }).check();
   const save = page.getByRole('button', { name: '덕담 만들기' });
   const savePosition = await save.boundingBox();
   if (!savePosition) throw new Error('The primary action must be visible with the editor');

@@ -31,3 +31,12 @@ it('keeps the message length, published episode and date within the journal cont
   );
   expect(activitySchema.safeParse({ ...stamp, date: '2026-02-31', page: message }).success).toBe(false);
 });
+
+it('keeps a custom message without storing its prompt or inventing an episode', () => {
+  const custom = { kind: 'message', text: '도시락을 챙겨 주셔서 고마워요.' };
+  expect(activitySchema.parse({ ...stamp, page: custom }).page).toEqual(custom);
+  expect(activitySchema.safeParse({ ...stamp, page: { ...custom, recipient: '엄마' } }).success).toBe(false);
+  expect(activitySchema.safeParse({ ...stamp, page: { ...custom, situation: '보내는 배경' } }).success).toBe(
+    false,
+  );
+});
