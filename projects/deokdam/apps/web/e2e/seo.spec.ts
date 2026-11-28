@@ -86,7 +86,9 @@ test('opens the new episode from the story gallery and exposes its action and pr
   await expect(page.getByRole('heading', { name: '엄마, 오늘은 내가 켰어' })).toBeVisible();
   await expect(page.getByText(/정화\(丁火\).*가까운 자리를 밝히는 등불/)).toBeVisible();
   await expect(page.getByRole('heading', { name: '늦게 오는 가족을 위해 현관 불 켜 두기' })).toBeVisible();
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + episodeUrl);
+  const canonical = page.locator('link[rel="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute('href', siteOrigin + episodeUrl);
   const preview = await request.get('/images/cards/hyeongwan-bul.jpg');
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
