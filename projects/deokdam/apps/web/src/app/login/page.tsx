@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { LoginButtons } from '@/features/account/AccountActions';
-import { localLoginEnabled, localTestAccounts } from '@/features/account/local-login';
 import { providerSchema, returnPath } from '@/features/account/navigation';
 import { oauthConfig } from '@/features/account/oauth';
 import { currentAccount } from '@/features/account/session';
@@ -45,21 +43,6 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
         <Link className="plain-link" href="/privacy">
           개인정보 안내
         </Link>
-        {localLoginEnabled(await headers()) && (
-          <section className="local-login-panel" aria-label="로컬 테스트 로그인">
-            <h2>로컬 테스트 로그인</h2>
-            <div>
-              {localTestAccounts.map((key) => (
-                <form key={key} action="/api/auth/local-login" method="post">
-                  <input type="hidden" name="next" value={next} />
-                  <button type="submit" name="account" value={key}>
-                    테스트 계정 {key}로 로그인
-                  </button>
-                </form>
-              ))}
-            </div>
-          </section>
-        )}
       </section>
     </main>
   );

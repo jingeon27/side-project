@@ -17,6 +17,14 @@ import {
   type TProvider,
 } from './navigation';
 
+function trackOAuthSession(
+  name: typeof event.SignInCompleted | typeof event.SignOutClicked,
+  value: TAccountProvider,
+) {
+  const provider = providerSchema.safeParse(value);
+  if (provider.success) track(name, { provider: provider.data });
+}
+
 function consumeLoginResult(sync: () => void) {
   const raw = document.cookie
     .split('; ')
@@ -25,7 +33,7 @@ function consumeLoginResult(sync: () => void) {
   const provider = accountProviderSchema.safeParse(raw);
   if (provider.success) {
     document.cookie = 'deokdam.login-result=; Max-Age=0; Path=/; SameSite=Lax';
-    if (provider.data !== 'local') track(event.SignInCompleted, { provider: provider.data });
+    trackOAuthSession(event.SignInCompleted, provider.data);
     if (location.pathname !== '/journal') sync();
   }
 }
@@ -73,9 +81,7 @@ export function SignOut({ provider }: { provider: TAccountProvider }) {
     <form
       method="post"
       action="/api/auth/logout"
-      onSubmit={() => {
-        if (provider !== 'local') track(event.SignOutClicked, { provider });
-      }}
+      onSubmit={() => trackOAuthSession(event.SignOutClicked, provider)}
       className="account-line"
     >
       <span>{providerNames[provider]} 계정으로 이용 중</span>

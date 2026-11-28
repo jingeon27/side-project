@@ -89,4 +89,18 @@ Google 웹 OAuth 클라이언트와 카카오 REST API 키 각각에 `/api/auth/
 
 계정·세션·기록은 `DEOKDAM_ACCOUNT_DB`에 저장한다. 로컬 기본값은 `.data/accounts.sqlite`, EC2는 영구 볼륨의 `/var/lib/deokdam/orders/accounts.sqlite`다. [구현 계획과 검증 기준](docs/account-and-reading-plan.md)에 사용자 흐름과 상태 관리 기준을 정리했다.
 
-로컬에서 `apps/web/.env.local`에 `DEOKDAM_LOCAL_LOGIN=1`을 두고 개발 서버의 [로그인 화면](http://127.0.0.1:3460/login)을 연다. 테스트 계정 A·B는 같은 서버 세션과 기록장을 사용해 계정 전환과 기기 간 열람을 확인할 수 있다. Playwright는 3461번 포트와 전용 DB를 쓴다. 운영 빌드에서 테스트 로그인 요청은 404로 응답한다.
+로컬 개발 서버에서 `apps/web/.env.local`에 `DEOKDAM_LOCAL_LOGIN=1`을 설정하면 `POST /api/auth/local-login`이 계정 A·B의 실제 세션 쿠키를 발급한다. 다음 요청으로 화면을 열지 않고 기록장 접근을 확인할 수 있다.
+
+```sh
+origin=http://127.0.0.1:3460
+jar=$(mktemp)
+curl -sS -o /dev/null -w '%{http_code}\n' -c "$jar" -H "Origin: $origin" \
+  --data 'account=A' "$origin/api/auth/local-login"   # 303
+curl -sS -o /dev/null -w '%{http_code}\n' -b "$jar" "$origin/api/journal"  # 200
+curl -sS -o /dev/null -w '%{http_code}\n' -b "$jar" -c "$jar" -H "Origin: $origin" \
+  -X POST "$origin/api/auth/logout"                  # 303
+curl -sS -o /dev/null -w '%{http_code}\n' -b "$jar" "$origin/api/journal"  # 401
+rm -f "$jar"
+```
+
+Playwright는 3461번 포트와 전용 DB를 사용한다. 같은 브라우저 컨텍스트의 `request.post`로 세션을 열면 해당 컨텍스트의 페이지에도 쿠키가 적용된다. 운영 빌드는 테스트 로그인 요청에 404로 응답한다.

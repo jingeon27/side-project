@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-export const localTestAccounts = ['A', 'B'] as const;
-export const localAccountSchema = z.enum(localTestAccounts);
+export const localAccountSchema = z.enum(['A', 'B']);
 
 export function loopbackOrigin(headers: Pick<Headers, 'get'>) {
   const host = headers.get('host') ?? '';
