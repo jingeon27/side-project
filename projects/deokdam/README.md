@@ -85,7 +85,7 @@ projects/story-studio/shorts render-story "$take/input" "$take/export"
 projects/story-studio/shorts verify "$take/export/short.mp4" --seconds 60
 ```
 
-검수를 마친 `short.mp4`, `cover.jpg`, `captions.srt`, `publish.md`는 한국 날짜와 제작 시간에 따라 `projects/deokdam/.data/shorts/daily/YYYY-MM-DD/0900/` 또는 `2100/`에 모은다. 네 파일이 준비된 뒤 날짜, 시간대, 제작 시각, 회차와 파일 경로를 담은 `complete.json`으로 제작 완료를 기록한다. 같은 날짜와 시각의 완료본은 재사용한다. 오전 완료 여부와 저녁 제작 여부는 각각 확인한다.
+검수를 마친 `short.mp4`, `cover.jpg`, `captions.srt`, `publish.md`는 한국 날짜와 제작 시간에 따라 `projects/deokdam/.data/shorts/daily/YYYY-MM-DD/0900/` 또는 `2100/`에 모은다. 네 파일이 준비된 뒤 `complete.json`에 날짜, 시간대, 제작 시각, 회차, 파일 경로와 `"format": "webtoon"`, `"durationSeconds": 60`을 기록한다. 같은 날짜와 시각의 완료본은 재사용한다. 오전 완료 여부와 저녁 제작 여부는 각각 확인한다.
 
 [덕담집 사주극장](https://www.youtube.com/@deokdam-saju)의 [공개 쇼츠 재생목록](https://www.youtube.com/playlist?list=PLdR732KbVakE)을 이야기 페이지에 연결했다. YouTube Studio에서 같은 목록에 쇼츠를 추가하면 웹 플레이어에도 나타난다. 다른 목록을 사용하려면 실행 환경의 `DEOKDAM_SHORTS_PLAYLIST_ID`를 지정한다. 개별 카드에 그 회차만 연결하려면 [회차 목록](apps/web/src/shared/episodes.json)에 `youtubeVideoId`를 추가한다. 영상의 공개 범위와 삽입 허용 여부를 확인한다. 플레이어는 열기 버튼을 눌렀을 때 YouTube의 개인정보 보호 강화 주소를 불러온다. [YouTube 동영상·재생목록 삽입](https://support.google.com/youtube/answer/171780?hl=ko)
 

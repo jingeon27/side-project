@@ -44,6 +44,6 @@ projects/story-studio/shorts verify "$SHORTS_HOME/export-recut/$episode/short.mp
 
 ## 오전과 저녁 제작 기록
 
-매일 오전 9시와 오후 9시(Asia/Seoul)에 서로 다른 60초 쇼츠툰을 한 편씩 준비한다. 해당 날짜의 `daily/YYYY-MM-DD/0900/complete.json` 또는 `daily/YYYY-MM-DD/2100/complete.json`으로 제작 상태를 확인한다. 이미 네 파일과 완료 기록이 함께 있다면 그 회차를 사용한다. 두 시각의 완료 여부를 따로 확인한다.
+매일 오전 9시와 오후 9시(Asia/Seoul)에 서로 다른 60초 쇼츠툰을 한 편씩 준비한다. 해당 날짜의 `daily/YYYY-MM-DD/0900/complete.json` 또는 `daily/YYYY-MM-DD/2100/complete.json`으로 제작 상태를 확인한다. 네 파일과 완료 기록의 `"format": "webtoon"`, `"durationSeconds": 60`이 확인되면 그 회차를 사용한다. 두 시각의 완료 여부를 따로 확인한다.
 
-먼저 임시 작업 폴더에서 제작과 검수를 마친다. 실패한 컷은 `--shot`과 새 `--output`으로 다시 생성할 수 있다. 재시도에서는 확인이 끝난 원화와 클립을 이어서 사용한다. 해당 시간 폴더에 MP4, 표지, SRT, 게시 문구를 모두 두고 마지막에 `date`, `slot`, `timezone`, `slug`, `title`, `artifacts`를 담은 `complete.json`을 기록한다. 완료본은 보존한다. YouTube의 게시와 공개 범위는 별도 확인 단계에서 정한다.
+먼저 임시 작업 폴더에서 제작과 검수를 마친다. 실패한 컷은 `--shot`과 새 `--output`으로 다시 생성할 수 있다. 재시도에서는 확인이 끝난 원화와 클립을 이어서 사용한다. 해당 시간 폴더에 MP4, 표지, SRT, 게시 문구를 모두 두고 마지막에 `date`, `slot`, `timezone`, `slug`, `title`, `artifacts`, `"format": "webtoon"`, `"durationSeconds": 60`을 담은 `complete.json`을 기록한다. 완료본은 보존한다. YouTube의 게시와 공개 범위는 별도 확인 단계에서 정한다.
