@@ -5,51 +5,20 @@ import { z } from 'zod';
 
 import { seoulToday } from '@/shared/seoul-time';
 
+import { branches, stems, type TBranch, type TStem } from './calendar-symbols';
 import { BirthDateError, type TBirthInput, type TElement } from './contracts';
 
-const hangul = {
-  甲: '갑',
-  乙: '을',
-  丙: '병',
-  丁: '정',
-  戊: '무',
-  己: '기',
-  庚: '경',
-  辛: '신',
-  壬: '임',
-  癸: '계',
-  子: '자',
-  丑: '축',
-  寅: '인',
-  卯: '묘',
-  辰: '진',
-  巳: '사',
-  午: '오',
-  未: '미',
-  申: '신',
-  酉: '유',
-  戌: '술',
-  亥: '해',
-} satisfies Record<string, string>;
-
-const elements = {
-  甲: 'wood',
-  乙: 'wood',
-  丙: 'fire',
-  丁: 'fire',
-  戊: 'earth',
-  己: 'earth',
-  庚: 'metal',
-  辛: 'metal',
-  壬: 'water',
-  癸: 'water',
-} as const satisfies Record<string, TElement>;
+export interface IChartPillar {
+  stem: TStem;
+  branch: TBranch;
+}
 
 export interface IChart {
-  year: string | null;
-  month: string | null;
-  day: string;
-  time: string | null;
+  year: IChartPillar | null;
+  month: IChartPillar | null;
+  day: IChartPillar;
+  time: IChartPillar | null;
+  solarDate: string;
   element: TElement;
   adult: boolean;
 }
@@ -80,8 +49,13 @@ function solarDate(birth: TBirthInput, today: string) {
   return { ...solar, iso };
 }
 
-function cycleLabel(cycle: string) {
-  return [...cycle].map((character) => hangul[character as keyof typeof hangul] ?? character).join('');
+function readPillar(cycle: string): IChartPillar {
+  const stem = cycle[0] as TStem;
+  const branch = cycle[1] as TBranch;
+  if (!Object.hasOwn(stems, stem) || !Object.hasOwn(branches, branch)) {
+    throw new Error('Invalid birth chart pillar');
+  }
+  return { stem, branch };
 }
 
 export function calculateChart(birth: TBirthInput, today = seoulToday()): IChart {
@@ -95,15 +69,15 @@ export function calculateChart(birth: TBirthInput, today = seoulToday()): IChart
     ? terms
     : Solar.fromYmdHms(date.year, date.month, date.day, 22, 59, 59).getLunar().getEightChar();
   const wallChart = wallClock.getLunar().getEightChar();
-  const dayCycle = wallChart.getDay();
-  const element = elements[dayCycle[0] as keyof typeof elements];
+  const day = readPillar(wallChart.getDay());
 
   return {
-    year: terms.getYear() === endTerms.getYear() ? cycleLabel(terms.getYear()) : null,
-    month: terms.getMonth() === endTerms.getMonth() ? cycleLabel(terms.getMonth()) : null,
-    day: cycleLabel(dayCycle),
-    time: birth.time ? cycleLabel(wallChart.getTime()) : null,
-    element,
+    year: terms.getYear() === endTerms.getYear() ? readPillar(terms.getYear()) : null,
+    month: terms.getMonth() === endTerms.getMonth() ? readPillar(terms.getMonth()) : null,
+    day,
+    time: birth.time ? readPillar(wallChart.getTime()) : null,
+    solarDate: date.iso,
+    element: stems[day.stem].element,
     adult: dayjs(today).diff(dayjs(date.iso), 'year') >= 19,
   };
 }

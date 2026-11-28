@@ -7,10 +7,12 @@ import { experienceThemeSchema } from './experience';
 export const elementSchema = z.enum(['wood', 'fire', 'earth', 'metal', 'water']);
 export type TElement = z.infer<typeof elementSchema>;
 
+const concernSchema = z.enum(Object.values(topics).flatMap((topic) => topic.concerns.map(({ id }) => id)));
+
 export const readingInputSchema = z
   .object({
     topic: topicSchema,
-    concern: z.string().max(32),
+    concern: concernSchema,
     element: elementSchema,
     experience: experienceThemeSchema.optional(),
   })

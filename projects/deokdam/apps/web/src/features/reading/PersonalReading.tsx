@@ -19,7 +19,8 @@ import { track } from '@/shared/analytics/browser';
 import { event } from '@/shared/analytics/events';
 import { topics, type TTopic } from '@/shared/topics';
 
-import { BirthChartReport } from './BirthChartReport';
+import { BirthChartReport, BirthChartSummary } from './BirthChartReport';
+import { stems } from './calendar-symbols';
 import type { IChart } from './chart';
 import {
   BirthDateError,
@@ -29,12 +30,13 @@ import {
   type TReadingInput,
 } from './contracts';
 import { classifyExperience, experienceThemes } from './experience';
-import { basicInterpretation, elementDescriptions, practiceFor } from './interpretation';
+import { createBasicReading, elementDescriptions, practiceFor } from './interpretation';
 import { readCachedReading, rememberReading } from './local-reading';
 import { requestReading } from './reading-client';
+import { readingDisplayCopy } from './reading-copy';
 
 interface IReadingForm extends TBirthInput {
-  concern: string;
+  concern: TReadingInput['concern'];
   pastExperience: string;
 }
 
@@ -50,6 +52,10 @@ const experienceExamples = {
   parent: '아이에게 저녁 메뉴를 물어보니 먼저 학교 얘기를 꺼냈어요.',
   admission: '모의고사에서 틀린 문제를 이유별로 나누니 복습할 순서가 보였어요.',
 };
+
+function focusResultHeading(heading: HTMLHeadingElement | null) {
+  heading?.focus();
+}
 
 export function PersonalReading({
   topic,
@@ -104,11 +110,7 @@ export function PersonalReading({
         const chart = calculateChart(birth.data);
         const input: TReadingInput = { topic, concern: values.concern, element: chart.element, experience };
         const cached = readCachedReading(input);
-        const reading =
-          cached ??
-          (fallback
-            ? { mode: 'basic' as const, interpretation: basicInterpretation(input) }
-            : await requestReading(input));
+        const reading = cached ?? (fallback ? createBasicReading(input) : await requestReading(input));
         rememberReading(input, reading);
         track(event.ReadingShown, {
           topic,
@@ -146,8 +148,11 @@ export function PersonalReading({
 
   if (result) {
     const practice = practiceFor(result.input);
-    const action = result.reading.action ?? practice.action;
-    const sources = result.reading.sources ?? [];
+    const reading = readingDisplayCopy(result.reading);
+    const action = reading.action || practice.action;
+    const sources = reading.sources ?? [];
+    const concern = topics[topic].concerns.find(({ id }) => id === result.input.concern)?.label;
+    const dayStem = stems[result.chart.day.stem];
     return (
       <div className="reading-result">
         <Button
@@ -157,47 +162,62 @@ export function PersonalReading({
         >
           입력으로 돌아가기
         </Button>
-        <div className="episode-heading">
+        <header className="reading-result-heading">
           <p className="label">{topics[topic].label}</p>
-          <h1>내 사주 풀이</h1>
-        </div>
-        {children}
-        <BirthChartReport chart={result.chart} birth={result.birth} />
-        <section className="reading-panel reading-interpretation">
-          <p className="label">일간 오행 · {elementDescriptions[result.chart.element].label}</p>
-          <h2>{result.reading.mode === 'ai' ? '오늘의 AI 풀이' : '오늘의 기본 풀이'}</h2>
-          <p className="reading-concern">
-            {topics[topic].concerns.find((item) => item.id === result.input.concern)?.label}
+          <h1 tabIndex={-1} ref={focusResultHeading}>
+            내 사주 풀이
+          </h1>
+          <p>
+            일간{' '}
+            <strong>
+              {dayStem.name}({result.chart.day.stem})
+            </strong>
+            , {dayStem.polarity}의 {elementDescriptions[result.chart.element].label}
           </p>
-          <p>{result.reading.interpretation}</p>
-          {archive.isError && archive.variables && (
-            <Button
-              variant="secondary"
-              onClick={() => archive.variables && archive.mutate(archive.variables)}
-            >
-              이 풀이 다시 저장
-            </Button>
-          )}
-          {result.reading.example && (
-            <div className="reading-example">
-              <h3>이렇게 해보세요</h3>
-              <p>{result.reading.example}</p>
+        </header>
+        <section className="reading-panel reading-interpretation" aria-labelledby="today-reading-title">
+          <h2 id="today-reading-title">{reading.mode === 'ai' ? '오늘의 AI 풀이' : '오늘의 기본 풀이'}</h2>
+          <p className="reading-concern">{concern}</p>
+          <p className="reading-copy">{reading.interpretation}</p>
+          {result.input.experience && (
+            <div className="reading-experience-note">
+              <h3>내가 적은 경험과 이어보기</h3>
+              <p>
+                <strong>{experienceThemes[result.input.experience].label}</strong>
+              </p>
+              <p>{experienceThemes[result.input.experience].followUp}</p>
             </div>
           )}
-          {result.input.experience && (
-            <p className="small-muted reading-experience-note">
-              <strong>참고한 경험</strong> {experienceThemes[result.input.experience].label}.{' '}
-              {result.reading.mode === 'ai' && experienceThemes[result.input.experience].followUp}
-            </p>
-          )}
         </section>
+        <BirthChartSummary chart={result.chart} birth={result.birth} />
+        <section className="reading-action" aria-labelledby="reading-action-title">
+          <header className="reading-action-heading">
+            <div className="label">
+              <Clover size={18} aria-hidden />
+              오늘의 덕
+            </div>
+            <h2 id="reading-action-title">{action}</h2>
+            {reading.example && (
+              <div className="reading-example">
+                <h3>이렇게 해보세요</h3>
+                <p>{reading.example}</p>
+              </div>
+            )}
+          </header>
+          <RecordForm action={action} alternative={practice.alternative} topic={topic} />
+        </section>
+        {archive.isError && archive.variables && (
+          <Button variant="secondary" onClick={() => archive.variables && archive.mutate(archive.variables)}>
+            이 풀이 다시 저장
+          </Button>
+        )}
         {archive.isPending && (
           <p className="small-muted" role="status">
             이 풀이를 보관하고 있어요.
           </p>
         )}
         {archive.isSuccess && (
-          <p className="small-muted reading-archive-link">
+          <p className="small-muted">
             {archive.data.location === 'device' && '이 기기에 보관했어요. '}
             <Link
               className="plain-link"
@@ -209,16 +229,7 @@ export function PersonalReading({
             </Link>
           </p>
         )}
-        <section className="reading-action" aria-labelledby="reading-action-title">
-          <header className="reading-action-heading">
-            <div className="label">
-              <Clover size={18} aria-hidden />
-              오늘의 덕
-            </div>
-            <h2 id="reading-action-title">{action}</h2>
-          </header>
-          <RecordForm action={action} alternative={practice.alternative} topic={topic} />
-        </section>
+        <BirthChartReport chart={result.chart} input={result.input} />
         <details
           className="reading-basis"
           onToggle={(change) => {
@@ -227,13 +238,13 @@ export function PersonalReading({
           }}
         >
           <summary>
-            {sources.length ? '만세력과 참고 자료' : '만세력 보기'}
+            {sources.length ? '계산 기준과 참고 자료' : '만세력 계산 기준'}
             <ChevronDown size={17} aria-hidden />
           </summary>
           <div className="reading-basis-content">
             <p>
-              연·월주는 한국 시각의 절기 경계, 일·시주는 한국의 현지 시각으로 계산해요. 네 기둥의 전통적
-              의미는{' '}
+              년주와 월주는 한국 시각의 절기 경계로, 일주와 시주는 한국 시각의 날짜와 시각대로 계산해요. 네
+              기둥을 구하는 방법은{' '}
               <a
                 className="plain-link"
                 href="https://encykorea.aks.ac.kr/Article/E0025957"
@@ -242,11 +253,21 @@ export function PersonalReading({
               >
                 한국민족문화대백과사전의 사주 항목
               </a>
+              에서, 절기가 드는 시각은{' '}
+              <a
+                className="plain-link"
+                href="https://astro.kasi.re.kr/life/pageView/1"
+                target="_blank"
+                rel="noreferrer"
+              >
+                한국천문연구원 월력요항
+              </a>
               에서 확인할 수 있어요.
             </p>
             {sources.length > 0 && (
-              <div className="reading-sources small-muted">
+              <div className="reading-sources">
                 <h3>풀이에 참고한 자료</h3>
+                <p>AI는 일간의 오행과 고민, 경험의 주제를 참고해 검수한 자료에서 해볼 일을 골라요.</p>
                 <ul>
                   {sources.map(({ id, title }) => (
                     <li key={id}>{title}</li>
@@ -271,6 +292,7 @@ export function PersonalReading({
             </Link>
           </aside>
         )}
+        {children}
       </div>
     );
   }
@@ -381,8 +403,8 @@ export function PersonalReading({
               <p className="birth-info small-muted" id="birth-info">
                 <ShieldCheck size={16} aria-hidden />
                 <span>
-                  생년월일로 태어난 해·달·날의 기둥을 이 기기에서 계산해요. 시각을 적으면 네 번째 기둥도 읽을
-                  수 있어요.
+                  생년월일로 태어난 해, 달, 날의 기둥을 이 기기에서 계산해요. 시각을 적으면 네 번째 기둥도
+                  읽을 수 있어요.
                 </span>
               </p>
             </div>

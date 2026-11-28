@@ -835,9 +835,6 @@ legend {
 .reading-experience textarea {
   min-height: 96px;
 }
-.reading-experience-note {
-  margin-top: 12px;
-}
 .form-action-bar {
   position: relative;
   z-index: 4;
@@ -919,8 +916,7 @@ legend {
   word-break: keep-all;
 }
 .reading-action {
-  margin-block: 20px;
-  padding: clamp(18px, 4vw, 28px);
+  padding: clamp(19px, 4vw, 34px);
   border: 1px solid #e7cec0;
   border-radius: 16px;
   background: #f8eade;
@@ -932,7 +928,7 @@ legend {
 }
 .reading-action-heading h2 {
   margin-top: 9px;
-  font-size: clamp(23px, 3.8vw, 30px);
+  font-size: clamp(25px, 4.3vw, 34px);
   font-weight: 780;
   line-height: 1.3;
   letter-spacing: -0.055em;
@@ -948,7 +944,7 @@ legend {
   gap: 12px;
   padding: 10px 2px;
   color: var(--terracotta-dark);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 720;
   list-style: none;
   cursor: pointer;
@@ -963,7 +959,11 @@ legend {
   padding-block: 4px 16px;
 }
 .reading-sources {
-  margin-top: 12px;
+  margin-top: 16px;
+}
+.reading-sources h3 {
+  margin-bottom: 4px;
+  font-size: 19px;
 }
 .reading-sources ul {
   margin: 4px 0 0;
@@ -1239,93 +1239,165 @@ legend {
   margin: 6px 0 12px;
 }
 
-.chart-report {
-  padding: clamp(23px, 5vw, 44px);
-  background: #fffaf0;
-  border: 1px solid #dacbb8;
-  border-top: 3px solid #935038;
+.form-page:has(.reading-result) {
+  width: min(752px, calc(100% - 34px));
 }
+.reading-result {
+  display: grid;
+  gap: clamp(18px, 3vw, 30px);
+}
+.reading-result > button {
+  justify-self: start;
+}
+.reading-result-heading h1 {
+  margin-block: 4px;
+  font: 700 clamp(38px, 6vw, 56px)/1.22 var(--font-display-kr);
+  letter-spacing: -0.055em;
+}
+.reading-result-heading > p:not(.label) {
+  color: var(--soft-ink);
+  font-size: clamp(17px, 2.5vw, 20px);
+  line-height: 1.55;
+}
+.form-page .reading-result .topic-tabs {
+  margin-bottom: 0;
+}
+.reading-result > :is(.reading-invitation, .bonus-panel) {
+  margin-top: 0;
+}
+.chart-summary {
+  padding: clamp(18px, 4vw, 34px);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.chart-summary h2,
 .chart-report h2,
 .reading-interpretation h2 {
-  font:
-    700 clamp(25px, 4vw, 34px)/1.4 'Gowun Batang Display',
-    serif;
-  letter-spacing: -0.035em;
-  color: #402f25;
+  margin: 0;
+  font: 700 clamp(27px, 4.6vw, 38px)/1.28 var(--font-display-kr);
+  letter-spacing: -0.043em;
 }
-.chart-report h3,
-.reading-example h3 {
-  margin: 24px 0 6px;
-  color: #573728;
-  font-size: clamp(18px, 3vw, 21px);
-  font-weight: 700;
+.chart-birth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  margin-top: 10px;
 }
-.chart-report p,
-.reading-interpretation > p,
-.reading-example p {
-  font-size: clamp(16px, 2vw, 18px);
-  line-height: 1.85;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.chart-report .label,
-.chart-report .chart-birth,
-.chart-report .chart-note {
-  font-size: 14px;
-  color: #735c4b;
+.chart-birth span {
+  color: var(--soft-ink);
 }
 .chart-pillars {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 22px 0;
-  border-block: 1px solid #d9c9b7;
+  margin: 16px 0;
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: var(--paper);
 }
 .chart-pillars > div {
   text-align: center;
+  min-width: 0;
   padding: 12px 2px;
 }
 .chart-pillars > div + div {
-  border-left: 1px solid #e2d6c7;
+  border-inline-start: 1px solid var(--line);
 }
 .chart-pillars > div[data-day] {
   background: #f4e6d7;
 }
 .chart-pillars dt {
-  font-size: 14px;
-  color: #6a5041;
+  display: grid;
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 720;
+}
+.chart-pillars dt span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft-ink);
 }
 .chart-pillars dd {
   margin: 0;
 }
 .chart-pillars dd:first-of-type {
-  white-space: nowrap;
-  font:
-    700 clamp(26px, 5vw, 39px)/1.55 'Gowun Batang Display',
-    serif;
-  color: #733c2c;
+  padding-block: 4px 1px;
+  font: 700 clamp(26px, 5vw, 36px)/1.25 var(--font-display-kr);
+  color: var(--terracotta-dark);
 }
-.chart-pillars dd:last-child {
-  font-size: 12px;
-  color: #705949;
+.chart-pillars dd + dd {
+  font-size: 16px;
+  color: var(--soft-ink);
+}
+.chart-report {
+  padding: clamp(18px, 4vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffaf0;
+}
+.chart-report header > p {
+  margin-block-start: 8px;
+}
+.chart-meanings {
+  display: grid;
+  margin-block: 19px 25px;
+  border-block: 1px solid var(--line);
+}
+.chart-meanings section {
+  padding-block: 15px;
+}
+.chart-meanings section + section {
+  border-block-start: 1px solid var(--line);
+}
+.chart-reflection {
+  padding: clamp(12px, 3vw, 24px);
+  background: var(--sheet);
+  border-radius: 10px;
+}
+.chart-report h3,
+.reading-example h3,
+.reading-experience-note h3 {
+  margin-bottom: 5px;
+  font-size: clamp(19px, 3vw, 24px);
+  line-height: 1.4;
+  font-weight: 720;
+}
+.chart-reflection p + p,
+.reading-experience-note p + p {
+  margin-top: 10px;
+}
+.chart-summary p,
+.chart-report p,
+.reading-interpretation p,
+.reading-example p,
+.reading-basis-content {
+  font-size: clamp(18px, 2.2vw, 20px);
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .reading-interpretation {
-  padding: clamp(22px, 5vw, 40px);
+  padding: clamp(20px, 4vw, 36px);
+  border-top: 3px solid var(--terracotta);
 }
 .reading-interpretation .reading-concern {
-  margin: 10px 0 15px;
-  font-weight: 650;
-  color: #7b4430;
+  margin: 6px 0 14px;
+  color: var(--terracotta-dark);
+  font-weight: 720;
+}
+.reading-copy {
+  white-space: pre-line;
+}
+.reading-experience-note {
+  margin-top: clamp(18px, 3vw, 26px);
+  padding-top: clamp(14px, 3vw, 21px);
+  border-top: 1px solid var(--line);
 }
 .reading-example {
   border-left: 2px solid #b88562;
-  margin: 22px 0 0;
-  padding-left: 16px;
-}
-.reading-example h3 {
-  margin-top: 0;
-}
-.chart-note {
   margin-top: 18px;
+  padding-left: 14px;
 }
 .archive-entry {
   min-width: 0;
@@ -1356,11 +1428,11 @@ legend {
   margin-top: 12px;
   padding-left: 14px;
   border-left: 2px solid var(--line);
+  font-size: clamp(16px, 2vw, 18px);
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .archive-reading p + p {
   margin-top: 10px;
-}
-
-.reading-archive-link {
-  margin-block: 8px 18px;
 }

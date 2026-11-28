@@ -34,7 +34,8 @@ describe('reading provider', () => {
     vi.stubGlobal('fetch', fetch);
     const result = await createReading({ topic: 'parent', concern: 'waiting', element: 'wood' });
     expect(result).toMatchObject({ mode: 'basic' });
-    expect(result.interpretation).toContain('목(木)');
+    expect(result.action).toBe('아이에게 같이 밥 먹을 시간을 물어보기');
+    expect(result.example).toContain('오늘 저녁은 몇 시쯤 같이 먹을까?');
     expect(fetch).not.toHaveBeenCalled();
   });
 
