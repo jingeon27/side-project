@@ -330,6 +330,12 @@ body {
   font-weight: 750;
   line-height: 1.13;
   letter-spacing: -0.04em;
+  word-break: keep-all;
+}
+
+.comic-action > div {
+  max-width: 730px;
+  text-wrap: balance;
 }
 
 .comic-action strong,
