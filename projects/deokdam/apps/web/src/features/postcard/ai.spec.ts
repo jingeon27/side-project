@@ -73,6 +73,7 @@ it('rejects a truncated completion and makes another request possible', async ()
     .fn()
     .mockImplementationOnce(() => completion(message, 'limit'))
     .mockImplementationOnce(() => completion(message, 'limit'))
+    .mockImplementationOnce(() => completion(message, 'limit'))
     .mockImplementationOnce(() => completion(message));
   vi.stubGlobal('fetch', fetch);
   expect((await draft(prompt)).status).toBe(503);
@@ -158,6 +159,57 @@ it.each([
     expect(fetch).toHaveBeenCalledTimes(2);
   },
 );
+
+it('composes an unfamiliar scene and the stated proposal in the local model', async () => {
+  const fetch = vi
+    .fn()
+    .mockImplementationOnce(() => completion('전화가 한 통도 없대. 같이 걷자고 말해 주고 싶어.'))
+    .mockImplementationOnce(() => completion(' 전화 생각이 자꾸 날 때는, 잠깐 같이 걷자.'));
+  vi.stubGlobal('fetch', fetch);
+  const situation = '이번 달에 여러 회사에 지원했는데 전화가 한 통도 없대. 같이 걷자고 말해 주고 싶어.';
+
+  const response = await draft({ recipient: '친한 친구', situation });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ message: '전화 생각이 자꾸 날 때는, 잠깐 같이 걷자.' });
+
+  const [, init] = fetch.mock.calls[1] ?? [];
+  expect(JSON.parse(init.body)).toMatchObject({
+    cache_prompt: false,
+    grammar: expect.stringContaining('같이 걷자'),
+    prompt: expect.stringContaining(situation),
+  });
+});
+
+it('does not produce a substitute message when a local model has not been configured', async () => {
+  vi.stubEnv('DEOKDAM_AI_MODEL', '');
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+
+  const response = await draft({
+    recipient: '친한 친구',
+    situation: '여러 회사에 지원했는데 기운이 없대. 같이 걷자고 말해 주고 싶어.',
+  });
+  expect(response.status).toBe(503);
+  expect(await response.json()).toEqual({ error: 'unavailable' });
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps the meaningful scene when a generic thank-you would be too short', async () => {
+  const fetch = vi
+    .fn()
+    .mockImplementationOnce(() => completion('초대해 줘서 고마워요.'))
+    .mockImplementationOnce(() => completion(' 진심으로 고마워요.'))
+    .mockImplementationOnce(() => completion(' 작은 전시회에 초대해 줘서 정말 고마워요.'));
+  vi.stubGlobal('fetch', fetch);
+
+  const response = await draft({
+    recipient: '이웃 언니',
+    situation: '처음 만든 도자기 그릇을 작은 전시회에 내게 됐대. 초대해 줘서 고마워.',
+  });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ message: '작은 전시회에 초대해 줘서 정말 고마워요.' });
+  expect(fetch).toHaveBeenCalledTimes(3);
+});
 
 it('shares the busy guard with reading and releases it after aborting a postcard request', async () => {
   const pending = Promise.withResolvers<void>();
