@@ -1,3 +1,5 @@
+import { supportRequested } from './situation';
+
 export type TVoice = '반말' | '존댓말';
 
 interface IExample {
@@ -11,6 +13,39 @@ interface IWritingFrame {
   example: Record<TVoice, IExample>;
   feeling?: RegExp;
 }
+
+const support: IWritingFrame = {
+  applies: /(?:첫|처음)\s*(면접|출근|발표|공연)|떨[리려린]|긴장|면접을\s*앞|연습|발표.*앞/,
+  intent: '결과를 장담하지 않고 긴장하는 사람이 준비할 수 있게 마음을 보태요.',
+  feeling:
+    /응원(?:할|해요|해[.!]|하고 있|합니다)|연습하|연습해 보|들어\s*[줄볼]|괜찮|전화해|연락해|잘하고|천천히|힘내|곁에|네 편|박수|힘을 보탤|부담 갖지/,
+  example: {
+    존댓말: {
+      situation: '처음 혼자 무대에 올라 많이 떨린다고 하세요.',
+      message: '처음 무대에 서는 게 긴장되시면 천천히 해 보세요, 뒤에서 응원할게요.',
+    },
+    반말: {
+      situation: '모레 처음 발표해서 걱정하고 있어. 같이 연습할 수 있다고 말해 주고 싶어.',
+      message: '모레 발표가 긴장되면 같이 연습하자, 내가 먼저 들어 줄게.',
+    },
+  },
+};
+
+const waiting: IWritingFrame = {
+  applies: /기다리|아직|없/,
+  intent: '소식이 아직 없을 때의 마음을 헤아리고, 당장 답이 오거나 일정이 잡혔다고 단정하지 않아요.',
+  feeling: /응원|힘들|지치|지쳤|고생|한숨|쉬|연락해|얘기해|괜찮|곁에|네 편|마음을/,
+  example: {
+    반말: {
+      situation: '동네 공방에 자리를 신청했는데 답장이 늦어서 자꾸 우편함을 본대.',
+      message: '공방 답장을 기다리느라 마음이 지치면 잠깐 쉬어도 괜찮아, 나는 네 편이야.',
+    },
+    존댓말: {
+      situation: '전시 지원 결과가 아직 안 와서 하루가 길게 느껴지신대요.',
+      message: '전시 결과를 기다리는 시간이 길어서 지치시겠어요, 마음이 복잡하시면 편하게 이야기해 주세요.',
+    },
+  },
+};
 
 const frames: IWritingFrame[] = [
   {
@@ -89,21 +124,7 @@ const frames: IWritingFrame[] = [
       },
     },
   },
-  {
-    applies: /(?:첫|처음)\s*(면접|출근|발표)|떨[리려린]|긴장|면접을\s*앞|연습|발표.*앞/,
-    intent: '결과를 장담하지 않고 긴장하는 사람이 준비할 수 있게 마음을 보태요.',
-    feeling: /응원|연습하|연습해 보|들어\s*[줄볼]|괜찮|연락|전화|잘하고|천천히|힘내/,
-    example: {
-      존댓말: {
-        situation: '처음 혼자 무대에 올라 많이 떨린다고 하세요.',
-        message: '처음 무대에 서는 게 긴장되시면 천천히 해 보세요, 뒤에서 응원할게요.',
-      },
-      반말: {
-        situation: '모레 처음 발표해서 걱정하고 있어. 같이 연습할 수 있다고 말해 주고 싶어.',
-        message: '모레 발표가 긴장되면 같이 연습하자, 내가 먼저 들어 줄게.',
-      },
-    },
-  },
+  support,
   {
     applies: /수술|회복|다쳤|감기|아프|힘들|지쳤|기다리|결과|메일함/,
     intent: '지금 힘든 상황에 공감하고 부담 없이 쉴 수 있게 마음을 보태요.',
@@ -124,6 +145,8 @@ const frames: IWritingFrame[] = [
 const everyday: IWritingFrame = {
   applies: /.*/,
   intent: '받을 사람과 실제로 있었던 일을 떠올려 따뜻한 말을 건네요.',
+  feeling:
+    /고마|고맙|감사|축하|응원|좋겠|바라|생각나|기억|보고 싶|기대|미안|사과|괜찮|건강|편안|조심|즐겁게|함께하|연락|기쁜|좋았|행복|나눠|다녀와|보내세요/,
   example: {
     존댓말: {
       situation: '함께 산책한 날이 좋은 기억으로 남아서 그분께 안부를 전하고 싶어요.',
@@ -136,8 +159,12 @@ const everyday: IWritingFrame = {
   },
 };
 
-export function writingFrame(situation: string) {
-  return frames.find(({ applies }) => applies.test(situation)) ?? everyday;
+export function writingFrame(situation: string, awaitingNews: boolean) {
+  if (awaitingNews) return waiting;
+  return (
+    frames.find(({ applies }) => applies.test(situation)) ??
+    (supportRequested.test(situation) ? support : everyday)
+  );
 }
 
 export function writingVoice(recipient: string): TVoice {

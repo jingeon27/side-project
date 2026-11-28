@@ -1,3 +1,4 @@
+import { objectMarker, type situationDetails } from './situation';
 import type { TVoice } from './writing-examples';
 
 function alternatives(words: string[]) {
@@ -22,14 +23,29 @@ function continuation(prefix: string, middle: string[], closing: string[]) {
   };
 }
 
-export function groundedContinuation(situation: string, voice: TVoice) {
+export function groundedContinuation(
+  situation: string,
+  voice: TVoice,
+  { waiting, planned, date, first }: ReturnType<typeof situationDetails>,
+) {
   const casual = voice === '반말';
-  const event = situation.match(/면접|발표/)?.[0];
-  const futureDate = situation.match(/내일|모레/)?.[0];
-  const anticipation = /앞둔|앞두|예정|떨려|떨린|긴장|준비 중|준비하고|한다던/.test(situation);
-  if (event && (futureDate || anticipation) && !/(?:어제|지난주).*?(?:발표|면접)/.test(situation)) {
-    const first = /(?:첫|처음)\s*(?:면접|발표)/.test(situation);
-    const occasion = [futureDate, first ? '첫' : undefined, event].filter(Boolean).join(' ');
+  if (waiting) {
+    return continuation(
+      waiting + objectMarker(waiting) + ' 기다리느라',
+      /메일함/.test(situation)
+        ? ['메일함만 들여다보게 되면', '마음이 자꾸 쓰이면', '기다리는 시간이 길게 느껴지면']
+        : ['마음이 지칠 때는', '누군가에게 털어놓고 싶을 때는', '하루가 유난히 길게 느껴지면'],
+      casual
+        ? ['잠깐 쉬어도 괜찮아', '언제든 나한테 얘기해 줘', '나는 네 편이야']
+        : ['잠깐 쉬셔도 괜찮아요', '언제든 편하게 얘기해 주세요', '곁에서 응원할게요'],
+    );
+  }
+
+  if (planned) {
+    const occasion = [date, first && !planned.startsWith('첫 ') ? '첫' : undefined, planned]
+      .filter(Boolean)
+      .join(' ');
+    const attending = /객석|관객석|직접\s*(?:보러|가서)|현장에서/.test(situation);
     const canRehearse = /연습|같이\s*준비|함께\s*준비/.test(situation);
     const offer = canRehearse
       ? casual
@@ -37,11 +53,14 @@ export function groundedContinuation(situation: string, voice: TVoice) {
         : ['같이 연습해 봐요', '제가 먼저 들어 볼게요', '함께 한 번 맞춰 봐요']
       : casual
         ? ['천천히 준비해도 괜찮아', '나는 네 편이야', '네 속도로 해봐, 응원할게']
-        : ['천천히 시작해도 괜찮아요', '마음으로 응원할게요', '준비하신 만큼 편하게 이야기해 보세요'];
+        : ['천천히 시작해도 괜찮아요', '마음으로 응원할게요', '그동안 준비해 온 만큼 편하게 해보세요'];
+    const nearby = casual
+      ? ['객석에서 응원할게', '객석에서 네게 힘을 보탤게', '객석에서 박수 보낼게']
+      : ['객석에서 응원할게요', '객석에서 힘을 보탤게요', '객석에서 박수 보낼게요'];
     return continuation(
-      occasion + (event === '발표' ? '를' : '을') + ' 앞두고',
+      occasion + objectMarker(occasion) + ' 앞두고',
       ['긴장되면', '마음이 복잡하면', '부담되면'],
-      offer,
+      attending ? nearby : offer,
     );
   }
 
@@ -81,18 +100,6 @@ export function groundedContinuation(situation: string, voice: TVoice) {
       casual
         ? ['언제든 전화해', '잠깐 같이 얘기하자', '아무 때나 연락 줘']
         : ['언제든 연락 주세요', '편하실 때 전화 주세요', '언제든 같이 이야기해요'],
-    );
-  }
-
-  if (/서류/.test(situation) && /결과/.test(situation)) {
-    return continuation(
-      '서류 결과를 기다리느라',
-      /메일함/.test(situation)
-        ? ['메일함만 들여다보게 되면', '마음이 자꾸 쓰이면', '메일함이 자꾸 생각나면']
-        : ['마음이 자꾸 쓰이면', '앉아 있기가 힘들면', '잠이 잘 안 오면'],
-      casual
-        ? ['잠깐 한숨 돌려도 괜찮아', '부담되면 나한테도 얘기해 줘', '잠시 쉬어도 괜찮아']
-        : ['잠시 한숨 돌려도 괜찮아요', '부담되면 편하게 이야기해 주세요', '잠깐 쉬어도 괜찮아요'],
     );
   }
 
