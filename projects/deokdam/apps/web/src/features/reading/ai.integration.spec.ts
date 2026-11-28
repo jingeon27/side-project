@@ -1,6 +1,8 @@
 import request from 'supertest';
 import { expect, it } from 'vitest';
 
+import { postcardDraftSchema } from '@/features/postcard/contracts';
+
 import { readingSchema, type TReadingInput } from './contracts';
 import { readingReferences } from './knowledge/corpus';
 
@@ -30,3 +32,18 @@ it.each(cases)('uses the running local model to select referenced advice for %j'
   expect(reading.example).toBe(selected.example);
   expect(reading.action).toBe(selected.title);
 });
+
+it('writes a private postcard with the running model', async () => {
+  const response = await request(origin.origin)
+    .post('/api/postcard-drafts')
+    .send({
+      recipient: '엄마',
+      situation: '매일 아침 일찍 일어나 도시락을 챙겨 주셔서 고맙다고 전하고 싶어요.',
+    })
+    .expect(200)
+    .expect('Cache-Control', 'private, no-store');
+  const { message } = postcardDraftSchema.parse(response.body);
+  expect(message).toMatch(/도시락/);
+  expect(message).toMatch(/고맙|고마|감사|덕분|든든/);
+  expect(message).toMatch(/(?:요|니다)[.!]$/);
+}, 70_000);

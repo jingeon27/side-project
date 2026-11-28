@@ -10,7 +10,7 @@ import { event } from '@/shared/analytics/events';
 import { saveActivity } from './device-history';
 
 export const messageSave = mutationOptions({
-  mutationFn: ({ episode, text }: { episode: string; text: string; notice?: boolean }) =>
+  mutationFn: ({ episode, text }: { episode?: string; text: string; notice?: boolean }) =>
     saveActivity({ kind: 'message', episode, text }),
   onSuccess: (result, { notice }) => {
     if (result.created) track(event.HistorySaved, { kind: 'message', location: result.location });
@@ -22,5 +22,5 @@ export const messageSave = mutationOptions({
       );
     }
   },
-  onError: () => toast.error('덕담을 기록에 담지 못했어요. 덕담 만들기를 다시 눌러주세요.'),
+  onError: () => toast.error('덕담을 기록에 담지 못했어요. 다시 시도해 주세요.'),
 });

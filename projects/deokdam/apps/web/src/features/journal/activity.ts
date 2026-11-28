@@ -13,7 +13,8 @@ const pageSchema = z.discriminatedUnion('kind', [
       episode: z
         .string()
         .max(90)
-        .refine((slug) => Boolean(findEpisode(slug))),
+        .refine((slug) => Boolean(findEpisode(slug)))
+        .optional(),
       text: z.string().trim().min(1).max(240),
     })
     .strict(),
