@@ -229,7 +229,7 @@ test('both OAuth starts redirect to the registered provider and cancellation pre
 }) => {
   for (const provider of ['google', 'kakao']) {
     const start = await request.post('/api/auth/' + provider, {
-      form: { next: '/shop?topic=parent' },
+      form: { next: '/shop/checkout?topic=parent' },
       headers: { origin: testOrigin },
       maxRedirects: 0,
     });
@@ -242,7 +242,9 @@ test('both OAuth starts redirect to the registered provider and cancellation pre
       params: { state: state ?? '', error: 'access_denied' },
       maxRedirects: 0,
     });
-    expect(cancelled.headers().location).toContain('next=%2Fshop%3Ftopic%3Dparent&error=cancelled');
+    expect(cancelled.headers().location).toContain(
+      'next=%2Fshop%2Fcheckout%3Ftopic%3Dparent&error=cancelled',
+    );
   }
 });
 
@@ -284,4 +286,61 @@ test('an interrupted import stays with the first account until a later retry', a
   await expect(list).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('heading', { name: '첫 번째 덕을 남겨보세요' })).toBeVisible();
+});
+
+test('an empty device opens the journal with only the authenticated list request', async ({
+  page,
+  context,
+}) => {
+  const owner = await signInFixture(context);
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith('/api/journal')) requests.push(url.pathname + url.search);
+  });
+
+  await page.goto('/journal');
+  await expect(page.getByRole('heading', { name: '첫 번째 덕을 남겨보세요' })).toBeVisible();
+  expect(requests).toEqual(['/api/journal']);
+
+  const response = await context.request.get('/api/journal');
+  expect(response.headers()['cache-control']).toBe('private, no-store');
+  expect(accountHistory.parse(await response.json()).account).toBe(owner);
+});
+
+test('purchase resumes for the same product after login and rechecks the order owner and price', async ({
+  context,
+  page,
+  request,
+}) => {
+  await page.goto('/shop?topic=parent');
+  await page.getByRole('link', { name: '구매 계속하기' }).click();
+  await expect(page.getByRole('heading', { name: '내 계정으로 7일 풀이 열기' })).toBeVisible();
+  const login = page.url();
+  const owner = await signInFixture(context);
+  const checkout = await page.goto(login);
+  expect(checkout?.headers()['cache-control']).toContain('no-store');
+  await expect(page).toHaveURL('/shop/checkout?topic=parent');
+  await expect(page.getByRole('heading', { name: '결과를 기다리는 부모의 7일' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '4,900원 결제하기' })).toBeVisible();
+
+  const orders = '/api/orders';
+  const headers = { origin: testOrigin, 'x-deokdam-account': owner };
+  const data = { product: 'parent-week', adult: true, element: 'wood' };
+  expect((await request.post(orders, { data, headers })).status()).toBe(401);
+  const created = await context.request.post(orders, { data, headers });
+  expect(created.status()).toBe(200);
+  expect(created.headers()['cache-control']).toBe('private, no-store');
+  const result = z
+    .object({
+      order: z.object({ id: z.string(), product: z.string(), amount: z.number() }),
+    })
+    .parse(await created.json());
+  expect(result.order).toMatchObject({ product: 'parent-week', amount: 4900 });
+
+  await signInFixture(context, 'kakao');
+  const stale = await context.request.post(orders, { data, headers });
+  expect(stale.status()).toBe(412);
+  const unrelated = await context.request.get(orders);
+  expect(await unrelated.json()).toEqual({ orders: [] });
 });

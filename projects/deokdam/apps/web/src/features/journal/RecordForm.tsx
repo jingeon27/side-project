@@ -73,6 +73,7 @@ export function RecordForm({ action, alternative, topic, episode }: IRecordFormP
         </div>
         <Link
           href="/journal"
+          prefetch={false}
           className="plain-link"
           onClick={() => track(event.HistoryOpenClicked, { surface })}
         >
