@@ -8,7 +8,7 @@ import { topics, topicSchema } from '@/shared/topics';
 export const metadata = publicMetadata(
   '/reading',
   '생년월일로 보는 AI 사주 풀이',
-  '생년월일과 태어난 시각으로 네 기둥을 읽고, 취업, 대입, 자녀 응원 고민에 맞는 상세 풀이와 오늘의 실천를 만나보세요.',
+  '생년월일과 태어난 시각으로 네 기둥을 읽고, 취업 준비와 자녀 응원, 대입 고민에 맞는 풀이와 오늘 해볼 일을 확인하세요.',
 );
 
 export const revalidate = 3600;

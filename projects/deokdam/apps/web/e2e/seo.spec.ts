@@ -23,6 +23,13 @@ test('publishes canonical public URLs and keeps account records out of search an
   await page.goto('/stories?utm_source=youtube');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + '/stories');
   await expect(page).toHaveTitle('이야기 속 오늘의 덕 | 덕담집');
+  await page.goto('/reading?topic=admission');
+  const readingDescription = /풀이와 오늘 해볼 일을 확인하세요\.$/;
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', readingDescription);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    'content',
+    readingDescription,
+  );
   const card = episodes[0];
   if (!card) throw new Error('Expected a published episode');
   await page.goto('/cards/' + card.slug + '?utm_source=youtube');
