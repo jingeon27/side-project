@@ -154,7 +154,7 @@ test('the home has four touch-sized links on one line and no rule before its int
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.route('**/api/auth/status', (route) => route.fulfill({ status: 503 }), { times: 1 });
+  await page.route('**/api/auth/status', (route) => route.fulfill({ status: 503 }));
   const unavailable = page.waitForResponse(
     (response) => response.url().endsWith('/api/auth/status') && response.status() === 503,
   );
