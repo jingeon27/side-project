@@ -2,6 +2,7 @@ import { continueLocalModel, localModel, runLocalInference } from '@/shared/loca
 
 import { postcardDraftSchema, type TPostcardPrompt } from './contracts';
 import { situationDetails } from './situation';
+import { phrasesFromSituation } from './situation-phrases';
 import { groundedContinuation } from './writing-continuation';
 import { writingFrame, writingVoice, type TVoice } from './writing-examples';
 
@@ -54,6 +55,8 @@ function readMessage(
   voice: TVoice,
   frame: ReturnType<typeof writingFrame>,
   story: ReturnType<typeof situationDetails>,
+  phrasing: ReturnType<typeof phrasesFromSituation>,
+  isPhraseComposition = false,
 ) {
   const message = smoothMessage(raw, voice);
   if (!/^[가-힣 ,.!]+$/u.test(message) || !/[.!]$/.test(message)) return undefined;
@@ -63,7 +66,9 @@ function readMessage(
   const inputContainsTime: string[] = prompt.situation.match(embeddedTime) ?? [];
   const clauses = message.split(',').map((clause) => normalize(clause));
   const firstPart = message.split(',')[0];
-  const anchor = story.waiting ?? story.planned;
+  const anchors = isPhraseComposition
+    ? [story.waiting, story.planned, ...(phrasing?.anchors ?? [])]
+    : [story.waiting, story.planned];
   const candidates = firstPart && firstPart !== message ? [message, firstPart.trim() + '.'] : [message];
 
   for (const candidate of candidates) {
@@ -86,8 +91,12 @@ function readMessage(
         candidate,
       ) ||
       /(?:싶게|사게|있게|하게|될게요요|만나요도|거야아)[.!]$/.test(candidate) ||
-      (frame.feeling && !frame.feeling.test(candidate)) ||
-      (!(anchor && candidate.includes(anchor)) && !sharesDetail(candidate, prompt.situation)) ||
+      (!isPhraseComposition &&
+        frame.feeling &&
+        !frame.feeling.test(candidate) &&
+        !(phrasing?.proposal && candidate.includes(phrasing.proposal))) ||
+      (!anchors.some((anchor) => anchor && candidate.includes(anchor)) &&
+        !sharesDetail(candidate, prompt.situation)) ||
       (candidate.match(embeddedTime) ?? []).some((time) => !inputContainsTime.includes(time))
     ) {
       continue;
@@ -102,6 +111,7 @@ function readMessage(
     if (story.waiting && /(?:예정|앞두고|앞둔|보실 때|보러|잘 다녀|합격했|받았군|왔구나)/.test(candidate)) {
       continue;
     }
+    if (phrasing?.proposal && !candidate.includes(phrasing.proposal)) continue;
     if (story.planned && /(?:어제|오늘).*?(?:마쳤|해냈|잘했|공연을 했|끝냈)/.test(candidate)) continue;
     if (story.planned?.includes(' ') && !candidate.includes(story.planned)) continue;
     if (
@@ -166,6 +176,7 @@ export async function writePostcard(prompt: TPostcardPrompt, signal: AbortSignal
   const original = writePrompt(prompt, voice, frame);
   const timeout = AbortSignal.any([signal, AbortSignal.timeout(60_000)]);
   const continuation = groundedContinuation(prompt.situation, voice, story);
+  const phrasing = phrasesFromSituation(prompt.situation, voice);
 
   return runLocalInference(async () => {
     const raw = await continueLocalModel(config, {
@@ -175,22 +186,34 @@ export async function writePostcard(prompt: TPostcardPrompt, signal: AbortSignal
       maxTokens: 64,
       signal: timeout,
     });
-    const message = raw && readMessage(raw, prompt, voice, frame, story);
+    const message = raw && readMessage(raw, prompt, voice, frame, story, phrasing);
     if (message) return message;
 
-    const finalPrompt = continuation
-      ? original + ' ' + continuation.prefix
-      : original.replace('보낼 말:', '편지:').replace(/보낼 말:$/, '편지:');
-    const rewritten = await continueLocalModel(config, {
-      prompt: finalPrompt,
-      grammar: continuation?.grammar ?? singleSentence,
-      temperature: 0.35,
-      maxTokens: 64,
-      signal: timeout,
-    });
-    const sentence = rewritten && (continuation ? continuation.read(rewritten) : rewritten);
-    const result = sentence && readMessage(sentence, prompt, voice, frame, story);
-    if (!result) throw new Error('Invalid postcard generation');
-    return result;
+    if (continuation) {
+      const rewritten = await continueLocalModel(config, {
+        prompt: original + ' ' + continuation.prefix,
+        grammar: continuation.grammar,
+        temperature: 0.35,
+        maxTokens: 64,
+        signal: timeout,
+      });
+      const sentence = rewritten && continuation.read(rewritten);
+      const result = sentence && readMessage(sentence, prompt, voice, frame, story, phrasing);
+      if (result) return result;
+    }
+
+    if (phrasing) {
+      const rewritten = await continueLocalModel(config, {
+        prompt: original + '\n' + phrasing.section + '\n보낼 말:',
+        grammar: phrasing.grammar,
+        temperature: 0.4,
+        maxTokens: 96,
+        signal: timeout,
+      });
+      const sentence = rewritten && phrasing.read(rewritten);
+      const result = sentence && readMessage(sentence, prompt, voice, frame, story, phrasing, true);
+      if (result) return result;
+    }
+    throw new Error('Invalid postcard generation');
   });
 }

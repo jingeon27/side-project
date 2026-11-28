@@ -82,3 +82,36 @@ it.each([
   },
   70_000,
 );
+
+it.each([
+  {
+    input: {
+      recipient: '친한 친구',
+      situation: '이번 달에 여러 회사에 지원했는데 전화가 한 통도 없대. 같이 걷자고 말해 주고 싶어.',
+    },
+    scene: /여러 회사|전화/,
+    message: /같이 걷자/,
+  },
+  {
+    input: {
+      recipient: '이웃 언니',
+      situation: '처음 만든 도자기 그릇을 작은 전시회에 내게 됐대. 초대해 줘서 고마워.',
+    },
+    scene: /전시회|도자기 그릇/,
+    message: /고마워요|고맙습니다|감사해요|감사합니다/,
+  },
+])(
+  'composes an unfamiliar scene and intention for $input.situation',
+  async ({ input, scene, message: sentiment }) => {
+    const response = await request(origin.origin)
+      .post('/api/postcard-drafts')
+      .send(input)
+      .expect(200)
+      .expect('Cache-Control', 'private, no-store');
+    const { message } = postcardDraftSchema.parse(response.body);
+    expect(message).toMatch(scene);
+    expect(message).toMatch(sentiment);
+    expect(input.situation).not.toContain(message);
+  },
+  70_000,
+);
