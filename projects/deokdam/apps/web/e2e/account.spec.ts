@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { expect, test, type BrowserContext } from '@playwright/test';
+import { expect, test, type APIRequestContext, type BrowserContext } from '@playwright/test';
 import { z } from 'zod';
 
 import { activitySchema } from '../src/features/journal/activity';
@@ -12,6 +12,17 @@ const accountHistory = z.object({
   records: z.array(recordSchema),
   activities: z.array(activitySchema),
 });
+
+async function openLocalSession(request: APIRequestContext, account: 'A' | 'B') {
+  const response = await request.post('/api/auth/local-login', {
+    form: { account },
+    headers: { origin: testOrigin },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(303);
+  expect(response.headers().location).toBe(testOrigin + '/journal');
+}
+
 async function readArchive(context: BrowserContext) {
   const response = await context.request.get('/api/journal');
   expect(response.status()).toBe(200);
@@ -59,10 +70,11 @@ test('guests create all three kinds of history before a real local login; only t
   await page.getByRole('link', { name: '기록장에서 다시 보기' }).click();
   await expect(page.getByRole('button', { name: 'Google로 계속하기' })).toBeEnabled();
   await expect(page.getByRole('button', { name: '카카오로 계속하기' })).toBeEnabled();
+  await expect(page.locator('main form')).toHaveCount(2);
   expect((await context.request.get('/api/journal')).status()).toBe(401);
   await expect(page.getByText(message)).toHaveCount(0);
-  await page.getByRole('button', { name: '테스트 계정 ' + first + '로 로그인' }).click();
-  await expect(page).toHaveURL(/\/journal$/);
+  await openLocalSession(context.request, first);
+  await page.goto('/journal');
   await expect(
     page.getByRole('region', { name: '만든 덕담' }).getByText(message, { exact: true }),
   ).toBeVisible();
@@ -93,8 +105,8 @@ test('guests create all three kinds of history before a real local login; only t
   const device = await browser.newContext({ baseURL: testOrigin });
   try {
     const second = await device.newPage();
-    await second.goto('/login');
-    await second.getByRole('button', { name: '테스트 계정 ' + first + '로 로그인' }).click();
+    await openLocalSession(device.request, first);
+    await second.goto('/journal');
     await expect(second.getByText(message, { exact: true })).toBeVisible();
     await expect(second.getByText(note)).toBeVisible();
     const secondRecords = await readArchive(device);
@@ -103,7 +115,8 @@ test('guests create all three kinds of history before a real local login; only t
     await second.getByRole('button', { name: '로그아웃' }).click();
     await expect(second.getByRole('heading', { name: '내 덕 기록장 열기' })).toBeVisible();
     expect((await device.request.get('/api/journal')).status()).toBe(401);
-    await second.getByRole('button', { name: '테스트 계정 ' + other + '로 로그인' }).click();
+    await openLocalSession(device.request, other);
+    await second.goto('/journal');
     await expect(second.getByRole('heading', { name: '덕 기록장', exact: true })).toBeVisible();
     expect(JSON.stringify(await readArchive(device))).not.toContain(suffix);
     expect(
@@ -114,6 +127,25 @@ test('guests create all three kinds of history before a real local login; only t
   } finally {
     await device.close();
   }
+});
+
+test('local HTTP sessions open and close the journal without loading a page', async ({ request }) => {
+  expect((await request.get('/api/journal')).status()).toBe(401);
+  await openLocalSession(request, 'A');
+  const first = await request.get('/api/journal');
+  expect(first.status()).toBe(200);
+  const owner = accountHistory.parse(await first.json()).account;
+  const session = (await request.storageState()).cookies.find(({ name }) => name === 'deokdam.session');
+  expect(session).toMatchObject({ httpOnly: true, sameSite: 'Lax' });
+
+  await openLocalSession(request, 'B');
+  const second = await request.get('/api/journal');
+  expect(second.status()).toBe(200);
+  expect(accountHistory.parse(await second.json()).account).not.toBe(owner);
+
+  const logout = await request.post('/api/auth/logout', { headers: { origin: testOrigin }, maxRedirects: 0 });
+  expect(logout.status()).toBe(303);
+  expect((await request.get('/api/journal')).status()).toBe(401);
 });
 
 test('local server rejects cross-origin, forwarded hosts and unrecognized test accounts', async ({
