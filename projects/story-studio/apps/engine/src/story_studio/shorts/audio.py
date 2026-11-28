@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from ..media import ffmpeg
-from .timing import FPS, LEAD, plan_cuts, score_cues
+from .timing import DEFAULT_SECONDS, FPS, LEAD, plan_cuts, score_cues
 from .voice import narrate, speaker_for
 
 RATE = 48000
@@ -42,7 +42,7 @@ def note(instrument, pitch):
 
 def score(episode, cues):
     import numpy as np
-    music = np.zeros(RATE * 30, dtype='float32')
+    music = np.zeros(RATE * episode.get('durationSeconds', DEFAULT_SECONDS), dtype='float32')
     bass_led = episode['theme'] == 'vermilion'
     arrangement = BASS_PART if bass_led else PIANO_PART
     beat = 60 / (78 if bass_led else 67)
@@ -86,10 +86,13 @@ def voice_take(path, decoded):
 
 def subtitle_spans(shot, cut, take):
     """Use phrase length as a guide, then snap to a nearby quiet 60 ms of the reading."""
-    import numpy as np
     lines = [line.strip() for line in shot['caption'].splitlines() if line.strip()]
     start = cut.first + round(shot.get('voiceLead', LEAD) * FPS)
     length = round(len(take) / RATE * FPS)
+    if not shot.get('burnCaption', True):
+        # Board lettering already displays both lines together.
+        return [(start, start + length, '\n'.join(lines))]
+    import numpy as np
     weights = [max(1, len(''.join(line.split()))) for line in lines]
     bounds = [0]
     step = RATE // FPS
@@ -119,9 +122,10 @@ def make_mix(episode, source, output, temp, data, cache):
         raw = (source / shot['recording'] if 'recording' in shot
                else narrate(data, cache, shot['voice'], speaker_for(episode, shot), shot.get('voiceTake', 1)))
         takes.append(voice_take(raw, temp / f'take-{i}.wav'))
-    cuts = plan_cuts(episode['shots'], [len(take) / RATE if take is not None else 0 for take in takes])
+    seconds = episode.get('durationSeconds', DEFAULT_SECONDS)
+    cuts = plan_cuts(episode['shots'], [len(take) / RATE if take is not None else 0 for take in takes], seconds)
     cues = score_cues(episode, cuts)
-    voice = np.zeros(RATE * 30, dtype='float32')
+    voice = np.zeros(RATE * seconds, dtype='float32')
     captions = []
     for shot, cut, take in zip(episode['shots'], cuts, takes):
         if take is None:

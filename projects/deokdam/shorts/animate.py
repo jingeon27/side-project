@@ -76,7 +76,7 @@ def animate(slug, only, data_dir, output):
         motion = shot['motion']
         artwork = SHORTS / 'art' / f'{slug}-{shot["art"]}.webp'
         request = {
-            'action': 'video', 'format': 'animation', 'ratio': '16:9', 'quality': 'draft',
+            'action': 'video', 'format': 'animation', 'ratio': motion.get('ratio', '16:9'), 'quality': 'draft',
             'duration': motion.get('duration', shot['seconds'] + 1), 'prompt': motion['prompt'], 'seed': motion['seed'],
             'tiling': motion.get('tiling', 'auto'),
         }

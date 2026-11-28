@@ -1,9 +1,24 @@
 import unittest
 
+from .audio import RATE, subtitle_spans
+from .render import stamp
 from .timing import FINAL_TAIL, FPS, FRAMES, LEAD, TAIL, plan_cuts, score_cues
 
 
 class ReadingTimelineTest(unittest.TestCase):
+    def test_original_can_allocate_sixty_seconds_with_a_valid_srt_minute_boundary(self):
+        shots = [{'seconds': 5} for _ in range(12)]
+        cuts = plan_cuts(shots, [2] * len(shots), seconds=60)
+        self.assertEqual(sum(cut.frames for cut in cuts), 1800)
+        self.assertEqual(cuts[-1].end, 60)
+        self.assertEqual(stamp(1799), '00:00:59,967')
+        self.assertEqual(stamp(1800), '00:01:00,000')
+
+    def test_lettered_comic_exports_one_readable_caption_per_utterance(self):
+        shot = {'seconds': 60, 'voiceLead': .3, 'caption': '아, 나간 주문도\n여기 있네.', 'burnCaption': False}
+        cut, = plan_cuts([shot], [2], seconds=60)
+        self.assertEqual(subtitle_spans(shot, cut, bytes(2 * RATE)), [(9, 69, shot['caption'])])
+
     def test_seven_second_reading_moves_a_five_second_picture_cut(self):
         shots = [{'seconds': n} for n in (5, 6, 5, 7, 7)]
         readings = [3, 5, 7.5, 4, 5]

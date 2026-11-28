@@ -9,6 +9,7 @@ import sys
 
 from .edition import DAILY_TARGET, archive, build_atomic, read_episode, run_day, seoul_date
 from .render import render_film
+from .timing import DEFAULT_SECONDS
 from .verify import verify_movie
 from . import youtube
 
@@ -23,6 +24,7 @@ def main():
             sub.add_argument('folders', type=Path, nargs='*', help='소재 폴더. 생략하면 inbox를 읽습니다.')
     verify = cmds.add_parser('verify', help='MP4 디코딩과 길이·크기·코덱 확인')
     verify.add_argument('movie', type=Path)
+    verify.add_argument('--seconds', type=int, choices=(30, 60), default=DEFAULT_SECONDS)
     preview = cmds.add_parser('render', help='한 편을 지정한 새 폴더에 렌더')
     preview.add_argument('folder', type=Path)
     preview.add_argument('output', type=Path)
@@ -39,7 +41,7 @@ def main():
     if args.command == 'youtube':
         result = youtube.run(home, args)
     elif args.command == 'verify':
-        result = verify_movie(args.movie)
+        result = verify_movie(args.movie, args.seconds)
     elif args.command == 'status':
         history = archive(home)
         today = [entry for entry in history if entry['date'] == args.date]
