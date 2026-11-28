@@ -102,6 +102,29 @@ class DailyEditionTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'voice'):
                 read_episode(folder, original=True)
 
+    def test_sixty_second_original_and_balloon_do_not_change_the_documentary_contract(self):
+        with TemporaryDirectory() as directory:
+            folder = candidate(Path(directory), 'comic', 123)
+            manifest = folder / 'episode.json'
+            documentary = json.loads(manifest.read_text())
+            documentary['durationSeconds'] = 60
+            manifest.write_text(json.dumps(documentary))
+            with self.assertRaisesRegex(ValueError, '다큐는 30초'):
+                read_episode(folder)
+            del documentary['lead']
+            documentary.update(kind='original', cardPath='/cards/comic', sources=[])
+            shot = documentary['shots'][0]
+            shot.update(seconds=60, burnCaption=False)
+            documentary['music'].append(dict(at=57, mode='resolve', note='마지막 컷'))
+            manifest.write_text(json.dumps(documentary))
+            episode = read_episode(folder, original=True)
+            self.assertEqual(episode['durationSeconds'], 60)
+            self.assertFalse(episode['shots'][0]['burnCaption'])
+            shot['seconds'] = 30
+            manifest.write_text(json.dumps(documentary))
+            with self.assertRaisesRegex(ValueError, '60초'):
+                read_episode(folder, original=True)
+
     def test_a_comment_crop_used_as_a_caption_matches_the_accessible_subtitles(self):
         with TemporaryDirectory() as directory:
             folder = candidate(Path(directory), 'quote', 111)

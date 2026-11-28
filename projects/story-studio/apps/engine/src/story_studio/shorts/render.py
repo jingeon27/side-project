@@ -9,7 +9,7 @@ import tempfile
 
 from ..media import ffmpeg
 from .audio import make_mix
-from .timing import FPS, LEAD
+from .timing import DEFAULT_SECONDS, FPS, LEAD
 from .verify import verify_movie
 from .voice import speaker_for
 
@@ -145,7 +145,8 @@ def render_cut(i, shot, cut, points, captions, output, scratch):
         with Image.open(art_events[0][1]) as art, Image.open(blank) as ink:
             Image.alpha_composite(art.convert('RGBA'), ink).convert('RGB').save(output / 'cover.jpg', quality=91)
     caption_events = [(0, blank)]
-    to_burn = [] if shot.get('sourceComment', {}).get('shownAsCaption') else captions
+    hide_captions = not shot.get('burnCaption', True) or shot.get('sourceComment', {}).get('shownAsCaption')
+    to_burn = [] if hide_captions else captions
     for k, (first, after, line) in enumerate(to_burn):
         plate = scratch / f'caption-{i}-{k}.png'
         overlay(shot, line).save(plate)
@@ -192,7 +193,7 @@ def render_cut(i, shot, cut, points, captions, output, scratch):
 
 def stamp(frame):
     ms = round(frame / FPS * 1000)
-    return f'00:00:{ms//1000:02},{ms%1000:03}'
+    return f'00:{ms//60000:02}:{ms//1000%60:02},{ms%1000:03}'
 
 
 def export_text(episode, dest, cuts, cues, captions):
@@ -238,6 +239,7 @@ def export_text(episode, dest, cuts, cues, captions):
 
 
 def render_film(folder, episode, output, data, cache):
+    seconds = episode.get('durationSeconds', DEFAULT_SECONDS)
     if (folder / 'assets').is_dir():
         shutil.copytree(folder / 'assets', output / 'assets')
     with tempfile.TemporaryDirectory(dir=output) as scratch:
@@ -249,9 +251,9 @@ def render_film(folder, episode, output, data, cache):
         listing = scratch / 'parts.txt'
         listing.write_text(''.join(f"file '{part.name}'\n" for part in parts))
         ffmpeg('-f', 'concat', '-safe', 1, '-i', listing, '-i', output / 'mix.wav', '-map', '0:v',
-               '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-t', 30,
+               '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-t', seconds,
                '-metadata', 'title=' + episode['title'], '-movflags', '+faststart',
                output / 'short.mp4')
-    verify_movie(output / 'short.mp4')
+    verify_movie(output / 'short.mp4', seconds)
     export_text(episode, output, cuts, cues, captions)
     (output / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
