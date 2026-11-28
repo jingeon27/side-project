@@ -21,20 +21,19 @@ export async function POST(request: NextRequest, { params }: RouteContext<'/api/
     return privateJson({ error: 'account_changed' }, 412);
   const owner = 'account:' + account.id;
   const config = portOneConfig();
-  if (!config) return NextResponse.json({ error: 'checkout_unavailable' }, { status: 503 });
-  if (request.headers.get('origin') !== config.origin)
-    return NextResponse.json({ error: 'origin' }, { status: 403 });
+  if (!config) return privateJson({ error: 'checkout_unavailable' }, 503);
+  if (request.headers.get('origin') !== config.origin) return privateJson({ error: 'origin' }, 403);
   const id = orderIdSchema.safeParse((await params).id);
   const data = orderRequestSchema.safeParse(await request.json().catch(() => null));
-  if (!id.success || !data.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+  if (!id.success || !data.success) return privateJson({ error: 'invalid_input' }, 400);
 
   const store = new OrderStore(config.database);
   try {
     const order = store.find(owner, id.data);
-    if (!order) return NextResponse.json({ error: 'order_not_found' }, { status: 404 });
+    if (!order) return privateJson({ error: 'order_not_found' }, 404);
     if (data.data.action === 'refund') {
       if (order.status === 'pending' || order.status === 'refunded') {
-        return NextResponse.json({ error: 'order_status' }, { status: 409 });
+        return privateJson({ error: 'order_status' }, 409);
       }
       const update = store.requestRefund(owner, order);
       if (update.changed) after(() => trackOrder(['refund_requested'], update.order));
@@ -44,7 +43,7 @@ export async function POST(request: NextRequest, { params }: RouteContext<'/api/
     if (update.changed) after(() => trackOrder(['purchase_verified', 'report_issued'], update.order));
     return NextResponse.json(publicOrder(update.order), { headers: orderResponseHeaders });
   } catch {
-    return NextResponse.json({ error: 'verify_unavailable' }, { status: 503 });
+    return privateJson({ error: 'verify_unavailable' }, 503);
   } finally {
     store.close();
   }

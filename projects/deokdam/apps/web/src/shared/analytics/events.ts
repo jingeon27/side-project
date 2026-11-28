@@ -29,6 +29,8 @@ export const event = {
   RewardClicked: 'rewarded_ad_clicked',
   RewardGranted: 'rewarded_ad_granted',
   CheckoutClicked: 'checkout_clicked',
+  CheckoutOpenClicked: 'checkout_open_clicked',
+  CheckoutOpened: 'checkout_opened',
   ReportOffered: 'report_offer_viewed',
   PurchaseVerified: 'purchase_verified',
   ReportIssued: 'report_issued',
@@ -87,6 +89,8 @@ export interface IEventProperties {
   rewarded_ad_clicked: { topic: TTopic };
   rewarded_ad_granted: { topic: TTopic };
   checkout_clicked: IProductProperties;
+  checkout_open_clicked: IProductProperties;
+  checkout_opened: IProductProperties;
   report_offer_viewed: IProductProperties;
   purchase_verified: IProductProperties;
   report_issued: IProductProperties;

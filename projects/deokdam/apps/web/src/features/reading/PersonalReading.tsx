@@ -202,6 +202,7 @@ export function PersonalReading({
             <Link
               className="plain-link"
               href="/journal"
+              prefetch={false}
               onClick={() => track(event.HistoryOpenClicked, { surface: 'reading' })}
             >
               기록장에서 다시 보기

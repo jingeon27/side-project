@@ -21,7 +21,7 @@ export function returnPath(value: unknown): string {
     const id = url.searchParams.get('paymentId');
     return id && /^dw-[a-f\d]{32}$/.test(id) ? '/shop/orders?paymentId=' + id : '/shop/orders';
   }
-  if (url.pathname === '/shop' || url.pathname === '/reading') {
+  if (url.pathname === '/shop' || url.pathname === '/shop/checkout' || url.pathname === '/reading') {
     const topic = topicSchema.safeParse(url.searchParams.get('topic'));
     return url.pathname + (topic.success ? '?topic=' + topic.data : '');
   }

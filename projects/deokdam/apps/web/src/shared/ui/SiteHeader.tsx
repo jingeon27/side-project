@@ -42,7 +42,7 @@ export function SiteHeader() {
           <Link href="/reading" aria-current={pathname === '/reading' ? 'page' : undefined}>
             내 사주
           </Link>
-          <Link href="/journal" aria-current={pathname === '/journal' ? 'page' : undefined}>
+          <Link href="/journal" prefetch={false} aria-current={pathname === '/journal' ? 'page' : undefined}>
             기록장
           </Link>
         </nav>
