@@ -145,6 +145,8 @@ button {
 .site-header nav a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   font-size: 14px;
   font-weight: 650;
   min-height: 44px;
@@ -200,12 +202,6 @@ button {
   letter-spacing: 0.025em;
   color: var(--terracotta-dark);
   line-height: 1.5;
-}
-.hero-kicker::before {
-  content: '';
-  width: 22px;
-  height: 1px;
-  background: var(--terracotta);
 }
 .hero-copy h1 {
   margin-top: 20px;
@@ -1071,7 +1067,7 @@ legend {
     height: 33px;
   }
   .site-header nav {
-    gap: 14px;
+    gap: clamp(3px, 1.75vw, 14px);
   }
   .site-header nav a {
     font-size: 13px;
@@ -1139,12 +1135,20 @@ legend {
   .site-width {
     width: calc(100% - 34px);
   }
-  .wordmark {
-    font-size: 21px;
+  .header-inner {
+    width: calc(100% - 24px);
     gap: 6px;
   }
+  .wordmark {
+    font-size: 20px;
+    gap: 5px;
+  }
+  .wordmark-icon {
+    width: 29px;
+    height: 29px;
+  }
   .site-header nav {
-    gap: 9px;
+    gap: 3px;
   }
   .birth-fields {
     grid-template-columns: 1fr;

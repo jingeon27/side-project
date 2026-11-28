@@ -34,7 +34,7 @@ export default function Home() {
       <main id="main-content" className="home">
         <section className="site-width home-hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="label hero-kicker">사주와 오늘의 덕</p>
+            <p className="label">사주와 오늘의 덕</p>
             <h1 id="hero-title">
               기다리는 하루에,
               <br />

@@ -1,27 +1,17 @@
 import { randomUUID } from 'node:crypto';
 
-import { expect, test, type APIRequestContext, type BrowserContext } from '@playwright/test';
+import { expect, test, type BrowserContext } from '@playwright/test';
 import { z } from 'zod';
 
 import { activitySchema } from '../src/features/journal/activity';
 import { recordSchema } from '../src/features/journal/contract';
-import { signInFixture, testOrigin } from './account-fixture';
+import { openLocalSession, signInFixture, testOrigin } from './account-fixture';
 
 const accountHistory = z.object({
   account: z.uuid(),
   records: z.array(recordSchema),
   activities: z.array(activitySchema),
 });
-
-async function openLocalSession(request: APIRequestContext, account: 'A' | 'B') {
-  const response = await request.post('/api/auth/local-login', {
-    form: { account },
-    headers: { origin: testOrigin },
-    maxRedirects: 0,
-  });
-  expect(response.status()).toBe(303);
-  expect(response.headers().location).toBe(testOrigin + '/journal');
-}
 
 async function readArchive(context: BrowserContext) {
   const response = await context.request.get('/api/journal');

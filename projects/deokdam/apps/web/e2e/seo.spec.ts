@@ -13,7 +13,7 @@ test('publishes canonical public URLs and keeps account records out of search an
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   expect(urls.sort()).toEqual(
     [
-      ...['/', '/reading', '/stories', '/shop', '/privacy'].map((path) => siteOrigin + path),
+      ...['/', '/reading', '/stories', '/cards', '/shop', '/privacy'].map((path) => siteOrigin + path),
       ...episodes.map((episode) => episodeShareUrl(episode.slug)),
     ].sort(),
   );
@@ -30,6 +30,12 @@ test('publishes canonical public URLs and keeps account records out of search an
     'content',
     readingDescription,
   );
+  await page.goto('/cards?utm_source=youtube');
+  await expect(page).toHaveTitle('덕담 만들기 | 덕담집');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + '/cards');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', siteOrigin + '/cards');
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /내 말투로 고쳐/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\.jpg$/);
   const card = episodes[0];
   if (!card) throw new Error('Expected a published episode');
   await page.goto('/cards/' + card.slug + '?utm_source=youtube');
