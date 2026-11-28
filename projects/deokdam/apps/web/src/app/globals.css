@@ -1327,30 +1327,6 @@ legend {
 .chart-note {
   margin-top: 18px;
 }
-.local-login-panel {
-  margin-top: 24px;
-  border-top: 1px dashed var(--line);
-  padding-top: 16px;
-}
-.local-login-panel h2 {
-  margin: 0 0 10px;
-  color: var(--soft-ink);
-  font-size: 0.84rem;
-}
-.local-login-panel > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-.local-login-panel button {
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 8px 10px;
-  background: #fffdf7;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
 .archive-entry {
   min-width: 0;
   flex: 1;
