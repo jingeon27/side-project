@@ -143,8 +143,8 @@ test('the home story link and main menu lead to a dedicated story archive', asyn
   await expect(menu.getByRole('link', { name: '이야기' })).toHaveAttribute('aria-current', 'location');
   await page.getByRole('link', { name: '이야기 모아보기' }).click();
   await expect(page).toHaveURL(/\/stories$/);
-  await menu.getByRole('link', { name: '기록장' }).click();
-  await expect(menu.getByRole('link', { name: '기록장' })).toHaveAttribute('aria-current', 'page');
+  await menu.getByRole('link', { name: '기록', exact: true }).click();
+  await expect(menu.getByRole('link', { name: '기록', exact: true })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('main').getByRole('link', { name: '오늘의 덕 고르기' }).click();
   await expect(page).toHaveURL(/\/stories$/);
 });

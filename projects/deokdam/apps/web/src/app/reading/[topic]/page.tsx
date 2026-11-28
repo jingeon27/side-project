@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { PersonalReading } from '@/features/reading/PersonalReading';
+import { TrackView } from '@/shared/analytics/TrackView';
 import { publicMetadata } from '@/shared/site';
 import { topics, topicSchema } from '@/shared/topics';
 
@@ -24,6 +25,7 @@ export default async function ReadingPage({ params }: PageProps<'/reading/[topic
 
   return (
     <main id="main-content" className="site-width reading-width inner-page form-page">
+      <TrackView page="reading" />
       <PersonalReading key={topic} topic={topic} adUnit={adUnit || undefined}>
         <nav className="topic-tabs" aria-label="풀이 유형">
           {topicSchema.options.map((option) => (

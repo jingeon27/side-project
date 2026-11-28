@@ -1,0 +1,57 @@
+.cards-page-width {
+  width: min(720px, calc(100% - 34px));
+}
+.card-templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+  margin-bottom: 25px;
+}
+.card-templates legend {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.card-template {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  cursor: pointer;
+}
+.card-template:has(:checked) {
+  border-color: var(--terracotta);
+  background: var(--sheet);
+}
+.card-template:has(:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.card-template input:focus-visible {
+  outline: none;
+}
+.card-template img {
+  width: 58px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.card-template-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.card-template-text span {
+  color: var(--soft-ink);
+}

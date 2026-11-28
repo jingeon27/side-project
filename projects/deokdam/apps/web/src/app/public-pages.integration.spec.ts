@@ -8,6 +8,7 @@ if (origin.protocol !== 'http:' || origin.hostname !== '127.0.0.1') {
 const server = request(origin.origin);
 const pages = [
   ['/stories', '이야기 속 오늘의 덕'],
+  ['/cards', '덕담 문장 고르기'],
   ['/reading', '지원했는데 답장이 없어요'],
   ['/reading?topic=parent', '아이에게 무슨 말을 할지 모르겠어요'],
   ['/reading?topic=admission', '성적 발표가 신경 쓰여요'],
@@ -55,6 +56,17 @@ describe('production public pages', () => {
 });
 
 describe('production account pages', () => {
+  it('returns only the session status and never caches it', async () => {
+    const anonymous = await server
+      .get('/api/auth/status')
+      .expect(200)
+      .expect('cache-control', 'private, no-store');
+    expect(anonymous.body).toEqual({ signedIn: false });
+    expect(anonymous.headers['set-cookie']).toBeUndefined();
+    const stale = await server.get('/api/auth/status').set('Cookie', 'deokdam.session=stale').expect(200);
+    expect(stale.body).toEqual({ signedIn: false });
+    expect(stale.headers['x-nextjs-cache']).toBeUndefined();
+  });
   it.each(['/login', '/journal', '/shop/orders', '/shop/checkout?topic=parent'])(
     'keeps %s out of shared caches',
     async (path) => {

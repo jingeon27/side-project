@@ -17,7 +17,7 @@ import { createPostcard } from './postcard-image';
 
 import './postcard.css';
 
-type TSource = { surface: 'episode'; episode: string; topic: TTopic } | { surface: 'journal' };
+type TSource = { surface: 'episode' | 'cards'; episode: string; topic: TTopic } | { surface: 'journal' };
 type TMethod = 'share' | 'download' | 'copy' | 'link';
 
 interface IPostcardProps {
@@ -30,7 +30,8 @@ interface IPostcardProps {
 }
 
 export function DeokPostcard({ title, message, art, source, children, onMessageExport }: IPostcardProps) {
-  const content = { title, message: message.trim(), art, journal: source.surface === 'journal' };
+  const journal = source.surface === 'journal';
+  const content = { title, message: message.trim(), art, journal };
   const image = useQuery({
     queryKey: ['postcard', content],
     enabled: !!content.message,
@@ -74,12 +75,12 @@ export function DeokPostcard({ title, message, art, source, children, onMessageE
   const reportClick = (method: TMethod) => track(event.PostcardActionClicked, { ...source, method });
   const reportComplete = (method: TMethod) => {
     track(event.PostcardExported, { ...source, method });
-    if (source.surface === 'episode' && method !== 'link') onMessageExport?.(content.message);
-    if (source.surface === 'journal' && (method === 'share' || method === 'copy')) {
+    if (!journal && method !== 'link') onMessageExport?.(content.message);
+    if (journal && (method === 'share' || method === 'copy')) {
       track(event.JournalShared, { method });
     }
-    if (source.surface === 'episode' && method === 'copy') {
-      track(event.MessageCopied, { episode: source.episode, topic: source.topic });
+    if (!journal && method === 'copy') {
+      track(event.MessageCopied, source);
     }
   };
   const handleShare = async () => {
@@ -95,8 +96,7 @@ export function DeokPostcard({ title, message, art, source, children, onMessageE
     }
   };
   const handleCopy = async (method: 'copy' | 'link') => {
-    const value =
-      method === 'link' && source.surface === 'episode' ? episodeShareUrl(source.episode) : content.message;
+    const value = method === 'link' && !journal ? episodeShareUrl(source.episode) : content.message;
     reportClick(method);
     try {
       await navigator.clipboard.writeText(value);
@@ -115,6 +115,7 @@ export function DeokPostcard({ title, message, art, source, children, onMessageE
 
   return (
     <div className="postcard-studio">
+      {source.surface === 'cards' && children}
       <figure className="postcard-paper" aria-label="공유할 엽서 미리보기">
         {current ? (
           <Image
@@ -144,10 +145,10 @@ export function DeokPostcard({ title, message, art, source, children, onMessageE
           </div>
         )}
       </figure>
-      {children}
+      {source.surface !== 'cards' && children}
       <div className="postcard-actions">
         {current?.canShare && (
-          <Button icon={<Share2 size={16} aria-hidden />} onClick={handleShare}>
+          <Button type="button" icon={<Share2 size={16} aria-hidden />} onClick={handleShare}>
             엽서 공유
           </Button>
         )}
@@ -166,15 +167,16 @@ export function DeokPostcard({ title, message, art, source, children, onMessageE
             <Download size={16} aria-hidden /> 이미지 저장
           </a>
         ) : image.isError ? (
-          <Button variant="secondary" onClick={() => image.refetch()}>
+          <Button type="button" variant="secondary" onClick={() => image.refetch()}>
             이미지 다시 만들기
           </Button>
         ) : (
-          <Button variant="secondary" disabled>
+          <Button type="button" variant="secondary" disabled>
             이미지 저장
           </Button>
         )}
         <Button
+          type="button"
           variant="ghost"
           icon={<Copy size={16} aria-hidden />}
           onClick={() => handleCopy('copy')}
@@ -182,8 +184,13 @@ export function DeokPostcard({ title, message, art, source, children, onMessageE
         >
           문장 복사
         </Button>
-        {source.surface === 'episode' && (
-          <Button variant="ghost" icon={<Link2 size={16} aria-hidden />} onClick={() => handleCopy('link')}>
+        {!journal && (
+          <Button
+            type="button"
+            variant="ghost"
+            icon={<Link2 size={16} aria-hidden />}
+            onClick={() => handleCopy('link')}
+          >
             원본 링크 복사
           </Button>
         )}

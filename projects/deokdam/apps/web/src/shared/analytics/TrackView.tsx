@@ -8,9 +8,17 @@ import type { TTopic } from '@/shared/topics';
 import { track } from './browser';
 import { event } from './events';
 
+const pageEvents = {
+  stories: event.StoriesOpened,
+  journal: event.JournalOpened,
+  cards: event.CardsOpened,
+  reading: event.ReadingOpened,
+  login: event.LoginOpened,
+} as const;
+
 type TView =
   | { episode: string; topic: TTopic; page?: never; product?: never }
-  | { episode?: undefined; topic?: undefined; page: 'stories' | 'journal'; product?: never }
+  | { episode?: undefined; topic?: undefined; page: keyof typeof pageEvents; product?: never }
   | { episode?: undefined; topic?: undefined; page: 'checkout'; product: TProduct };
 
 export function TrackView({ episode, topic, page, product }: TView) {
@@ -25,11 +33,11 @@ export function TrackView({ episode, topic, page, product }: TView) {
         track(event.EpisodeOpened, { episode, topic, source });
         return;
       }
-      if (product) {
+      if (page === 'checkout') {
         track(event.CheckoutOpened, { product });
         return;
       }
-      track(page === 'stories' ? event.StoriesOpened : event.JournalOpened, {});
+      if (page) track(pageEvents[page], {});
     },
     [episode, topic, page, product],
   );
