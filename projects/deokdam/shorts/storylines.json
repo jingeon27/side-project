@@ -410,6 +410,11 @@
           "duration": 5,
           "tiling": "aggressive",
           "prompt": "A continuous locked camera shot of this dark, hand painted Korean gouache storyboard. The tired high school senior in navy uniform and cream backpack pauses and lowers her gaze toward the floor in search of the tiny fallen keys. Her posture leans a little closer but she stays at the closed door. Preserve wardrobe, backpack, low evening illumination, railing and objects. Keep the existing keys on the same step if visible. Very small natural motion. No edit, no flicker, no lights turning on, no new subjects, no moving the keys, no text."
+        },
+        "artDetail": {
+          "from": 0.77,
+          "until": 0.99,
+          "inset": [72, 29, 0, 32]
         }
       },
       {

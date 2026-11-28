@@ -45,6 +45,12 @@ def board(shot, artwork, title, intro, clip):
         hide = f' data-until="{float(end)}"' if end is not None else ''
         label = f'<span class="insert-label">{escape(insert["label"])}</span>' if 'label' in insert else ''
         detail = f'<div class="insert {escape(insert["kind"])}"{reveal}{hide}>{label}{letter_content(insert)}</div>'
+    cutaway = ''
+    if detail_art := shot.get('artDetail'):
+        inset = ' '.join(f'{float(value):g}%' for value in detail_art['inset'])
+        cutaway = (f'<div class="art-detail" data-from="{float(detail_art["from"])}" '
+                   f'data-until="{float(detail_art["until"])}">'
+                   f'<img src="{artwork}" alt="" style="object-view-box:inset({inset})"></div>')
     card = ''
     if 'endcard' in shot:
         card = (f'<aside class="card-link" data-from="{float(shot["endcard"])}">'
@@ -52,7 +58,7 @@ def board(shot, artwork, title, intro, clip):
                 f'<div class="card-destination">〈{escape(title)}〉 <span>프로필에서 열기</span></div></aside>')
     return f'''<section class="shot" data-shot{transparent}{appearance}>
 {picture}<div class="shade"></div>
-{opening}{detail}{card}
+{opening}{detail}{cutaway}{card}
 </section>'''
 
 

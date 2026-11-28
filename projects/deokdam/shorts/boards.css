@@ -133,6 +133,22 @@ body {
   font-weight: 650;
 }
 
+.art-detail {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 72px;
+  background: #171620;
+}
+
+.art-detail img {
+  display: block;
+  width: 100%;
+  height: 760px;
+  object-fit: contain;
+}
+
 .card-link {
   position: absolute;
   left: 76px;
