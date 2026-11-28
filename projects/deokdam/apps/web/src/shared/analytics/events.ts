@@ -12,6 +12,11 @@ export const event = {
   ArchivedReadingOpened: 'archived_reading_opened',
   HistorySaved: 'history_saved',
   JournalImported: 'journal_imported',
+  MainMenuClicked: 'main_menu_clicked',
+  CardsOpened: 'cards_opened',
+  CardTemplateSelected: 'card_template_selected',
+  ReadingOpened: 'reading_opened',
+  LoginOpened: 'login_opened',
   StartClicked: 'landing_start_clicked',
   StoriesLinkClicked: 'stories_link_clicked',
   StoriesOpened: 'stories_opened',
@@ -42,7 +47,7 @@ interface IProductProperties {
 }
 
 interface IPostcardProperties {
-  surface: 'episode' | 'journal';
+  surface: 'episode' | 'cards' | 'journal';
   method: 'share' | 'download' | 'copy' | 'link';
   episode?: string;
   topic?: TTopic;
@@ -54,17 +59,22 @@ export interface IEventProperties {
   signout_clicked: { provider: TProvider };
   record_save_clicked: { surface: 'episode' | 'reading'; topic: TTopic };
   journal_import_clicked: Record<string, never>;
-  message_create_clicked: { episode: string; topic: TTopic };
+  message_create_clicked: { episode: string; topic: TTopic; surface: 'episode' | 'cards' };
   history_open_clicked: { surface: 'reading' | 'episode' };
   archived_reading_opened: { topic: TTopic; mode: 'basic' | 'ai' };
   history_saved: { kind: 'message' | 'reading'; location: 'account' | 'device' };
   journal_imported: { count: number };
+  main_menu_clicked: { destination: 'reading' | 'cards' | 'journal' | 'login' };
+  cards_opened: Record<string, never>;
+  card_template_selected: { episode: string; topic: TTopic };
+  reading_opened: Record<string, never>;
+  login_opened: Record<string, never>;
   landing_start_clicked: { surface: 'hero' | 'topics' | 'episode'; topic?: TTopic };
   stories_link_clicked: { surface: 'home' | 'header' };
   stories_opened: Record<string, never>;
   episode_opened: { episode: string; topic: TTopic; source: 'youtube' | 'direct' };
   shorts_player_opened: { surface: 'story-list' } | { surface: 'episode'; episode: string };
-  deok_message_copied: { episode: string; topic: TTopic };
+  deok_message_copied: { episode: string; topic: TTopic; surface: 'episode' | 'cards' };
   postcard_action_clicked: IPostcardProperties;
   postcard_exported: IPostcardProperties;
   reading_requested: { topic: TTopic; withExperience: boolean };

@@ -7,6 +7,7 @@ import { LoginButtons } from '@/features/account/AccountActions';
 import { providerSchema, returnPath } from '@/features/account/navigation';
 import { oauthConfig } from '@/features/account/oauth';
 import { currentAccount } from '@/features/account/session';
+import { TrackView } from '@/shared/analytics/TrackView';
 
 export const metadata: Metadata = { title: '로그인', robots: { index: false, follow: false } };
 const messages: Record<string, string> = {
@@ -22,6 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   const shop = next.startsWith('/shop');
   return (
     <main id="main-content" className="login-page">
+      <TrackView page="login" />
       <section className="login-paper">
         <Image src="/images/deokdam-mark.png" alt="" width={48} height={48} />
         <h1>{shop ? '내 계정으로 7일 풀이 열기' : '내 덕 기록장 열기'}</h1>
