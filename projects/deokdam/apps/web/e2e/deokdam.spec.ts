@@ -83,9 +83,26 @@ test('parent reading supports an unknown time and sends only selected categories
   expect(Object.keys(payload).sort()).toEqual(['concern', 'element', 'topic']);
   expect(payload.topic).toBe('parent');
   await expect(page.getByRole('heading', { name: '오늘의 기본 풀이' })).toBeVisible();
-  await page.getByText('만세력 보기', { exact: true }).click();
-  await expect(page.getByText('시주', { exact: true })).toBeVisible();
-  await expect(page.getByText('미상', { exact: true })).toBeVisible();
+  const chart = page.getByRole('region', { name: '생년월일에서 읽은 네 기둥' });
+  await expect(chart.getByText('시주 시각', { exact: true })).toBeVisible();
+  await expect(chart.getByText('미상', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '네 기둥을 하나씩 읽기' })).toBeVisible();
+});
+
+test('a lunar leap birthday shows the converted date, ganji and the entered hour range', async ({ page }) => {
+  await page.goto('/reading?topic=admission');
+  await page.getByRole('radio', { name: '음력' }).check();
+  await page.getByRole('checkbox', { name: '윤달이에요' }).check();
+  await page.getByLabel('내 생년월일').fill('20230201');
+  await page.locator('#birth-time').fill('14:30');
+  await page.getByRole('button', { name: '내 풀이 보기' }).click();
+  const chart = page.getByRole('region', { name: '생년월일에서 읽은 네 기둥' });
+  await expect(chart.getByText('음력 2023년 2월 1일 (윤달)')).toBeVisible();
+  await expect(chart.getByText('양력으로 바꾸면 2023년 3월 22일')).toBeVisible();
+  await expect(chart.getByText('기묘', { exact: true })).toBeVisible();
+  await expect(chart.getByText('己卯', { exact: true })).toBeVisible();
+  await expect(page.getByText(/경칩부터 시작하는 봄/)).toBeVisible();
+  await expect(page.getByText(/13시부터 15시 전까지/)).toBeVisible();
 });
 
 test('the styled selector and past experience send a topic code without the entered text', async ({
@@ -189,8 +206,9 @@ test('an AI reading keeps its chosen action and sources through recording and re
     route.fulfill({
       json: {
         mode: 'ai',
-        interpretation: '금의 다듬는 이미지처럼, 오늘은 지원서 첫 줄에서 내 역할을 또렷하게 써봐도 좋아요.',
+        interpretation: '지원서에서 내 역할이 바로 보이는지 \u2014 첫 줄부터 읽어보세요.',
         action: second,
+        example: '예전 문장과 오늘 문장을 놓고 &mdash; 역할이 더 분명한 쪽을 골라보세요.',
         sources: [
           { id: 'metal', title: first },
           { id: 'silence-trim', title: second },
@@ -201,10 +219,12 @@ test('an AI reading keeps its chosen action and sources through recording and re
   await page.goto('/reading?topic=job');
   await page.getByLabel('내 생년월일').fill('20021120');
   await page.getByRole('button', { name: '내 풀이 보기' }).click();
+  await expect(page.getByRole('heading', { name: '내 사주 풀이', exact: true })).toBeFocused();
   await expect(page.getByRole('heading', { name: '오늘의 AI 풀이' })).toBeVisible();
+  await expect(page.getByText('지원서에서 내 역할이 바로 보이는지 첫 줄부터 읽어보세요.')).toBeVisible();
   await expect(page.getByRole('heading', { name: second })).toBeVisible();
   await expect(page.getByRole('radio', { name: second })).toBeChecked();
-  await page.getByText('만세력과 참고 자료', { exact: true }).click();
+  await page.getByText('계산 기준과 참고 자료', { exact: true }).click();
   await expect(page.getByRole('heading', { name: '풀이에 참고한 자료' })).toBeVisible();
   await expect(page.getByRole('list').getByText(first)).toBeVisible();
   await expect(page.getByRole('list').getByText(second)).toBeVisible();
@@ -216,8 +236,17 @@ test('an AI reading keeps its chosen action and sources through recording and re
   await page.getByLabel('내 생년월일').fill('20021120');
   await page.getByRole('button', { name: '내 풀이 보기' }).click();
   await expect(page.getByRole('heading', { name: second })).toBeVisible();
-  await page.getByText('만세력과 참고 자료', { exact: true }).click();
+  await page.getByText('계산 기준과 참고 자료', { exact: true }).click();
   await expect(page.getByRole('list').getByText(second)).toBeVisible();
+
+  await page.getByRole('link', { name: '기록장에서 다시 보기' }).click();
+  const archive = page.getByRole('region', { name: '받은 풀이' });
+  await archive.getByText('지원했는데 답장이 없어요', { exact: true }).click();
+  await expect(archive.getByText('지원서에서 내 역할이 바로 보이는지 첫 줄부터 읽어보세요.')).toBeVisible();
+  await expect(
+    archive.getByText('예전 문장과 오늘 문장을 놓고 역할이 더 분명한 쪽을 골라보세요.'),
+  ).toBeVisible();
+  await expect(archive.locator('p').filter({ hasText: '오늘의 덕' })).toContainText(second);
 });
 
 test('checkout preview shows the real price before redirecting a guest to sign in', async ({ page }) => {
