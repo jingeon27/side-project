@@ -19,6 +19,7 @@ const initialDrafts = Object.fromEntries(episodes.map(({ slug, message }) => [sl
 export function CardStudio() {
   const form = useForm({ defaultValues: { template: episodes[0]?.slug ?? '', drafts: initialDrafts } });
   const { isReady } = form.formState;
+  const template = form.register('template');
   const slug = useWatch({ control: form.control, name: 'template' });
   const episode = findEpisode(slug);
   const field = `drafts.${slug}` as const;
@@ -42,7 +43,7 @@ export function CardStudio() {
             <h1>덕담 만들기</h1>
             <p>상황에 맞는 문장을 고르고, 내 말투로 고쳐 엽서로 보낼 수 있어요.</p>
           </header>
-          <fieldset className="card-templates">
+          <fieldset className="card-templates" disabled={!isReady}>
             <legend>덕담 문장 고르기</legend>
             {episodes.map((option) => (
               <label key={option.slug} className="card-template">
@@ -52,10 +53,11 @@ export function CardStudio() {
                   defaultChecked={option.slug === episodes[0]?.slug}
                   aria-labelledby={option.slug + '-title'}
                   aria-describedby={option.slug + '-message'}
-                  {...form.register('template', {
-                    onChange: () =>
-                      track(event.CardTemplateSelected, { episode: option.slug, topic: option.topic }),
-                  })}
+                  {...template}
+                  onChange={(change) => {
+                    void template.onChange(change);
+                    track(event.CardTemplateSelected, { episode: option.slug, topic: option.topic });
+                  }}
                 />
                 {option.image && <Image src={option.image} width={64} height={48} sizes="64px" alt="" />}
                 <span className="card-template-text">

@@ -18,7 +18,7 @@ export function SiteHeader() {
   const router = useRouter();
   const client = useQueryClient();
   const session = useQuery(sessionQuery);
-  const signedIn = pathname !== '/login' && session.isSuccess && session.data.signedIn;
+  const signedIn = pathname !== '/login' && session.data?.signedIn === true;
   const accountDestination = signedIn ? 'journal' : 'login';
   useEffect(() => {
     if (pathname !== '/') return;

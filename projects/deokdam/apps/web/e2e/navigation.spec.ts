@@ -54,6 +54,18 @@ test('the session menu refreshes when a second tab signs in and signs out', asyn
     '/journal',
   );
 
+  await page.route('**/api/auth/status', (route) => route.fulfill({ status: 503 }), { times: 1 });
+  const unavailable = page.waitForResponse(
+    (response) => response.url().endsWith('/api/auth/status') && response.status() === 503,
+  );
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await unavailable;
+  await page.waitForLoadState('networkidle');
+  await expect(menu(page).getByRole('link', { name: '기록', exact: true })).toHaveAttribute(
+    'href',
+    '/journal',
+  );
+
   await second.bringToFront();
   await second.getByRole('button', { name: '로그아웃' }).click();
   await expect(menu(second).getByRole('link', { name: '로그인' })).toBeVisible();
@@ -142,7 +154,12 @@ test('the home has four touch-sized links on one line and no rule before its int
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 844 });
+  await page.route('**/api/auth/status', (route) => route.fulfill({ status: 503 }), { times: 1 });
+  const unavailable = page.waitForResponse(
+    (response) => response.url().endsWith('/api/auth/status') && response.status() === 503,
+  );
   await page.goto('/');
+  await unavailable;
   for (const label of ['이야기', '내 사주', '덕담', '로그인']) {
     const link = menu(page).getByRole('link', { name: label, exact: true });
     if (label === '이야기') await link.focus();
