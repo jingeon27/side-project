@@ -86,10 +86,13 @@ def voice_take(path, decoded):
 
 def subtitle_spans(shot, cut, take):
     """Use phrase length as a guide, then snap to a nearby quiet 60 ms of the reading."""
-    import numpy as np
     lines = [line.strip() for line in shot['caption'].splitlines() if line.strip()]
     start = cut.first + round(shot.get('voiceLead', LEAD) * FPS)
     length = round(len(take) / RATE * FPS)
+    if not shot.get('burnCaption', True):
+        # Board lettering already displays both lines together.
+        return [(start, start + length, '\n'.join(lines))]
+    import numpy as np
     weights = [max(1, len(''.join(line.split()))) for line in lines]
     bounds = [0]
     step = RATE // FPS

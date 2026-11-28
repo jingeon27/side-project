@@ -208,7 +208,7 @@ def export_text(episode, dest, cuts, cues, captions):
         timeline += [f'### {cut.start:.2f}–{cut.end:.2f}초', '', shot.get('voice', '대사 없이 진행'), '', shot['visual'],
                      '', f'[편집용 컷 {i}](frames/{i}.png)', '']
         for first, after, line in spans:
-            subtitles += [str(len(subtitles)//4 + 1), f'{stamp(first)} --> {stamp(after)}', line, '']
+            subtitles.append(f'{len(subtitles) + 1}\n{stamp(first)} --> {stamp(after)}\n{line}\n')
         speaker = speaker_for(episode, shot)
         if 'sourceComment' in shot:
             comment = shot['sourceComment']

@@ -625,8 +625,8 @@
         "heading": "지금도 오른쪽",
         "visual": "현재. 옆에서 지켜보니 신입이 말을 듣지 않고도 다음 라테를 내고 한 장을 오른쪽으로 옮긴다.",
         "timeLabel": "현재",
-        "voice": "새로 온 직원도 저렇게 써.",
-        "caption": "새로 온 직원도\n저렇게 써.",
+        "voice": "새 직원도 쓰네.",
+        "caption": "새 직원도 쓰네.",
         "speaker": "F3",
         "voiceLead": 1.32,
         "balloon": {
@@ -637,14 +637,14 @@
         "labels": [
           {
             "text": "대기",
-            "x": 32,
-            "y": 55,
+            "x": 22,
+            "y": 71,
             "kind": "ticket"
           },
           {
             "text": "완료",
-            "x": 74,
-            "y": 55,
+            "x": 58,
+            "y": 71,
             "kind": "ticket"
           }
         ],
@@ -652,6 +652,7 @@
           "seed": 9265,
           "duration": 4,
           "ratio": "9:16",
+          "trimEnd": 2.45,
           "prompt": "Continuous locked vertical Korean webtoon shot of the same cafe counter in crisp dark navy ink. The young trainee slowly slides the same one small blank order slip into the right clip, then pauses. Two separate metal clips must stay in the same left and right positions. The woman in cobalt watches without moving much. Preserve the same faces, perspective, and silhouettes. No written text."
         }
       },
