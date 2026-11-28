@@ -1,5 +1,5 @@
 import episodesData from './episodes.json' with { type: 'json' };
-import { siteOrigin } from './site';
+import { siteOrigin } from './site.ts';
 import type { TTopic } from './topics';
 
 interface IEpisode {

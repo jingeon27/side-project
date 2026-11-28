@@ -1,6 +1,6 @@
 # 덕담집 쇼츠 원화
 
-ImageGen 기본 도구로 만든 2×2 원화를 WebP로 나눠 이 폴더에 둔다. 회차별 첫 원화는 웹의 `apps/web/public/images`에도 사용한다. 영상에 표시하는 한글과 웹 카드는 편집 단계에서 배치한다.
+ImageGen으로 만든 회차별 원화를 WebP로 나눠 이 폴더에 둔다. 회차별 첫 원화는 웹의 `apps/web/public/images`에도 사용한다. 영상에 표시하는 한글과 웹 카드는 편집 단계에서 배치한다.
 
 ## 백 번째 지원서
 
@@ -15,6 +15,10 @@ Use case: illustration-story. Asset type: four standalone 3:2 horizontal digital
 기본 ImageGen에 `chingu-hapgyeok-1.webp`와 `seongjeokpyo-nal-1.webp`를 장면 참조로 넣었다. 왼쪽 위부터 `chingu-hapgyeok-2.webp`, `chingu-hapgyeok-3.webp`, `seongjeokpyo-nal-2.webp`, `seongjeokpyo-nal-3.webp`로 잘랐다.
 
 > Use case illustration-story. Asset is a single tiled master of four original storyboard insert paintings for a quiet Korean animated short-film series, portrait canvas 2:3 with an exact edge-to-edge 2×2 grid, no gutters, margins, dividers or overall text. Each of the four quadrants will be cropped independently. The attached first image is a reference for the woman, blue shirt, bed linen and room. The attached second image is a reference for the high-school student's family and apartment, his charcoal uniform, chopsticks and dinner bowls. Continue the observed hand-painted 2D texture, with restrained opaque matte gouache on paper, credible anatomy and ordinary modest home details. Avoid glossy dramatic lighting, excessive detail, airbrushed finish, anime faces, photo faces, and dramatic orange bloom. Muted blue shadows in upper panels, modest yellow apartment tungsten in lower panels. Content for top-left quadrant: floor-height intimate three-quarter view across the edge of that same plaid bed. The same young Korean woman's knee in dark trousers, faded blue sleeve and a calm hand placing the same graphite phone face down on the blanket. Only one hand is visible, relaxed, with any hidden fingers naturally occluded, phone rectangle stays straight; fabric matte. Content for top-right quadrant: over-the-shoulder close view from behind that same young woman, hair tied loosely up and sleeve of blue shirt, now facing the room's small dusky window. Her phone is lowered and out of view; a narrow band of apartment lights outside, natural navy twilight, shoulders relaxed; strong readable silhouette left of center. Content for bottom-left quadrant: organic reverse shot from the Korean high-school student's side of his dinner table; the mother from the second reference is now seen from front three-quarter view, natural middle-aged Korean features, short dark softly waved bob and deep plum cardigan, sits left of center looking toward the student offscreen right; no smile pose, only warm listening expression. A sliver of his dark uniform shoulder at right. Content for bottom-right quadrant: quiet eye-level close-up of the student's ceramic rice bowl at that same modest wooden table, just his correct single hand with a white shirt cuff under charcoal school cardigan, two parallel plain metal chopsticks picking up one small bite of rice near bowl; leave generous space above, other hand out of frame, mother's bowl soft to the left. Across all squares: focal object within middle 70% horizontally for independent portrait use, natural forms, no letters, numbers, signs, characters from other IP, typography, watermarks, eyes looking at camera, or graphic elements. Deliver this one four-panel painting.
+
+## 38번, 또 만들었어?
+
+세로 패널 세 장씩 배치한 ImageGen 원화 네 장을 `jumunpyo-38-1.webp`부터 `jumunpyo-38-12.webp`까지 나눴다. 성인 한국 웹툰의 굵은 군청 잉크선과 코발트·귤색 강조를 사용했다. 마감 카운터의 지수와 수빈, 같은 라테 두 잔, 휴대폰과 금속 집게, 한 집게에서 두 집게로 달라진 주문표, 새 직원의 손과 고친 지원서를 순서대로 그렸다. 첫 원화는 웹 카드에도 쓰며, 회차 제목과 대사, 주문번호와 대기·완료 표시는 편집에서 올렸다.
 
 ## 원화의 움직임
 

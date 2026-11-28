@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
+from .timing import DEFAULT_SECONDS
 from .voice import CONVERSATION_VOICES, SPEAKERS, speaker_for
 
 DAILY_TARGET = 2
@@ -69,6 +70,10 @@ def read_episode(folder, *, original=False):
         require_text(episode.get('lead'), ['url', 'title', 'published'])
         post_number(episode['lead']['url'])
         date.fromisoformat(episode['lead']['published'])
+    seconds = episode.get('durationSeconds', DEFAULT_SECONDS)
+    allowed_seconds = (30, 60) if original else (30,)
+    if type(seconds) is not int or seconds not in allowed_seconds:
+        raise ValueError('창작 상황극의 durationSeconds는 30 또는 60이며 다큐는 30초입니다.')
     if not isinstance(episode.get('sources'), list) or (not original and not episode['sources']):
         raise ValueError('확인 자료는 목록으로 쓰고 다큐에는 1차 출처를 추가하세요.')
     for source in episode['sources']:
@@ -101,6 +106,8 @@ def read_episode(folder, *, original=False):
         if 'voiceTake' in shot and (type(shot['voiceTake']) is not int or shot['voiceTake'] < 1
                                     or speaker_for(episode, shot) not in CONVERSATION_VOICES):
             raise ValueError('voiceTake는 대화체 합성 화자에 1부터 지정하세요.')
+        if 'burnCaption' in shot and (not original or type(shot['burnCaption']) is not bool):
+            raise ValueError('창작 상황극의 burnCaption은 참 또는 거짓이어야 합니다.')
         if shot.get('camera', 'hold') not in ('hold', 'push'):
             raise ValueError('카메라 움직임은 hold 또는 push로 지정하세요.')
         if 'sourceComment' in shot:
@@ -137,8 +144,8 @@ def read_episode(folder, *, original=False):
                     raise ValueError('cover 영상의 focus에는 0~1 사이 가로와 세로 위치를 적으세요.')
             if 'trimEnd' in media and not (type(media['trimEnd']) in (int, float) and 0 < media['trimEnd'] <= 30):
                 raise ValueError('trimEnd는 0초보다 크고 30초 이하여야 합니다.')
-    if sum(shot['seconds'] for shot in shots) != 30:
-        raise ValueError('컷 길이의 합이 30초여야 합니다.')
+    if sum(shot['seconds'] for shot in shots) != seconds:
+        raise ValueError(f'컷 길이의 합이 {seconds}초여야 합니다.')
     if type(episode.get('tonic')) is not int or not 36 <= episode['tonic'] <= 72:
         raise ValueError('tonic은 36~72 사이의 MIDI 음 번호입니다.')
     cues = episode.get('music')
@@ -148,8 +155,8 @@ def read_episode(folder, *, original=False):
     for cue in cues:
         require_text(cue, ['mode', 'note'])
         at = cue.get('at')
-        if type(at) not in (int, float) or not math.isfinite(at) or not previous < at < 30 or at < 0 or cue['mode'] not in MUSIC:
-            raise ValueError('브금 큐는 0~30초 안에 시각 순서대로 지정하세요.')
+        if type(at) not in (int, float) or not math.isfinite(at) or not previous < at < seconds or at < 0 or cue['mode'] not in MUSIC:
+            raise ValueError(f'브금 큐는 0~{seconds}초 안에 시각 순서대로 지정하세요.')
         previous = at
     if cues[0]['at'] != 0:
         raise ValueError('첫 브금 큐는 0초에서 시작합니다.')

@@ -28,7 +28,12 @@ def letter_content(insert):
     )
 
 
-def board(shot, artwork, title, intro, clip):
+def positioned(element):
+    return f'--x:{float(element["x"]):g}%;--y:{float(element["y"]):g}%'
+
+
+def board(shot, artwork, card_data, intro, clip, comic=False):
+    title = card_data['title']
     focus_x, focus_y = shot.get('focus', (.5, .5))
     appearance = f' style="--focus-x:{focus_x * 100:.1f}%;--focus-y:{focus_y * 100:.1f}%"'
     transparent = ' data-transparent' if clip else ''
@@ -36,8 +41,9 @@ def board(shot, artwork, title, intro, clip):
     opening = ''
     if intro:
         heading = 'intro multiline' if '\n' in intro else 'intro'
+        hide_title = f' data-until="{float(shot["titleUntil"])}"' if 'titleUntil' in shot else ''
         opening = (f'<div class="series">덕담집 <span>창작 상황극</span></div>'
-                   f'<h1 class="{heading}">{escape(intro)}</h1>')
+                   f'<h1 class="{heading}"{hide_title}>{escape(intro)}</h1>')
     detail = ''
     if insert := shot.get('insert'):
         reveal = f' data-from="{float(insert["from"])}"' if 'from' in insert else ''
@@ -45,14 +51,32 @@ def board(shot, artwork, title, intro, clip):
         hide = f' data-until="{float(end)}"' if end is not None else ''
         label = f'<span class="insert-label">{escape(insert["label"])}</span>' if 'label' in insert else ''
         detail = f'<div class="insert {escape(insert["kind"])}"{reveal}{hide}>{label}{letter_content(insert)}</div>'
+    context = f'<div class="time-label">{escape(shot["timeLabel"])}</div>' if 'timeLabel' in shot else ''
+    labels = ''.join(
+        f'<div class="comic-label {escape(label["kind"])}" style="{positioned(label)}">'
+        f'{escape(label["text"])}</div>' for label in shot.get('labels', [])
+    )
+    dialogue = ''
+    if balloon := shot.get('balloon'):
+        start = shot.get('voiceLead', .12) / shot['seconds']
+        end = f' data-until="{float(shot["endcard"]):g}"' if 'endcard' in shot else ''
+        dialogue = (f'<div class="comic-dialogue {escape(balloon.get("tail", "down"))}" '
+                    f'data-from="{start:.4f}"{end} '
+                    f'style="{positioned(balloon)}">{escape(shot["caption"])}</div>')
     card = ''
     if 'endcard' in shot:
-        card = (f'<aside class="card-link" data-from="{float(shot["endcard"])}">'
-                '<img class="card-image" src="assets/web-card.png" alt="">'
-                f'<div class="card-destination">〈{escape(title)}〉 <span>프로필에서 열기</span></div></aside>')
-    return f'''<section class="shot" data-shot{transparent}{appearance}>
+        if shot.get('compactEndcard'):
+            card = (f'<aside class="comic-action" data-from="{float(shot["endcard"])}">'
+                    '<strong>오늘의 덕</strong>'
+                    f'<div>{escape(card_data["action"])}</div><small>프로필에서 회차 카드 열기</small></aside>')
+        else:
+            card = (f'<aside class="card-link" data-from="{float(shot["endcard"])}">'
+                    '<img class="card-image" src="assets/web-card.png" alt="">'
+                    f'<div class="card-destination">〈{escape(title)}〉 <span>프로필에서 열기</span></div></aside>')
+    layout = ' comic' if comic else ''
+    return f'''<section class="shot{layout}" data-shot{transparent}{appearance}>
 {picture}<div class="shade"></div>
-{opening}{detail}{card}
+{opening}{context}{labels}{detail}{dialogue}{card}
 </section>'''
 
 
@@ -102,9 +126,11 @@ def prepare(slug, site_url, output, motion_dir=None):
                 if 'trimEnd' in shot['motion']:
                     clip['trimEnd'] = shot['motion']['trimEnd']
             intro = story.get('intro', story['cover']) if index == 0 else None
-            panels.append(board(shot, 'assets/' + artwork, card['title'], intro, clip))
-            fields = ('seconds', 'voice', 'caption', 'visual', 'speaker', 'voiceTake', 'voiceLead')
+            panels.append(board(shot, 'assets/' + artwork, card, intro, clip, story.get('layout') == 'comic'))
+            fields = ('seconds', 'voice', 'caption', 'visual', 'speaker', 'voiceTake', 'voiceLead', 'camera')
             planned = {**{key: shot[key] for key in fields if key in shot}, 'head': shot['heading']}
+            if 'balloon' in shot:
+                planned['burnCaption'] = False
             if clip:
                 planned['media'] = clip
             shots.append(planned)
@@ -115,16 +141,19 @@ def prepare(slug, site_url, output, motion_dir=None):
         (folder / 'boards.html').write_text(markup, encoding='utf8')
         episode = {
             'kind': 'original', 'slug': slug, 'title': card['title'], 'cardPath': '/cards/' + slug,
-            'series': '덕담집', 'theme': 'cobalt', 'tonic': story['tonic'], 'narrator': story['narrator'],
+            'series': '덕담집', 'theme': story.get('theme', 'cobalt'), 'tonic': story['tonic'],
+            'narrator': story['narrator'],
             'cover': story['cover'], 'description': card['hook'] + '\n\n덕담집 창작 상황극이에요. '
             + '오늘의 덕은 ‘' + card['action'] + '’예요. 채널 프로필에서 〈' + card['title'] + '〉 카드를 열어보세요.',
             'comment': '〈' + card['title'] + '〉 카드는 채널 프로필에서 열 수 있어요.',
-            'credits': '덕담집 창작 시나리오, ImageGen 삽화, VoxCPM2 한국어 가상 화자, Story Studio 반주.'
-            + (' 원화 영상화 Story Studio와 Wan2.2.' if motion_clips else ''),
+            'credits': story.get('credits', '덕담집 창작 시나리오, ImageGen 삽화, VoxCPM2 한국어 가상 화자, Story Studio 반주.'
+            + (' 원화 영상화 Story Studio와 Wan2.2.' if motion_clips else '')),
             'sources': [], 'tags': ['덕담집', '오늘의덕', {'job': '취업준비', 'parent': '자녀응원', 'admission': '대입준비'}[card['topic']]],
             'shots': shots,
             'music': story['music'],
         }
+        if 'durationSeconds' in story:
+            episode['durationSeconds'] = story['durationSeconds']
         (folder / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
         # Only move the complete input folder into place.
         folder.rename(output)
