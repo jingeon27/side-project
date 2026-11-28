@@ -112,8 +112,8 @@ export function CardStudio() {
               <MessageDraft field={form.register(field)} initial={episode?.message ?? ''} ready={isReady}>
                 {!episode && (
                   <p className="small-muted postcard-storage">
-                    엽서를 저장하거나 공유하고 문장을 복사하면 편집한 문장이 기록에 남아요. 아래 버튼으로도
-                    기록할 수 있어요.
+                    엽서를 저장·공유하거나 문장을 복사하면 편집한 문장이 기록에 남아요. 아래 버튼으로도 기록할
+                    수 있어요.
                   </p>
                 )}
               </MessageDraft>

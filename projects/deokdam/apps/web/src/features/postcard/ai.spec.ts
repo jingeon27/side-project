@@ -115,6 +115,50 @@ it('lets the local model write a second time when the first answer changes a kno
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
+it.each([
+  {
+    prompt: {
+      recipient: '오랜 친구',
+      situation: '입사지원서를 백 통 넘게 냈는데 아직 면접 연락이 한 번도 안 왔대. 응원해 주고 싶어.',
+    },
+    premature: '면접을 보실 때 잘 다녀와.',
+    continuation: '마음이 지칠 때는 잠깐 쉬어도 괜찮아.',
+    expected: '면접 연락을 기다리느라 마음이 지칠 때는 잠깐 쉬어도 괜찮아.',
+  },
+  {
+    prompt: {
+      recipient: '친한 동생',
+      situation: '이번 주말에 처음으로 기타 공연 무대에 서게 됐어. 객석에서 응원한다고 전하고 싶어.',
+    },
+    premature: '이번 주말에 다른 공연 무대에 서게 됐어.',
+    continuation: '긴장되면 객석에서 응원할게.',
+    expected: '이번 주말 첫 기타 공연을 앞두고 긴장되면 객석에서 응원할게.',
+  },
+  {
+    prompt: {
+      recipient: '친구',
+      situation: '동네 축제에서 처음으로 엽서 부스를 맡게 됐어. 긴장하고 있어서 응원하고 싶어.',
+    },
+    premature: '처음에 엽서 부스를 맡게 됐어.',
+    continuation: '부담되면 나는 네 편이야.',
+    expected: '첫 엽서 부스를 앞두고 부담되면 나는 네 편이야.',
+  },
+])(
+  'preserves the context and requires a direct sentiment for $prompt.situation',
+  async ({ prompt: situation, premature, continuation, expected }) => {
+    const fetch = vi
+      .fn()
+      .mockImplementationOnce(() => completion(premature))
+      .mockImplementationOnce(() => completion(continuation));
+    vi.stubGlobal('fetch', fetch);
+
+    const response = await draft(situation);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ message: expected });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  },
+);
+
 it('shares the busy guard with reading and releases it after aborting a postcard request', async () => {
   const pending = Promise.withResolvers<void>();
   const occupied = runLocalInference(() => pending.promise);

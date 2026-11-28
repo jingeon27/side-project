@@ -47,3 +47,38 @@ it('writes a private postcard with the running model', async () => {
   expect(message).toMatch(/고맙|고마|감사|덕분|든든/);
   expect(message).toMatch(/(?:요|니다)[.!]$/);
 }, 70_000);
+
+it.each([
+  {
+    input: {
+      recipient: '고등학교 때부터 친한 친구',
+      situation: '입사지원서를 백 통 넘게 냈는데 아직 면접 연락이 한 번도 안 왔대. 응원해 주고 싶어.',
+    },
+    scene: /면접 연락/,
+    sentiment: /지치|괜찮|응원할|얘기해|나는 네 편/,
+    reversal: /면접을 보러|면접을 앞두고|잘 다녀와/,
+  },
+  {
+    input: {
+      recipient: '친한 동생',
+      situation: '이번 주말에 처음으로 기타 공연 무대에 서게 됐어. 객석에서 응원한다고 전하고 싶어.',
+    },
+    scene: /기타 공연/,
+    sentiment: /객석에서.*(?:응원할|힘을 보탤|박수)/,
+    reversal: /공연을 마쳤|다른 공연/,
+  },
+])(
+  'keeps the real situation and sends support for $input.situation',
+  async ({ input, scene, sentiment, reversal }) => {
+    const response = await request(origin.origin)
+      .post('/api/postcard-drafts')
+      .send(input)
+      .expect(200)
+      .expect('Cache-Control', 'private, no-store');
+    const { message } = postcardDraftSchema.parse(response.body);
+    expect(message).toMatch(scene);
+    expect(message).toMatch(sentiment);
+    expect(message).not.toMatch(reversal);
+  },
+  70_000,
+);
