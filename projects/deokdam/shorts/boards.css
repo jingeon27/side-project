@@ -139,7 +139,8 @@ body {
   display: grid;
   place-items: center;
   padding: 72px;
-  background: #171620;
+  /* Preserve the alpha channel across all captured plates in a moving shot. */
+  background: #171620fc;
 }
 
 .art-detail img {
