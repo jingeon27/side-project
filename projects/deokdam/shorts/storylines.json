@@ -367,5 +367,333 @@
         "endcard": 0.57
       }
     ]
+  },
+  "jumunpyo-38": {
+    "durationSeconds": 60,
+    "narrator": "ko-casual-female",
+    "cover": "38번, 또 만들었어?",
+    "intro": "38번,\n또 만들었어?",
+    "theme": "vermilion",
+    "tonic": 50,
+    "credits": "덕담집 창작 대본과 웹툰 원화. ImageGen 삽화, Story Studio와 Wan2.2 움직임, VoxCPM2·Supertonic 한국어 가상 화자.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "연필이 멈추고 지수가 먼저 묻는다"
+      },
+      {
+        "at": 9,
+        "mode": "tap",
+        "note": "두 잔을 마주 본 카페"
+      },
+      {
+        "at": 14,
+        "mode": "silence",
+        "note": "수빈의 풀이와 지수의 반문"
+      },
+      {
+        "at": 25,
+        "mode": "steps",
+        "note": "섞인 대기표에서 두 집게로"
+      },
+      {
+        "at": 33,
+        "mode": "silence",
+        "note": "막 끝난 한 잔을 확인한 뒤"
+      },
+      {
+        "at": 39,
+        "mode": "bell",
+        "note": "신입이 완료 집게에 표를 옮긴다"
+      },
+      {
+        "at": 44,
+        "mode": "silence",
+        "note": "자소서의 한 줄을 다시 쓴다"
+      },
+      {
+        "at": 55,
+        "mode": "resolve",
+        "note": "미루지 않고 저장한 뒤"
+      }
+    ],
+    "shots": [
+      {
+        "seconds": 4,
+        "art": 1,
+        "heading": "긋는 손",
+        "visual": "마감 전 카페에서 지수가 주황 연필로 수빈 자소서의 첫 줄을 가리킨다.",
+        "voice": "삼십팔 번 라테, 또 만들었어?",
+        "caption": "38번 라테,\n또 만들었어?",
+        "speaker": "F3",
+        "voiceLead": 0.36,
+        "balloon": {
+          "x": 36,
+          "y": 31,
+          "tail": "right"
+        },
+        "labels": [
+          {
+            "text": "저는 꼼꼼합니다",
+            "x": 43,
+            "y": 79,
+            "kind": "strike"
+          }
+        ],
+        "titleUntil": 0.09
+      },
+      {
+        "seconds": 5,
+        "art": 2,
+        "heading": "마감 칠 분",
+        "visual": "수빈이 화면을 돌려 마감 시각을 보여 주며, 방금 그은 문장을 다시 드러낸다.",
+        "voice": "지금? 마감까지 칠 분인데.",
+        "caption": "지금? 마감까지\n7분인데.",
+        "speaker": "ko-casual-female",
+        "voiceLead": 0.36,
+        "balloon": {
+          "x": 65,
+          "y": 23,
+          "tail": "down"
+        },
+        "labels": [
+          {
+            "text": "마감까지 07:00",
+            "x": 46,
+            "y": 67,
+            "kind": "screen"
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": 3,
+        "heading": "한 주문, 두 잔",
+        "visual": "지난봄 근무할 때. 같은 주문 라테 두 잔이 카운터에 나란히 있다.",
+        "timeLabel": "지난봄 · 카페",
+        "labels": [
+          {
+            "text": "38",
+            "x": 37,
+            "y": 69,
+            "kind": "ticket"
+          },
+          {
+            "text": "38",
+            "x": 69,
+            "y": 70,
+            "kind": "ticket"
+          }
+        ],
+        "motion": {
+          "seed": 4360,
+          "duration": 4,
+          "ratio": "9:16",
+          "prompt": "A single stable vertical Korean webtoon panel in navy black ink with orange accents. The startled young woman in a cobalt barista jacket looks from one identical latte cup to the other. A brief head movement and a blink only. Both latte cups, both hands, face, hair and colors remain identical. Do not add any objects or readable text. Keep the locked camera and flat hand-inked art."
+        }
+      },
+      {
+        "seconds": 5,
+        "art": 4,
+        "heading": "왜 꼼꼼하다고 썼어?",
+        "visual": "현재. 수빈이 휴대폰 화면을 돌려 보여 준다. 신금이라는 해석을 자기 성격의 근거처럼 여겼다.",
+        "timeLabel": "현재",
+        "voice": "내 일간이 신금이래. 꼼꼼한 줄 알았지.",
+        "caption": "내 일간이 신금이래.\n꼼꼼한 줄 알았지.",
+        "speaker": "ko-casual-female",
+        "voiceLead": 0.36,
+        "balloon": {
+          "x": 59,
+          "y": 25,
+          "tail": "down"
+        },
+        "labels": [
+          {
+            "text": "辛  신금",
+            "x": 55,
+            "y": 67,
+            "kind": "screen"
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "art": 5,
+        "heading": "신금의 금속",
+        "visual": "휴대폰에서 읽은 비유가 실제 금속 집게의 다듬어진 모서리로 이어진다.",
+        "voice": "다듬는 금속이라며. 그날 넌 뭘 고쳤어?",
+        "caption": "다듬는 금속이라며.\n그날 넌 뭘 고쳤어?",
+        "speaker": "F3",
+        "voiceLead": 0.36,
+        "balloon": {
+          "x": 61,
+          "y": 22,
+          "tail": "down"
+        },
+        "insert": {
+          "kind": "diagram",
+          "label": "수빈이 읽은 사주의 비유",
+          "text": "일간 = 태어난 날의 천간\n辛(신금) = 세밀하게 갈고 닦는 금속",
+          "from": 0.22
+        }
+      },
+      {
+        "seconds": 4,
+        "art": 6,
+        "heading": "한 곳에 있던 표",
+        "visual": "지난봄. 수빈은 한 집게 안에서 이미 내보낸 주문표를 다시 집으려 한다.",
+        "timeLabel": "지난봄 · 카페",
+        "voice": "삼십팔 번은 아까 나갔어.",
+        "caption": "38번은\n아까 나갔어.",
+        "speaker": "F3",
+        "voiceLead": 0.36,
+        "balloon": {
+          "x": 69,
+          "y": 21,
+          "tail": "down"
+        },
+        "labels": [
+          {
+            "text": "38",
+            "x": 63,
+            "y": 57,
+            "kind": "ticket"
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": 7,
+        "heading": "다 끝난 표인데",
+        "visual": "수빈이 방금 집은 완료표를 원래 대기표와 대조하고, 비어 있는 레일 쪽을 본다.",
+        "voice": "아, 나간 주문도 여기 있네.",
+        "caption": "아, 나간 주문도\n여기 있네.",
+        "speaker": "ko-casual-female",
+        "voiceLead": 0.36,
+        "balloon": {
+          "x": 56,
+          "y": 26,
+          "tail": "down"
+        }
+      },
+      {
+        "seconds": 4,
+        "art": 8,
+        "heading": "두 번째 집게",
+        "visual": "수빈의 같은 손이 첫 집게 오른쪽 빈 레일에 두 번째 집게를 달아 준다.",
+        "motion": {
+          "seed": 8271,
+          "duration": 4,
+          "ratio": "9:16",
+          "trimEnd": 2.7,
+          "prompt": "A locked 9:16 macro webtoon shot. The same natural hand in a cobalt sleeve presses the second metal clip once onto the empty right segment of the rail beside the fixed left clip. The second clip settles gently and stops. Preserve both metal clips, sleeve, hand anatomy, ink outlines and orange accents. No text, no camera move, no additional arms or objects."
+        }
+      },
+      {
+        "seconds": 5,
+        "art": 9,
+        "heading": "대기에서 완료로",
+        "visual": "왼쪽에 대기표를 꽂고, 끝난 뒤 같은 표 한 장을 오른쪽으로 옮긴다.",
+        "voice": "끝난 건 오른쪽에 꽂자.",
+        "caption": "끝난 건\n오른쪽에 꽂자.",
+        "speaker": "ko-casual-female",
+        "voiceLead": 0.36,
+        "balloon": {
+          "x": 51,
+          "y": 26,
+          "tail": "down"
+        },
+        "labels": [
+          {
+            "text": "대기",
+            "x": 30,
+            "y": 43,
+            "kind": "ticket"
+          },
+          {
+            "text": "완료",
+            "x": 72,
+            "y": 43,
+            "kind": "ticket"
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": 10,
+        "heading": "지금도 오른쪽",
+        "visual": "현재. 옆에서 지켜보니 신입이 말을 듣지 않고도 다음 라테를 내고 한 장을 오른쪽으로 옮긴다.",
+        "timeLabel": "현재",
+        "voice": "새로 온 직원도 저렇게 써.",
+        "caption": "새로 온 직원도\n저렇게 써.",
+        "speaker": "F3",
+        "voiceLead": 1.32,
+        "balloon": {
+          "x": 67,
+          "y": 22,
+          "tail": "right"
+        },
+        "labels": [
+          {
+            "text": "대기",
+            "x": 32,
+            "y": 55,
+            "kind": "ticket"
+          },
+          {
+            "text": "완료",
+            "x": 74,
+            "y": 55,
+            "kind": "ticket"
+          }
+        ],
+        "motion": {
+          "seed": 9265,
+          "duration": 4,
+          "ratio": "9:16",
+          "prompt": "Continuous locked vertical Korean webtoon shot of the same cafe counter in crisp dark navy ink. The young trainee slowly slides the same one small blank order slip into the right clip, then pauses. Two separate metal clips must stay in the same left and right positions. The woman in cobalt watches without moving much. Preserve the same faces, perspective, and silhouettes. No written text."
+        }
+      },
+      {
+        "seconds": 7,
+        "art": 11,
+        "heading": "고친 첫 줄",
+        "visual": "수빈이 가려 두었던 지원서 첫 줄을 자기가 고친 행동 한 줄로 바꾼다.",
+        "insert": {
+          "kind": "application",
+          "label": "고친 자기소개서",
+          "text": "같은 주문을 두 번 만든 뒤, 대기표와 완료표를 두 집게에 나눴습니다.",
+          "from": 0.1,
+          "typed": true
+        }
+      },
+      {
+        "seconds": 5,
+        "art": 12,
+        "heading": "저장, 한 잔",
+        "visual": "마감 전에 저장한다. 지수와 수빈 사이에 정확히 한 잔과 완료표 한 장이 있다.",
+        "voice": "이번엔 내가 바꾼 걸 썼어.",
+        "caption": "이번엔 내가\n바꾼 걸 썼어.",
+        "speaker": "ko-casual-female",
+        "voiceLead": 0.36,
+        "balloon": {
+          "x": 60,
+          "y": 27,
+          "tail": "down"
+        },
+        "labels": [
+          {
+            "text": "마감 전에 저장했어요",
+            "x": 45,
+            "y": 42,
+            "kind": "screen"
+          }
+        ],
+        "endcard": 0.56,
+        "compactEndcard": true
+      }
+    ],
+    "layout": "comic"
   }
 }

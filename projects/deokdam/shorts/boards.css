@@ -171,3 +171,184 @@ body {
   font-size: 31px;
   font-weight: 600;
 }
+
+.comic .shade {
+  background: linear-gradient(0deg, #11182948, transparent 22%);
+}
+
+.comic .series {
+  top: 115px;
+  gap: 12px;
+  padding: 10px 16px;
+  color: #111d35;
+  background: #fff9e9;
+  font-size: 29px;
+  text-shadow: none;
+}
+
+.comic .series span {
+  border-color: #14203a57;
+  color: #32405c;
+  font-size: 24px;
+}
+
+.comic .intro {
+  top: 202px;
+  right: 230px;
+  color: #151f38;
+  font-size: 88px;
+  text-shadow:
+    2px 2px #fff9ec,
+    -2px -2px #fff9ec,
+    4px 4px #ff993a;
+}
+
+.time-label {
+  position: absolute;
+  top: 124px;
+  left: 72px;
+  padding: 9px 22px 12px;
+  border: 3px solid #141f36;
+  color: #141f36;
+  background: #fff9ec;
+  font-weight: 800;
+  font-size: 34px;
+}
+
+.comic-dialogue,
+.comic-label {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  color: #101b34;
+  background: #fffdf5;
+}
+
+.comic-dialogue {
+  z-index: 2;
+  width: max-content;
+  min-width: 252px;
+  max-width: 574px;
+  padding: 22px 31px 24px;
+  border: 5px solid #151f38;
+  border-radius: 39% 28% 31% 34% / 26% 31% 29% 30%;
+  box-shadow: 5px 7px #10224424;
+  font-size: 59px;
+  font-weight: 750;
+  line-height: 1.14;
+  letter-spacing: -0.044em;
+  text-align: center;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.comic-dialogue::after {
+  position: absolute;
+  z-index: -1;
+  bottom: -14px;
+  left: 38%;
+  width: 25px;
+  height: 25px;
+  transform: skewY(-12deg) rotate(45deg);
+  border-right: 5px solid #151f38;
+  border-bottom: 5px solid #151f38;
+  background: #fffdf5;
+  content: '';
+}
+
+.comic-dialogue.up::after {
+  top: -14px;
+  bottom: auto;
+  transform: skewY(-12deg) rotate(225deg);
+}
+
+.comic-label {
+  padding: 8px 18px;
+  border: 3px solid #182347;
+  font-size: 41px;
+  font-weight: 780;
+  white-space: nowrap;
+}
+
+.comic-label.ticket {
+  border-color: #131c33;
+  box-shadow: 6px 6px #232f5066;
+}
+
+.comic-label.screen {
+  border-color: #455171;
+  color: #17213d;
+}
+
+.comic-label.strike {
+  text-decoration: line-through #d74f17 6px;
+}
+
+.diagram,
+.application {
+  right: 95px;
+  bottom: 407px;
+  left: 72px;
+  padding: 27px 34px 35px;
+  border: 4px solid #141e36;
+  box-shadow: 9px 9px #e67821;
+  background: #fffbf0;
+  color: #171f3b;
+  font-size: 49px;
+}
+
+.diagram {
+  top: 580px;
+  bottom: auto;
+  font-size: 47px;
+  word-break: keep-all;
+}
+
+.application {
+  bottom: 435px;
+  left: 315px;
+  font-size: 40px;
+  word-break: keep-all;
+}
+
+.diagram .insert-label,
+.application .insert-label {
+  color: #8c3516;
+}
+
+.comic-action {
+  position: absolute;
+  top: 535px;
+  right: 146px;
+  left: 71px;
+  padding: 19px 22px 21px;
+  border-left: 8px solid #e9792d;
+  background: #fdf8e8;
+  color: #161f36;
+  font-size: 41px;
+  font-weight: 750;
+  line-height: 1.13;
+  letter-spacing: -0.04em;
+}
+
+.comic-action strong,
+.comic-action small {
+  display: block;
+  color: #784022;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.comic-action strong {
+  margin-bottom: 7px;
+}
+
+.comic-action small {
+  margin-top: 12px;
+}
+
+.comic-dialogue.right::after {
+  right: 20%;
+  left: auto;
+}
