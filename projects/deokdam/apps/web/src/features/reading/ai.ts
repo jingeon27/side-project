@@ -6,7 +6,7 @@ import { topics } from '@/shared/topics';
 
 import type { TReading, TReadingInput } from './contracts';
 import { experienceThemes } from './experience';
-import { basicInterpretation, elementDescriptions } from './interpretation';
+import { createBasicReading, elementDescriptions, practiceFor } from './interpretation';
 import { readingReferences } from './knowledge/corpus';
 import { readingKnowledgeFingerprint } from './knowledge/embeddings';
 import { findReadingReferences } from './knowledge/store';
@@ -101,7 +101,7 @@ async function generate(
   if (!selected) throw new Error('Missing reading advice');
   return {
     mode: 'ai',
-    interpretation: `사주에서 ${element.label}의 비유는 ${element.focus}을 떠올리게 해요. ${selected.advice}`,
+    interpretation: practiceFor(input).context + '\n\n' + selected.advice,
     action: selected.title,
     example: selected.example,
     sources: [classical, selected].map(({ id, title }) => ({ id, title })),
@@ -110,7 +110,7 @@ async function generate(
 
 export async function createReading(input: TReadingInput): Promise<TReading> {
   const config = aiConfig();
-  if (!config) return { mode: 'basic', interpretation: basicInterpretation(input) };
+  if (!config) return createBasicReading(input);
   const now = dayjs().valueOf();
   for (const [key, item] of cache) {
     if (item.expires <= now) cache.delete(key);

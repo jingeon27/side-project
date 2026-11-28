@@ -9,6 +9,7 @@ import { Button } from '@side/design-system/ui/button';
 import { toast } from '@side/design-system/ui/sonner';
 
 import { elementDescriptions } from '@/features/reading/interpretation';
+import { readingDisplayCopy } from '@/features/reading/reading-copy';
 import { track } from '@/shared/analytics/browser';
 import { event } from '@/shared/analytics/events';
 import { episodePath, findEpisode } from '@/shared/episodes';
@@ -45,7 +46,7 @@ function ArchiveEntry({ page }: { page: TActivityPage }) {
       </>
     );
   const concern = topics[page.topic].concerns.find((item) => item.id === page.concern)?.label;
-  const reading = page.reading;
+  const reading = readingDisplayCopy(page.reading);
   return (
     <details
       className="archive-reading"
@@ -57,10 +58,10 @@ function ArchiveEntry({ page }: { page: TActivityPage }) {
       <summary>{concern ?? topics[page.topic].label}</summary>
       <div>
         <p className="label">
-          {topics[page.topic].label} · {elementDescriptions[page.element].label} ·{' '}
+          {topics[page.topic].label}, {elementDescriptions[page.element].label},
           {reading.mode === 'ai' ? 'AI 풀이' : '기본 풀이'}
         </p>
-        <p>{reading.interpretation}</p>
+        <p className="reading-copy">{reading.interpretation}</p>
         {reading.example && (
           <p>
             <strong>이렇게 해보세요</strong>
@@ -77,7 +78,7 @@ function ArchiveEntry({ page }: { page: TActivityPage }) {
         )}
         {!!reading.sources?.length && (
           <p className="small-muted">
-            참고 자료 · {reading.sources.map((source) => source.title).join(', ')}
+            참고 자료는 {reading.sources.map((source) => source.title).join(', ')}예요.
           </p>
         )}
       </div>
