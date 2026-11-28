@@ -40,11 +40,10 @@ export async function POST(request: NextRequest) {
     return privateJson({ error: 'account_changed' }, 412);
   const owner = 'account:' + account.id;
   const config = portOneConfig();
-  if (!config) return NextResponse.json({ error: 'checkout_unavailable' }, { status: 503 });
-  if (request.headers.get('origin') !== config.origin)
-    return NextResponse.json({ error: 'origin' }, { status: 403 });
+  if (!config) return privateJson({ error: 'checkout_unavailable' }, 503);
+  if (request.headers.get('origin') !== config.origin) return privateJson({ error: 'origin' }, 403);
   const data = createOrderSchema.safeParse(await request.json().catch(() => null));
-  if (!data.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+  if (!data.success) return privateJson({ error: 'invalid_input' }, 400);
   const store = new OrderStore(config.database);
   try {
     const order = store.create(owner, data.data);

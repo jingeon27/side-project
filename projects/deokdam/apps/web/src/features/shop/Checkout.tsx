@@ -47,7 +47,7 @@ export function Checkout({ product, account }: { product: TProduct; account: str
       }
     } catch (error) {
       if (error instanceof Error && error.message === 'login_required') {
-        window.location.assign(loginPath('/shop?topic=' + products[product].topic));
+        window.location.assign(loginPath('/shop/checkout?topic=' + products[product].topic));
         return;
       }
       toast.error('결제창을 열지 못했어요. 이미 결제했다면 구매 내역을 확인해 주세요.');

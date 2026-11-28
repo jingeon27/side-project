@@ -89,10 +89,15 @@ export async function saveActivity(page: TActivityPage, signedInOwner?: string) 
 }
 
 export async function syncDeviceHistory(expected?: string) {
-  const account = await sessionOwner();
-  if (!account || (expected && account !== expected)) throw new Error('account_changed');
   const db = await deviceHistory();
   try {
+    const index = db.transaction('pending').store.index('owner');
+    const hasPending = expected
+      ? (await Promise.all([index.count('guest'), index.count(expected)])).some(Boolean)
+      : (await index.count()) > 0;
+    if (!hasPending) return 0;
+    const account = await sessionOwner();
+    if (!account || (expected && account !== expected)) throw new Error('account_changed');
     // One write transaction assigns each guest entry before any network I/O, including across tabs.
     const tx = db.transaction('pending', 'readwrite');
     const guests = await tx.store.index('owner').getAll('guest');

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
 import { PersonalReading } from '@/features/reading/PersonalReading';
 import { publicMetadata } from '@/shared/site';
@@ -10,10 +11,15 @@ export const metadata = publicMetadata(
   '생년월일과 태어난 시각으로 네 기둥을 읽고, 취업·대입·자녀 응원 고민에 맞는 오늘의 풀이와 실천 예시를 만나보세요.',
 );
 
-export default async function ReadingPage({ searchParams }: PageProps<'/reading'>) {
-  const params = await searchParams;
-  const input = topicSchema.safeParse(params.topic);
-  const topic = input.success ? input.data : 'job';
+export const revalidate = 3600;
+export function generateStaticParams() {
+  return [];
+}
+
+export default async function ReadingPage({ params }: PageProps<'/reading/[topic]'>) {
+  const input = topicSchema.safeParse((await params).topic);
+  if (!input.success) notFound();
+  const topic = input.data;
   const adUnit = process.env.DEOKDAM_REWARDED_AD_UNIT?.trim();
 
   return (

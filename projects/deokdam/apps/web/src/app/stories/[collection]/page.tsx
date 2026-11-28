@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { connection } from 'next/server';
+import { notFound } from 'next/navigation';
 
 import { ArrowUpRight } from 'lucide-react';
 
@@ -12,7 +12,7 @@ import { publicMetadata } from '@/shared/site';
 import { topics } from '@/shared/topics';
 import { SiteFooter } from '@/shared/ui/SiteFooter';
 
-import './stories.css';
+import '../stories.css';
 
 export const metadata = publicMetadata(
   '/stories',
@@ -22,8 +22,13 @@ export const metadata = publicMetadata(
 
 const channelShortsPlaylist = 'PLdR732KbVakE';
 
-export default async function StoriesPage() {
-  await connection();
+export const revalidate = 3600;
+export function generateStaticParams() {
+  return [];
+}
+
+export default async function StoriesPage({ params }: PageProps<'/stories/[collection]'>) {
+  if ((await params).collection !== 'shorts') notFound();
   const playlist = shortsPlaylist(process.env.DEOKDAM_SHORTS_PLAYLIST_ID ?? channelShortsPlaylist);
   const heading = (
     <div className="stories-heading">

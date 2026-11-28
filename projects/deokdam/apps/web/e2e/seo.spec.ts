@@ -39,3 +39,23 @@ test('publishes canonical public URLs and keeps account records out of search an
   expect(privateResponse.status()).toBe(401);
   expect(privateResponse.headers()['x-robots-tag']).toContain('noindex');
 });
+
+test('public topic links retain the browser URL and selected tab', async ({ page }) => {
+  await page.goto('/stories?utm_source=youtube');
+  const nav = page.getByRole('navigation', { name: '주 메뉴' });
+  await expect(nav.getByRole('link', { name: '이야기' })).toHaveAttribute('aria-current', 'page');
+  await nav.getByRole('link', { name: '내 사주' }).click();
+  await expect(nav.getByRole('link', { name: '내 사주' })).toHaveAttribute('aria-current', 'page');
+  const reading = page.getByRole('navigation', { name: '풀이 유형' });
+  await reading.getByRole('link', { name: '대입 준비' }).click();
+  await expect(page).toHaveURL('/reading?topic=admission');
+  await expect(reading.getByRole('link', { name: '대입 준비' })).toHaveAttribute('aria-current', 'page');
+  await page.goBack();
+  await expect(reading.getByRole('link', { name: '취업 준비' })).toHaveAttribute('aria-current', 'page');
+  await page.goto('/shop');
+  const shop = page.getByRole('navigation', { name: '7일 풀이 유형' });
+  await shop.getByRole('link', { name: '부모용' }).click();
+  await expect(page).toHaveURL('/shop?topic=parent');
+  await expect(page.getByRole('heading', { name: '결과를 기다리는 부모의 7일' })).toBeVisible();
+  await expect(shop.getByRole('link', { name: '부모용' })).toHaveAttribute('aria-current', 'page');
+});

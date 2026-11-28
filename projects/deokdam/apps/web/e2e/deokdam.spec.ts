@@ -220,14 +220,14 @@ test('an AI reading keeps its chosen action and sources through recording and re
   await expect(page.getByRole('list').getByText(second)).toBeVisible();
 });
 
-test('the preview shows a real price, a sample day and an unavailable checkout without merchant credentials', async ({
-  page,
-}) => {
+test('checkout preview shows the real price before redirecting a guest to sign in', async ({ page }) => {
   await page.goto('/shop?topic=parent');
   await expect(page.getByRole('heading', { name: '결과를 기다리는 부모의 7일' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '복채 4,900원' })).toBeVisible();
-  await expect(page.getByText(/결제 준비 중이에요/)).toBeVisible();
   await expect(page.getByRole('button', { name: /결제하기/ })).toHaveCount(0);
+  await page.getByRole('link', { name: '구매 계속하기' }).click();
+  await expect(page.getByRole('heading', { name: '내 계정으로 7일 풀이 열기' })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('next')).toBe('/shop/checkout?topic=parent');
 });
 
 test('the extra reading opens on the ad provider grant and survives a reload', async ({ page }) => {
