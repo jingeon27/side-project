@@ -55,3 +55,41 @@
 .card-template-text span {
   color: var(--soft-ink);
 }
+
+.custom-card-prompt {
+  display: grid;
+  gap: 14px;
+  padding: clamp(13px, 3vw, 24px);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.custom-card-prompt h2 {
+  font-size: 21px;
+}
+.custom-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.card-template-picker {
+  margin-top: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.card-template-picker summary {
+  padding: 13px 4px;
+  color: var(--terracotta-dark);
+  font-weight: 660;
+  cursor: pointer;
+}
+.card-template-picker .card-templates {
+  margin: 0 0 12px;
+}
+.card-template-picker .card-template:first-of-type {
+  grid-column: 1 / -1;
+  min-height: 44px;
+}
+.postcard-storage {
+  margin-top: 8px;
+}

@@ -26,14 +26,16 @@ const sectionNames = {
 
 function ArchiveEntry({ page }: { page: TActivityPage }) {
   if (page.kind === 'message') {
-    const episode = findEpisode(page.episode);
+    const episode = page.episode ? findEpisode(page.episode) : undefined;
     return (
       <>
         <p className="archive-message">{page.text}</p>
-        {episode && (
+        {episode ? (
           <Link className="plain-link archive-source" href={episodePath(episode.slug)}>
             {episode.title}
           </Link>
+        ) : (
+          <span className="archive-source">맞춤 덕담</span>
         )}
       </>
     );

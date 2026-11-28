@@ -9,15 +9,14 @@ import { Button } from '@side/design-system/ui/button';
 import { toast } from '@side/design-system/ui/sonner';
 
 import { track } from '@/shared/analytics/browser';
-import { event } from '@/shared/analytics/events';
+import { event, type TMessageSource } from '@/shared/analytics/events';
 import { episodeShareUrl } from '@/shared/episodes';
-import type { TTopic } from '@/shared/topics';
 
 import { createPostcard } from './postcard-image';
 
 import './postcard.css';
 
-type TSource = { surface: 'episode' | 'cards'; episode: string; topic: TTopic } | { surface: 'journal' };
+type TSource = TMessageSource | { surface: 'journal' };
 type TMethod = 'share' | 'download' | 'copy' | 'link';
 
 interface IPostcardProps {
@@ -31,7 +30,8 @@ interface IPostcardProps {
 
 export function DeokPostcard({ title, message, art, source, children, onMessageExport }: IPostcardProps) {
   const journal = source.surface === 'journal';
-  const content = { title, message: message.trim(), art, journal };
+  const custom = 'source' in source;
+  const content = { title, message: message.trim(), art, journal, custom };
   const image = useQuery({
     queryKey: ['postcard', content],
     enabled: !!content.message,
@@ -96,7 +96,8 @@ export function DeokPostcard({ title, message, art, source, children, onMessageE
     }
   };
   const handleCopy = async (method: 'copy' | 'link') => {
-    const value = method === 'link' && !journal ? episodeShareUrl(source.episode) : content.message;
+    const value =
+      method === 'link' && 'episode' in source ? episodeShareUrl(source.episode) : content.message;
     reportClick(method);
     try {
       await navigator.clipboard.writeText(value);
@@ -184,7 +185,7 @@ export function DeokPostcard({ title, message, art, source, children, onMessageE
         >
           문장 복사
         </Button>
-        {!journal && (
+        {'episode' in source && (
           <Button
             type="button"
             variant="ghost"
