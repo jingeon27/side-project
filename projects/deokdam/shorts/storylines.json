@@ -427,9 +427,9 @@
         "caption": "오늘 운세에 한 번 더 확인하래서,\n메일함만 세 번 열었어.",
         "voiceLead": 0.36,
         "balloon": {
-          "x": 59,
+          "x": 58,
           "y": 24,
-          "tail": "down"
+          "tail": "right"
         },
         "labels": [
           {
@@ -440,53 +440,105 @@
           }
         ],
         "titleUntil": 0.06,
-        "recording": "01-subin.flac"
+        "recording": "01-subin.flac",
+        "expressions": [
+          {
+            "art": "shot-01-rest",
+            "face": [678, 852, 391, 402],
+            "windows": [[0, null]]
+          },
+          {
+            "art": "shot-01-speech",
+            "face": [678, 852, 391, 402],
+            "windows": [
+              [0.42, 1.39],
+              [1.49, 2.76],
+              [3.82, 5.48]
+            ]
+          },
+          {
+            "art": "shot-01-release",
+            "face": [678, 852, 391, 402],
+            "windows": [[5.6, null]]
+          }
+        ]
       },
       {
         "seconds": 4,
-        "art": 1,
+        "art": "shot-02-rest",
         "heading": "삼십팔 번 라떼",
         "visual": "지수가 주황 연필로 수빈 자소서의 첫 줄에 줄을 긋고 지난봄 카페 일을 묻는다.",
         "voice": "삼십팔 번 라떼 두 잔, 기억나?",
         "caption": "38번 라떼 두 잔,\n기억나?",
         "voiceLead": 0.27,
         "balloon": {
-          "x": 35,
-          "y": 31,
+          "x": 37,
+          "y": 16,
           "tail": "right"
         },
         "labels": [
           {
             "text": "저는 꼼꼼합니다",
             "x": 43,
-            "y": 79,
+            "y": 89,
             "kind": "strike"
           }
         ],
-        "recording": "02-jisu.flac"
+        "recording": "02-jisu.flac",
+        "expressions": [
+          {
+            "art": "shot-02-speech",
+            "face": [253, 424, 777, 792],
+            "windows": [
+              [0.34, 1.55],
+              [1.66, 2.08],
+              [2.33, 2.75]
+            ]
+          },
+          {
+            "art": "shot-02-release",
+            "face": [253, 424, 777, 792],
+            "windows": [[2.96, null]]
+          }
+        ]
       },
       {
         "seconds": 4,
-        "art": 2,
+        "art": "shot-03-rest",
         "heading": "마감까지 칠 분",
         "visual": "수빈이 노트북의 마감 시각을 가리키며 지수를 돌아본다. 초조한 표정이 잠깐 멈춘다.",
         "voice": "지금? 마감까지 칠 분인데.",
         "caption": "지금? 마감까지\n7분인데.",
         "voiceLead": 0.28,
         "balloon": {
-          "x": 64,
-          "y": 23,
-          "tail": "down"
+          "x": 67,
+          "y": 20,
+          "tail": "left"
         },
         "labels": [
           {
             "text": "마감까지 07:00",
-            "x": 53,
-            "y": 81,
+            "x": 63,
+            "y": 87,
             "kind": "screen"
           }
         ],
-        "recording": "03-subin.flac"
+        "recording": "03-subin.flac",
+        "expressions": [
+          {
+            "art": "shot-03-speech",
+            "face": [32, 419, 712, 916],
+            "windows": [
+              [0.34, 0.77],
+              [2.22, 3.62]
+            ]
+          },
+          {
+            "art": "shot-03-release",
+            "face": [32, 419, 712, 916],
+            "windows": [[3.71, null]]
+          }
+        ]
       },
       {
         "seconds": 5,
@@ -524,9 +576,9 @@
         "caption": "잠깐, 나간 주문표는\n어디에 뒀지?",
         "voiceLead": 0.44,
         "balloon": {
-          "x": 61,
+          "x": 28,
           "y": 22,
-          "tail": "down"
+          "tail": "offscreen-left"
         },
         "recording": "05-jisu.flac",
         "timeLabel": "현재"
@@ -541,9 +593,9 @@
         "caption": "38번은\n아까 나갔어.",
         "voiceLead": 0.39,
         "balloon": {
-          "x": 69,
+          "x": 70,
           "y": 21,
-          "tail": "down"
+          "tail": "offscreen-right"
         },
         "labels": [
           {
@@ -557,18 +609,34 @@
       },
       {
         "seconds": 5,
-        "art": 7,
+        "art": "shot-07-rest",
         "heading": "나간 것도 여기 있네",
         "visual": "수빈이 방금 집은 완료표를 원래 대기표와 대조하고, 비어 있는 레일 쪽을 본다.",
         "voice": "아, 나간 것도 여기 있네.",
         "caption": "아, 나간 것도\n여기 있네.",
         "voiceLead": 0.41,
         "balloon": {
-          "x": 56,
-          "y": 26,
-          "tail": "down"
+          "x": 54,
+          "y": 13,
+          "tail": "left"
         },
-        "recording": "07-subin.flac"
+        "recording": "07-subin.flac",
+        "expressions": [
+          {
+            "art": "shot-07-speech",
+            "face": [106, 483, 574, 585],
+            "windows": [
+              [0.45, 0.82],
+              [1.94, 2.46],
+              [2.55, 3.41]
+            ]
+          },
+          {
+            "art": "shot-07-release",
+            "face": [106, 483, 574, 585],
+            "windows": [[3.55, null]]
+          }
+        ]
       },
       {
         "seconds": 4,
@@ -592,9 +660,9 @@
         "caption": "그럼 끝난 건\n오른쪽에 꽂자.",
         "voiceLead": 0.32,
         "balloon": {
-          "x": 51,
-          "y": 26,
-          "tail": "down"
+          "x": 34,
+          "y": 23,
+          "tail": "offscreen-left"
         },
         "labels": [
           {
@@ -622,8 +690,8 @@
         "caption": "새 직원도\n오른쪽에 꽂네.",
         "voiceLead": 1.03,
         "balloon": {
-          "x": 67,
-          "y": 22,
+          "x": 68,
+          "y": 20,
           "tail": "right"
         },
         "labels": [
@@ -647,7 +715,31 @@
           "trimEnd": 2.45,
           "prompt": "Continuous locked vertical Korean webtoon shot of the same cafe counter in crisp dark navy ink. The young trainee slowly slides the same one small blank order slip into the right clip, then pauses. Two separate metal clips must stay in the same left and right positions. The woman in cobalt watches without moving much. Preserve the same faces, perspective, and silhouettes. No written text."
         },
-        "recording": "10-jisu.flac"
+        "recording": "10-jisu.flac",
+        "expressionBackground": {
+          "art": 10,
+          "bottom": 1362
+        },
+        "expressions": [
+          {
+            "art": "shot-10-rest",
+            "face": [689, 554, 343, 383],
+            "windows": [[0, null]]
+          },
+          {
+            "art": "shot-10-speech",
+            "face": [689, 554, 343, 383],
+            "windows": [
+              [1.05, 1.73],
+              [1.81, 2.65]
+            ]
+          },
+          {
+            "art": "shot-10-release",
+            "face": [689, 554, 343, 383],
+            "windows": [[2.93, null]]
+          }
+        ]
       },
       {
         "seconds": 7,
@@ -664,16 +756,16 @@
       },
       {
         "seconds": 6,
-        "art": 12,
+        "art": "shot-12-rest",
         "heading": "저장, 한 잔",
         "visual": "마감 전에 저장한다. 지수와 수빈 사이에 정확히 한 잔과 완료표 한 장이 있다.",
         "voice": "이건 안 외워도 말할 수 있겠다.",
         "caption": "이건 안 외워도\n말할 수 있겠다.",
         "voiceLead": 0.32,
         "balloon": {
-          "x": 60,
-          "y": 27,
-          "tail": "down"
+          "x": 69,
+          "y": 29,
+          "tail": "right"
         },
         "labels": [
           {
@@ -685,7 +777,23 @@
         ],
         "endcard": 0.59,
         "compactEndcard": true,
-        "recording": "12-subin.flac"
+        "recording": "12-subin.flac",
+        "expressions": [
+          {
+            "art": "shot-12-speech",
+            "face": [686, 1090, 393, 435],
+            "windows": [
+              [0.37, 0.94],
+              [1.06, 1.71],
+              [1.86, 2.8]
+            ]
+          },
+          {
+            "art": "shot-12-release",
+            "face": [686, 1090, 393, 435],
+            "windows": [[2.94, null]]
+          }
+        ]
       }
     ],
     "layout": "comic"
