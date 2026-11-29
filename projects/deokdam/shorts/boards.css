@@ -29,6 +29,21 @@ body {
   object-position: var(--focus-x) var(--focus-y);
 }
 
+.expression-background {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(var(--panel-bottom) - 8px),
+    transparent var(--panel-bottom)
+  );
+}
+
+.expression {
+  mask-image: radial-gradient(ellipse closest-side, #000 67%, transparent 96%);
+  mask-position: var(--face-position);
+  mask-repeat: no-repeat;
+  mask-size: var(--face-size);
+}
+
 .shade {
   background:
     linear-gradient(180deg, #160f12c2, #160f1240 16%, transparent 28%),
@@ -268,6 +283,23 @@ body {
   transform: skewY(-12deg) rotate(225deg);
 }
 
+.comic-dialogue.offscreen-left::after,
+.comic-dialogue.offscreen-right::after {
+  top: 45%;
+  bottom: auto;
+}
+
+.comic-dialogue.offscreen-left::after {
+  left: -14px;
+  transform: rotate(135deg);
+}
+
+.comic-dialogue.offscreen-right::after {
+  right: -14px;
+  left: auto;
+  transform: rotate(315deg);
+}
+
 .comic-label {
   padding: 8px 18px;
   border: 3px solid #182347;
@@ -342,6 +374,10 @@ body {
 
 .comic-action small {
   margin-top: 12px;
+}
+
+.comic-dialogue.left::after {
+  left: 20%;
 }
 
 .comic-dialogue.right::after {

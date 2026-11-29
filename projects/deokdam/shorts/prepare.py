@@ -32,12 +32,52 @@ def positioned(element):
     return f'--x:{float(element["x"]):g}%;--y:{float(element["y"]):g}%'
 
 
-def board(shot, artwork, card_data, intro, clip, comic=False):
+def expression_layers(shot, assets):
+    panels = []
+    for pose in shot.get('expressions', []):
+        left, top, width, height = pose['face']
+        if not (0 <= left < 1080 and 0 <= top < 1920 and 0 < width <= 1080 - left
+                and 0 < height <= 1920 - top):
+            raise ValueError('표정 영역은 1080 × 1920 화면 안에 있어야 합니다.')
+        source = assets[pose['art']]
+        mask = f'--face-position:{left}px {top}px;--face-size:{width}px {height}px'
+        for start, end in pose['windows']:
+            seconds = shot['seconds']
+            stop = seconds if end is None else end
+            if not (0 <= start < stop <= seconds and stop - start >= .12) or (start == 0 and end is not None):
+                raise ValueError('표정이 보이는 시간은 컷 안에 0.12초 이상 남겨 주세요.')
+            frame = 1 / 30
+            fade_in = (start, start + frame, .5)
+            if start == 0:
+                phases = ((0, None, 1),)
+            elif stop == seconds:
+                phases = (fade_in, (start + frame, None, 1))
+            else:
+                phases = (fade_in, (start + frame, stop - frame, 1), (stop - frame, stop, .5))
+            for low, high, opacity in phases:
+                show = f' data-from="{low / seconds:.5f}"' if low else ''
+                hide = '' if high is None else f' data-until="{high / seconds:.5f}"'
+                panels.append(
+                    f'<img class="picture expression" src="{escape(source)}" alt=""'
+                    f'{show}{hide} style="{mask};opacity:{opacity}">'
+                )
+    return ''.join(panels)
+
+
+def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=None):
     title = card_data['title']
     focus_x, focus_y = shot.get('focus', (.5, .5))
     appearance = f' style="--focus-x:{focus_x * 100:.1f}%;--focus-y:{focus_y * 100:.1f}%"'
     transparent = ' data-transparent' if clip else ''
-    picture = '' if clip else f'<img class="picture" src="{artwork}" alt="">'
+    if (background := shot.get('expressionBackground')) and expression_art:
+        source = escape(expression_art[background['art']])
+        picture = (f'<img class="picture expression-background" src="{source}" '
+                   f'style="--panel-bottom:{background["bottom"]}px" alt="">') if clip else (
+                       f'<img class="picture" src="{source}" alt="">'
+                   )
+    else:
+        picture = '' if clip else f'<img class="picture" src="{escape(artwork)}" alt="">'
+    expressions = expression_layers(shot, expression_art) if expression_art else ''
     opening = ''
     if intro:
         heading = 'intro multiline' if '\n' in intro else 'intro'
@@ -75,7 +115,7 @@ def board(shot, artwork, card_data, intro, clip, comic=False):
                     f'<div class="card-destination">〈{escape(title)}〉 <span>프로필에서 열기</span></div></aside>')
     layout = ' comic' if comic else ''
     return f'''<section class="shot{layout}" data-shot{transparent}{appearance}>
-{picture}<div class="shade"></div>
+{picture}{expressions}<div class="shade"></div>
 {opening}{context}{labels}{detail}{dialogue}{card}
 </section>'''
 
@@ -113,10 +153,19 @@ def prepare(slug, site_url, output, motion_dir=None):
         shots = []
         copied_art = set()
         for index, shot in enumerate(story['shots']):
-            artwork = f'{slug}-{shot["art"]}.webp'
-            if artwork not in copied_art:
-                shutil.copyfile(SHORTS / 'art' / artwork, assets / artwork)
-                copied_art.add(artwork)
+            art_ids = [shot['art'], *(pose['art'] for pose in shot.get('expressions', []))]
+            background = shot.get('expressionBackground')
+            if background:
+                if not 0 < background['bottom'] < 1920:
+                    raise ValueError('상단 패널의 끝 위치는 화면 안이어야 합니다.')
+                art_ids.append(background['art'])
+            art_paths = {art_id: f'{slug}-{art_id}.webp' for art_id in art_ids}
+            for artwork in art_paths.values():
+                if artwork not in copied_art:
+                    shutil.copyfile(SHORTS / 'art' / artwork, assets / artwork)
+                    copied_art.add(artwork)
+            if shot.get('expressions') and index in motion_clips and not background:
+                raise ValueError('움직임 위에 겹치는 표정 원화는 상단 패널의 끝 위치가 필요합니다.')
             clip = None
             if index in motion_clips:
                 filename = f'motion-{index + 1:02}.mp4'
@@ -126,7 +175,9 @@ def prepare(slug, site_url, output, motion_dir=None):
                 if 'trimEnd' in shot['motion']:
                     clip['trimEnd'] = shot['motion']['trimEnd']
             intro = story.get('intro', story['cover']) if index == 0 else None
-            panels.append(board(shot, 'assets/' + artwork, card, intro, clip, story.get('layout') == 'comic'))
+            art_sources = {art_id: f'assets/{filename}' for art_id, filename in art_paths.items()}
+            panels.append(board(shot, art_sources[shot['art']], card, intro, clip,
+                                story.get('layout') == 'comic', art_sources))
             fields = ('seconds', 'voice', 'caption', 'visual', 'speaker', 'voiceTake', 'voiceLead', 'camera')
             planned = {**{key: shot[key] for key in fields if key in shot}, 'head': shot['heading']}
             if 'recording' in shot:
