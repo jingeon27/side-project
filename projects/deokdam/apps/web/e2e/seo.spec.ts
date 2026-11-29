@@ -89,7 +89,8 @@ test('opens the new comic and returns to the story gallery with one canonical pe
   ]);
   await expect(page).toHaveURL(episodeUrl);
   await expect(page.getByRole('heading', { name: '38번, 또 만들었어?' })).toBeVisible();
-  await expect(page.getByText(/신금\(辛\).*세밀하게 갈고 닦는 금속/)).toBeVisible();
+  await expect(page.getByText(/오늘 운세를 보고 메일함만 다시 열던 수빈.*38번 라떼/)).toBeVisible();
+  await expect(page.getByText(/대기표와 완료표를 두 집게로 나눴던 일/)).toBeVisible();
   await expect(
     page.getByRole('heading', { name: '자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기' }),
   ).toBeVisible();

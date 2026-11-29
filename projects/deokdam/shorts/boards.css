@@ -243,6 +243,11 @@ body {
   word-break: keep-all;
 }
 
+.comic:first-child .comic-dialogue {
+  max-width: 790px;
+  font-size: 50px;
+}
+
 .comic-dialogue::after {
   position: absolute;
   z-index: -1;
@@ -285,34 +290,19 @@ body {
   text-decoration: line-through #d74f17 6px;
 }
 
-.diagram,
 .application {
   right: 95px;
-  bottom: 407px;
-  left: 72px;
+  bottom: 435px;
+  left: 315px;
   padding: 27px 34px 35px;
   border: 4px solid #141e36;
   box-shadow: 9px 9px #e67821;
   background: #fffbf0;
   color: #171f3b;
-  font-size: 49px;
-}
-
-.diagram {
-  top: 580px;
-  bottom: auto;
-  font-size: 47px;
-  word-break: keep-all;
-}
-
-.application {
-  bottom: 435px;
-  left: 315px;
   font-size: 40px;
   word-break: keep-all;
 }
 
-.diagram .insert-label,
 .application .insert-label {
   color: #8c3516;
 }
