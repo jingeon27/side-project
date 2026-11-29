@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ArrowLeft, Clover } from 'lucide-react';
@@ -61,9 +60,9 @@ export default async function EpisodePage({ params }: TProps) {
     <>
       <TrackView episode={episode.slug} topic={episode.topic} />
       <main id="main-content" className="site-width reading-width inner-page episode-page">
-        <Link href="/stories" className="back-link">
+        <a href="/stories" className="back-link">
           <ArrowLeft size={16} aria-hidden /> 이야기 모아보기
-        </Link>
+        </a>
         <header className="episode-heading">
           <p className="label">{topics[episode.topic].label} 상황극</p>
           <h1>{episode.title}</h1>
