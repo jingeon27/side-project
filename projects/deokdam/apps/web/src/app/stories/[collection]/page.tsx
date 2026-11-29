@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ArrowUpRight } from 'lucide-react';
@@ -52,9 +51,10 @@ export default async function StoriesPage({ params }: PageProps<'/stories/[colle
           )}
         </header>
         <ul className="stories-gallery" aria-label="공개 이야기">
+          {/* Keep a separate document head when opening a published episode. */}
           {episodes.map((episode, index) => (
             <li key={episode.slug}>
-              <Link className="stories-card" href={episodePath(episode.slug)} aria-label={episode.title}>
+              <a className="stories-card" href={episodePath(episode.slug)} aria-label={episode.title}>
                 {episode.image && (
                   <div className="stories-art">
                     <Image
@@ -77,7 +77,7 @@ export default async function StoriesPage({ params }: PageProps<'/stories/[colle
                   <p>{episode.action}</p>
                   <ArrowUpRight aria-hidden size={19} />
                 </div>
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
