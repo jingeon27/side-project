@@ -44,16 +44,13 @@ def expression_layers(shot, assets):
         for start, end in pose['windows']:
             seconds = shot['seconds']
             stop = seconds if end is None else end
-            if not (0 <= start < stop <= seconds and stop - start >= .12) or (start == 0 and end is not None):
+            if not (0 <= start < stop <= seconds and stop - start >= .12):
                 raise ValueError('표정이 보이는 시간은 컷 안에 0.12초 이상 남겨 주세요.')
             frame = 1 / 30
-            fade_in = (start, start + frame, .5)
-            if start == 0:
-                phases = ((0, None, 1),)
-            elif stop == seconds:
-                phases = (fade_in, (start + frame, None, 1))
-            else:
-                phases = (fade_in, (start + frame, stop - frame, 1), (stop - frame, stop, .5))
+            fade_in = ((start, start + frame, .5),) if start else ()
+            fade_out = ((stop - frame, stop, .5),) if stop < seconds else ()
+            opaque = (start + frame if fade_in else start, stop - frame if fade_out else None, 1)
+            phases = (*fade_in, opaque, *fade_out)
             for low, high, opacity in phases:
                 show = f' data-from="{low / seconds:.5f}"' if low else ''
                 hide = '' if high is None else f' data-until="{high / seconds:.5f}"'
