@@ -105,3 +105,22 @@ test('opens the new comic and returns to the story gallery with one canonical pe
   await expect(canonical).toHaveCount(1);
   await expect(canonical).toHaveAttribute('href', siteOrigin + '/stories');
 });
+
+test('the evening story opens its entrance reminder and unique public preview', async ({ page, request }) => {
+  const url = '/cards/jamgin-jeongmun';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '도착했는데 문이 잠겼다' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '도착했는데 문이 잠겼다' })).toBeVisible();
+  await expect(page.getByText(/수험표 뒤 약도에서 동문과 노란 문구점/)).toBeVisible();
+  await expect(page.getByText(/오전 8시 52분/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '수험표에 나온 입구를 지도에 도착점으로 저장하기' }),
+  ).toBeVisible();
+  const canonical = page.locator('link[rel="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute('href', siteOrigin + url);
+  const cover = await request.get('/images/cards/jamgin-jeongmun.jpg');
+  expect(cover.ok()).toBe(true);
+  expect(cover.headers()['content-type']).toContain('image/jpeg');
+});
