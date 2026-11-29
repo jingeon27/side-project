@@ -129,6 +129,12 @@ def prepare(slug, site_url, output, motion_dir=None):
             panels.append(board(shot, 'assets/' + artwork, card, intro, clip, story.get('layout') == 'comic'))
             fields = ('seconds', 'voice', 'caption', 'visual', 'speaker', 'voiceTake', 'voiceLead', 'camera')
             planned = {**{key: shot[key] for key in fields if key in shot}, 'head': shot['heading']}
+            if 'recording' in shot:
+                filename = Path(shot['recording'])
+                if filename.name != shot['recording'] or filename.suffix != '.flac':
+                    raise ValueError('녹음은 회차의 audio 폴더 안에 있는 FLAC 파일명으로 지정하세요.')
+                shutil.copyfile(SHORTS / 'audio' / slug / filename, assets / filename)
+                planned['recording'] = f'assets/{filename}'
             if 'balloon' in shot:
                 planned['burnCaption'] = False
             if clip:
@@ -142,7 +148,6 @@ def prepare(slug, site_url, output, motion_dir=None):
         episode = {
             'kind': 'original', 'slug': slug, 'title': card['title'], 'cardPath': '/cards/' + slug,
             'series': '덕담집', 'theme': story.get('theme', 'cobalt'), 'tonic': story['tonic'],
-            'narrator': story['narrator'],
             'cover': story['cover'], 'description': card['hook'] + '\n\n덕담집 창작 상황극이에요. '
             + '오늘의 덕은 ‘' + card['action'] + '’예요. 채널 프로필에서 〈' + card['title'] + '〉 카드를 열어보세요.',
             'comment': '〈' + card['title'] + '〉 카드는 채널 프로필에서 열 수 있어요.',
@@ -152,8 +157,9 @@ def prepare(slug, site_url, output, motion_dir=None):
             'shots': shots,
             'music': story['music'],
         }
-        if 'durationSeconds' in story:
-            episode['durationSeconds'] = story['durationSeconds']
+        for field in ('durationSeconds', 'narrator'):
+            if field in story:
+                episode[field] = story[field]
         (folder / 'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
         # Only move the complete input folder into place.
         folder.rename(output)
