@@ -73,7 +73,7 @@ test('public topic links retain the browser URL and selected tab', async ({ page
   await expect(shop.getByRole('link', { name: '부모용' })).toHaveAttribute('aria-current', 'page');
 });
 
-test('opens the new comic from the story gallery and exposes its action and preview', async ({
+test('opens the new comic and returns to the story gallery with one canonical per document', async ({
   page,
   request,
 }) => {
@@ -81,7 +81,12 @@ test('opens the new comic from the story gallery and exposes its action and prev
   await page.goto('/stories');
   const story = page.getByRole('link', { name: '38번, 또 만들었어?' });
   await expect(story).toHaveAttribute('href', episodeUrl);
-  await story.click();
+  await Promise.all([
+    page.waitForRequest(
+      (navigation) => navigation.isNavigationRequest() && new URL(navigation.url()).pathname === episodeUrl,
+    ),
+    story.click(),
+  ]);
   await expect(page).toHaveURL(episodeUrl);
   await expect(page.getByRole('heading', { name: '38번, 또 만들었어?' })).toBeVisible();
   await expect(page.getByText(/신금\(辛\).*세밀하게 갈고 닦는 금속/)).toBeVisible();
@@ -94,4 +99,8 @@ test('opens the new comic from the story gallery and exposes its action and prev
   const preview = await request.get('/images/cards/jumunpyo-38.jpg');
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
+  await page.getByRole('link', { name: '이야기 모아보기' }).click();
+  await expect(page).toHaveURL('/stories');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute('href', siteOrigin + '/stories');
 });
