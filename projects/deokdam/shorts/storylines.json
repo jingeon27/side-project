@@ -967,13 +967,13 @@
         "seconds": 6,
         "art": "05-rest",
         "heading": "차 빼 올게",
-        "visual": "동문을 확인한 엄마가 차 열쇠를 쥔 손을 들어 올린다.",
+        "visual": "동문을 확인한 엄마가 주차한 차 앞에서 은색 열쇠를 들어 보인다.",
         "voice": "동문이래? 차 가져올게. 여기 있어.",
         "caption": "동문이래? 차 가져올게.\n여기 있어.",
         "voiceLead": 0.66,
         "balloon": {
-          "x": 53,
-          "y": 22,
+          "x": 38,
+          "y": 10,
           "tail": "right"
         },
         "recording": "05-mom.flac",
