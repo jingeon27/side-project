@@ -12,6 +12,8 @@
 
 ## 원화에서 움직이는 컷 만들기
 
+종이를 뒤집거나 화면을 터치하는 것처럼 소품의 전후가 중요한 컷에는 같은 카메라 위치로 시작·중간·끝 원화를 준비한다. 시작은 `art`로 두고, 바뀌는 원화와 컷 안의 시간 비율을 `actionFrames`의 `art`와 `at`에 순서대로 적는다. 인물 위치가 바뀌어 얼굴이 겹쳐 보일 때는 `cut: true`로 그림을 바로 전환한다. 수험표의 약도나 지도 핀처럼 읽어야 할 정보는 한글을 원화에 그려 넣지 않고 편집에서 얹는다.
+
 `motion`이 있는 컷마다 등장인물이 하는 동작 하나를 `prompt`에, 재생성에 쓸 시드를 `seed`에 적는다. 세로 원화를 쓸 때는 영상 생성 비율을 `ratio: "9:16"`으로 고른다. 카메라 구도, 인물, 옷, 소품을 원화에 맞춘다. `duration`을 적어 둔 원본 클립은 편집 길이가 바뀌어도 재사용할 수 있다. 동작이 끝난 뒤 손이나 소품이 흐트러지면 `trimEnd`로 종료할 초를 정하고 마지막 온전한 프레임을 남긴다. 1화는 휴대폰에 손이 닿은 뒤, 쿠폰을 알아보고 친구와 첫 문장을 바꿔 읽는 순서다. 새로 쓴 첫 문장은 `typed`로 천천히 드러낸다.
 
 Story Studio의 로컬 영상 워커를 이용한다. Apple Silicon에서 Pillow와 Story Studio 영상 의존성이 설치된 가상환경의 Python 경로를 `PYTHON` 환경변수에 내보낸다. `STORY_STUDIO_DATA_DIR`에 지정할 영상 작업 폴더에는 `local/models/video-wan2.2-ti2v-5b`의 MLX 변환 모델과 `local/models/tokenizer`가 필요하다. 덕담집 작업의 기본 데이터 폴더는 `projects/deokdam/.data/studio-runtime`이다. [Story Studio 엔진 준비](../../../../../story-studio/apps/engine/README.md) · [Wan2.2 모델 카드](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B)

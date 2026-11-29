@@ -797,5 +797,400 @@
       }
     ],
     "layout": "comic"
+  },
+  "jamgin-jeongmun": {
+    "durationSeconds": 60,
+    "cover": "도착했는데 문이 잠겼다",
+    "intro": "도착했는데\n문이 잠겼다",
+    "theme": "cobalt",
+    "tonic": 55,
+    "credits": "덕담집 창작 대본과 웹툰 원화. ImageGen 삽화, Story Studio 편집, Wan2.2 학교 앞 골목 움직임, Qwen3-TTS·VoxCPM2 한국어 가상 화자. 첫 장면의 운세는 전통 풀이를 소재로 썼어요.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "닫힌 문과 도착 알림을 번갈아 본다"
+      },
+      {
+        "at": 14,
+        "mode": "tap",
+        "note": "수험표 뒷면을 펴서 노란 문구점을 찾는다"
+      },
+      {
+        "at": 19,
+        "mode": "silence",
+        "note": "차 대신 걸어갈지 이야기한다"
+      },
+      {
+        "at": 35,
+        "mode": "steps",
+        "note": "문구점 옆 좁은 골목을 돈다"
+      },
+      {
+        "at": 40,
+        "mode": "silence",
+        "note": "동문 앞에서 수험표를 건넨다"
+      },
+      {
+        "at": 50,
+        "mode": "bell",
+        "note": "다시 만날 동문에 핀을 둔다"
+      },
+      {
+        "at": 55,
+        "mode": "resolve",
+        "note": "들어갔다는 문자에 안도한다"
+      }
+    ],
+    "shots": [
+      {
+        "seconds": 5,
+        "art": "cover",
+        "heading": "잠긴 정문",
+        "visual": "차가운 아침, 나은이 굳게 잠긴 정문을 보고 수험표를 가슴에 둔다.",
+        "voice": "오늘 운세엔 가는 길이 술술 풀린댔는데.",
+        "caption": "오늘 운세엔 가는 길이\n술술 풀린댔는데.",
+        "voiceLead": 0.62,
+        "balloon": {
+          "x": 48,
+          "y": 25,
+          "tail": "left"
+        },
+        "recording": "01-naeun.flac",
+        "titleUntil": 0.24,
+        "labels": [
+          {
+            "text": "08:46",
+            "x": 82,
+            "y": 10,
+            "kind": "ticket"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "01-rest",
+            "at": 0.124
+          }
+        ],
+        "expressions": [
+          {
+            "art": "01-speech",
+            "face": [220, 433, 490, 650],
+            "windows": [[0.71, 3.95]]
+          },
+          {
+            "art": "01-release",
+            "face": [220, 433, 490, 650],
+            "windows": [[4.05, null]]
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "02-rest",
+        "heading": "도착했다는데",
+        "visual": "엄마가 화면을 돌려 보여 준다. 지도에는 도착 표시가 떠 있다.",
+        "voice": "지도는 도착했다는데. 몇 시까지야?",
+        "caption": "지도는 도착했다는데.\n몇 시까지야?",
+        "voiceLead": 0.3,
+        "balloon": {
+          "x": 47,
+          "y": 20,
+          "tail": "right"
+        },
+        "recording": "02-mom.flac",
+        "expressions": [
+          {
+            "art": "02-speech",
+            "face": [325, 390, 585, 640],
+            "windows": [
+              [0.42, 1.83],
+              [2.7, 3.51]
+            ]
+          },
+          {
+            "art": "02-release",
+            "face": [325, 390, 585, 640],
+            "windows": [[3.61, null]]
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "03-rest",
+        "heading": "입실 시각",
+        "visual": "나은이 입실 시각에 답하며 손에 든 접힌 수험표를 펼치기 시작한다.",
+        "voice": "아홉 시. 잠깐, 이거 뒤에 약도 있어.",
+        "caption": "아홉 시. 잠깐,\n이거 뒤에 약도 있어.",
+        "voiceLead": 0.31,
+        "balloon": {
+          "x": 68,
+          "y": 22,
+          "tail": "offscreen-right"
+        },
+        "recording": "03-naeun.flac",
+        "labels": [],
+        "actionFrames": [
+          {
+            "art": "03-motion",
+            "at": 0.48
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "04-rest",
+        "heading": "수험표 뒤 약도",
+        "visual": "나은이 수험표 앞면을 뒤집어 뒷면에서 정문과 동문, 노란 문구점을 확인한다.",
+        "prop": {
+          "kind": "turning-guide",
+          "x": 52,
+          "y": 62,
+          "heading": "수험표",
+          "detail": "대입 면접 · 오전 9시까지",
+          "exit": "정문 · 출구 전용",
+          "entrance": "동문 · 수험생 입구",
+          "landmark": "노란 문구점"
+        },
+        "actionFrames": [
+          {
+            "art": "04-motion",
+            "at": 0.27
+          },
+          {
+            "art": "04-end",
+            "at": 0.4
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "art": "05-rest",
+        "heading": "차 빼 올게",
+        "visual": "동문을 확인한 엄마가 주차한 차 앞에서 은색 열쇠를 들어 보인다.",
+        "voice": "동문이래? 차 가져올게. 여기 있어.",
+        "caption": "동문이래? 차 가져올게.\n여기 있어.",
+        "voiceLead": 0.66,
+        "balloon": {
+          "x": 38,
+          "y": 10,
+          "tail": "right"
+        },
+        "recording": "05-mom.flac",
+        "actionFrames": [
+          {
+            "art": "05-speech",
+            "at": 0.1208,
+            "cut": true
+          },
+          {
+            "art": "05-release",
+            "at": 0.5767,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "06-rest",
+        "heading": "걸어가자",
+        "visual": "나은이 엄마를 잡고 차보다 골목이 빠른 이유를 짚는다.",
+        "voice": "엄마, 걸어가자. 차로는 학교를 빙 돌아.",
+        "caption": "엄마, 걸어가자.\n차로는 학교를 빙 돌아.",
+        "voiceLead": 0.32,
+        "balloon": {
+          "x": 47,
+          "y": 20,
+          "tail": "left"
+        },
+        "recording": "06-naeun.flac",
+        "expressions": [
+          {
+            "art": "06-speech",
+            "face": [95, 520, 526, 580],
+            "windows": [
+              [0.38, 1.88],
+              [2.84, 4.22]
+            ]
+          },
+          {
+            "art": "06-release",
+            "face": [95, 520, 526, 580],
+            "windows": [[4.32, null]]
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "07-rest",
+        "heading": "노란 천막",
+        "visual": "노란 천막과 문구점 옆 골목이 보인다. 엄마가 화면 밖에서 가리킨다.",
+        "voice": "저기 노란 천막! 저게 문구점이네.",
+        "caption": "저기 노란 천막!\n저게 문구점이네.",
+        "voiceLead": 0.42,
+        "balloon": {
+          "x": 42,
+          "y": 10,
+          "tail": "offscreen-left"
+        },
+        "recording": "07-mom.flac",
+        "labels": [
+          {
+            "text": "문구점",
+            "x": 42,
+            "y": 18.7,
+            "kind": "screen"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "07-motion",
+            "at": 0.23
+          },
+          {
+            "art": "07-end",
+            "at": 0.79
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "08-rest",
+        "heading": "골목을 돌다",
+        "visual": "두 사람이 문구점 옆 코너를 돌아 동문에 가까워진다.",
+        "motion": {
+          "seed": 11292108,
+          "duration": 3,
+          "ratio": "9:16",
+          "prompt": "Locked-off full shot, hand-inked and gouache animated Korean webtoon, use the supplied illustration as exact starting frame. Two Korean women seen from behind in the established coats, the younger woman in the burgundy duffle in front and her mother in deep teal quilting half a pace behind. Both walk briskly two natural steps toward the yellow canvas stationery shop. Lead daughter angles right with a forward weight shift into the narrow corner, her bag and coat swing a little. Mother follows one stride after her. The storefront and open small gate deep on the right stay absolutely fixed. No other people enter. No camera pan, no rotation, no zoom, no cuts, no text. Preserve wardrobe, outlines, feet and original hand-painted style.",
+          "tiling": "auto",
+          "trimEnd": 2.8
+        },
+        "actionFrames": [
+          {
+            "art": "08-end",
+            "at": 0.65
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "09-rest",
+        "heading": "수험표를 건네다",
+        "visual": "수험생 입구에서 엄마가 접은 수험표를 나은에게 건넨다.",
+        "voice": "여기서 기다릴게. 천천히 들어가.",
+        "caption": "여기서 기다릴게.\n천천히 들어가.",
+        "voiceLead": 0.4,
+        "balloon": {
+          "x": 48,
+          "y": 18,
+          "tail": "left"
+        },
+        "recording": "09-mom.flac",
+        "labels": [
+          {
+            "text": "동문 · 수험생 입구",
+            "x": 74,
+            "y": 8.5,
+            "kind": "ticket"
+          }
+        ],
+        "expressions": [
+          {
+            "art": "09-speech",
+            "face": [164, 427, 593, 645],
+            "windows": [
+              [0.49, 1.81],
+              [2.68, 3.52]
+            ]
+          },
+          {
+            "art": "09-release",
+            "face": [164, 427, 593, 645],
+            "windows": [[3.62, null]]
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "10-rest",
+        "heading": "끝나고도 여기",
+        "visual": "나은이 안으로 들어가다 돌아보며 엄마와 여기서 다시 만나기로 한다.",
+        "voice": "엄마, 끝나고도 여기야!",
+        "caption": "엄마, 끝나고도 여기야!",
+        "voiceLead": 0.34,
+        "balloon": {
+          "x": 57,
+          "y": 17,
+          "tail": "left"
+        },
+        "recording": "10-naeun.flac",
+        "expressions": [
+          {
+            "art": "10-speech",
+            "face": [161, 426, 574, 621],
+            "windows": [
+              [0.43, 1.06],
+              [1.75, 2.89]
+            ]
+          },
+          {
+            "art": "10-release",
+            "face": [161, 426, 574, 621],
+            "windows": [[2.99, null]]
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "11-rest",
+        "heading": "도착점을 바꾸다",
+        "visual": "엄마가 지도에서 학교 정문 대신 문구점 옆 동문에 핀을 꽂고 저장한다.",
+        "prop": {
+          "kind": "saving-map",
+          "x": 53,
+          "y": 62,
+          "start": "학교 정문",
+          "finish": "동문 · 문구점 옆",
+          "notice": "도착점 저장됨"
+        },
+        "actionFrames": [
+          {
+            "art": "11-motion",
+            "at": 0.25
+          },
+          {
+            "art": "11-end",
+            "at": 0.39
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "12-rest",
+        "heading": "오전 8시 52분",
+        "visual": "오전 8시 52분 나은에게서 입실했다는 문자가 와 엄마가 조용히 웃는다.",
+        "insert": {
+          "kind": "message",
+          "label": "08:52",
+          "text": "엄마, 나 들어왔어.",
+          "from": 0.12
+        },
+        "endcard": 0.54,
+        "compactEndcard": true,
+        "actionFrames": [
+          {
+            "art": "12-motion",
+            "at": 0.13
+          },
+          {
+            "art": "12-end",
+            "at": 0.48
+          }
+        ],
+        "actionTop": 11.8
+      }
+    ],
+    "layout": "comic"
   }
 }

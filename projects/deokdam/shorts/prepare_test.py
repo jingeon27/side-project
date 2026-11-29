@@ -1,7 +1,7 @@
 from html.parser import HTMLParser
 import unittest
 
-from prepare import expression_layers
+from prepare import action_layers, expression_layers
 
 
 class ExpressionFrames(HTMLParser):
@@ -39,3 +39,18 @@ class ExpressionLayersTest(unittest.TestCase):
         self.assertTrue(frames.layers[2]['style'].endswith('opacity:0.5'))
         self.assertEqual(frames.visible(.3), ['rest.webp'])
         self.assertEqual(frames.visible(.5), ['rest.webp', 'release.webp'])
+
+
+class ActionLayersTest(unittest.TestCase):
+    def test_action_frames_transition_then_remain_in_order(self):
+        shot = {'actionFrames': [{'art': 'flip', 'at': .25}, {'art': 'map', 'at': .4}]}
+        frames = ExpressionFrames(action_layers(shot, {'flip': 'flip.webp', 'map': 'map.webp'}))
+        self.assertEqual(frames.visible(.2), [])
+        self.assertEqual(frames.visible(.25), ['flip.webp'])
+        self.assertEqual(frames.visible(.4), ['flip.webp', 'map.webp'])
+        self.assertEqual(frames.visible(.9), ['flip.webp', 'map.webp'])
+
+    def test_reversed_action_frames_are_rejected(self):
+        shot = {'actionFrames': [{'art': 'map', 'at': .4}, {'art': 'flip', 'at': .25}]}
+        with self.assertRaises(ValueError):
+            action_layers(shot, {})
