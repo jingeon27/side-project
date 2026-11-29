@@ -61,6 +61,43 @@ def expression_layers(shot, assets):
     return ''.join(panels)
 
 
+def action_layers(shot, assets):
+    steps = shot.get('actionFrames', [])
+    times = [step['at'] for step in steps]
+    if any(not .025 < at < 1 for at in times) or times != sorted(set(times)):
+        raise ValueError('동작 전환은 컷 안에서 순서대로 지정하세요.')
+    layers = []
+    for step in steps:
+        at = step['at']
+        src = escape(assets[step['art']])
+        if not step.get('cut'):
+            layers.append(f'<img class="picture" src="{src}" alt="" data-from="{at - .025:.3f}" '
+                          f'data-until="{at:g}" style="opacity:.45">')
+        layers.append(f'<img class="picture" src="{src}" alt="" data-from="{at:g}">')
+    return ''.join(layers)
+
+
+def illustrated_prop(prop):
+    if prop['kind'] == 'turning-guide':
+        return (f'<div class="guide-front" style="{positioned(prop)}" data-until="0.22">'
+                f'<strong>{escape(prop["heading"])}</strong><p>{escape(prop["detail"])}</p></div>'
+                f'<span class="guide-label guide-exit" data-from="0.43">{escape(prop["exit"])}</span>'
+                f'<span class="guide-label guide-entrance" data-from="0.43">{escape(prop["entrance"])}</span>'
+                f'<span class="guide-label guide-landmark" data-from="0.43">{escape(prop["landmark"])}</span>')
+    if prop['kind'] == 'saving-map':
+        frames = [(0, 34, 38), (.34, 38, 39), (.38, 43, 41), (.42, 48, 42),
+                  (.46, 53, 43), (.50, 58, 43), (.54, 63, 42), (.58, 67, 42)]
+        pins = []
+        for index, (time, x, y) in enumerate(frames):
+            begin = f' data-from="{time:g}"' if time else ''
+            end = f' data-until="{frames[index + 1][0]:g}"' if index < len(frames) - 1 else ''
+            pins.append(f'<i class="map-pin"{begin}{end} style="--x:{x}%;--y:{y}%"></i>')
+        return (f'<div class="map-stops"><span>{escape(prop["start"])}</span>'
+                f'<span>{escape(prop["finish"])}</span></div>{ "".join(pins) }'
+                f'<strong class="map-saved" data-from="0.66">{escape(prop["notice"])}</strong>')
+    raise ValueError(f'지원하는 소품 움직임을 선택하세요. {prop["kind"]}')
+
+
 def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=None):
     title = card_data['title']
     focus_x, focus_y = shot.get('focus', (.5, .5))
@@ -75,6 +112,7 @@ def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=Non
     else:
         picture = '' if clip else f'<img class="picture" src="{escape(artwork)}" alt="">'
     expressions = expression_layers(shot, expression_art) if expression_art else ''
+    action = action_layers(shot, expression_art) if expression_art else ''
     opening = ''
     if intro:
         heading = 'intro multiline' if '\n' in intro else 'intro'
@@ -89,6 +127,7 @@ def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=Non
         label = f'<span class="insert-label">{escape(insert["label"])}</span>' if 'label' in insert else ''
         detail = f'<div class="insert {escape(insert["kind"])}"{reveal}{hide}>{label}{letter_content(insert)}</div>'
     context = f'<div class="time-label">{escape(shot["timeLabel"])}</div>' if 'timeLabel' in shot else ''
+    prop = illustrated_prop(shot['prop']) if 'prop' in shot else ''
     labels = ''.join(
         f'<div class="comic-label {escape(label["kind"])}" style="{positioned(label)}">'
         f'{escape(label["text"])}</div>' for label in shot.get('labels', [])
@@ -103,7 +142,8 @@ def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=Non
     card = ''
     if 'endcard' in shot:
         if shot.get('compactEndcard'):
-            card = (f'<aside class="comic-action" data-from="{float(shot["endcard"])}">'
+            position = f' style="--action-top:{float(shot["actionTop"]):g}%"' if 'actionTop' in shot else ''
+            card = (f'<aside class="comic-action" data-from="{float(shot["endcard"])}"{position}>'
                     '<strong>오늘의 덕</strong>'
                     f'<div>{escape(card_data["action"])}</div><small>프로필에서 회차 카드 열기</small></aside>')
         else:
@@ -112,8 +152,8 @@ def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=Non
                     f'<div class="card-destination">〈{escape(title)}〉 <span>프로필에서 열기</span></div></aside>')
     layout = ' comic' if comic else ''
     return f'''<section class="shot{layout}" data-shot{transparent}{appearance}>
-{picture}{expressions}<div class="shade"></div>
-{opening}{context}{labels}{detail}{dialogue}{card}
+{picture}{action}{expressions}<div class="shade"></div>
+{opening}{context}{labels}{detail}{prop}{dialogue}{card}
 </section>'''
 
 
@@ -150,7 +190,10 @@ def prepare(slug, site_url, output, motion_dir=None):
         shots = []
         copied_art = set()
         for index, shot in enumerate(story['shots']):
-            art_ids = [shot['art'], *(pose['art'] for pose in shot.get('expressions', []))]
+            art_ids = [
+                shot['art'], *(pose['art'] for pose in shot.get('expressions', [])),
+                *(step['art'] for step in shot.get('actionFrames', [])),
+            ]
             background = shot.get('expressionBackground')
             if background:
                 if not 0 < background['bottom'] < 1920:
