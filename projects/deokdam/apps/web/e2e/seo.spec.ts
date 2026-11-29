@@ -88,7 +88,7 @@ test('opens the new comic and returns to the story gallery with one canonical pe
     story.click(),
   ]);
   await expect(page).toHaveURL(episodeUrl);
-  await expect(page.getByRole('heading', { name: '38번, 또 만들었어?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '38번, 또 만들었어?', level: 1 })).toBeVisible();
   await expect(page.getByText(/오늘 운세를 보고 메일함만 다시 열던 수빈.*38번 라떼/)).toBeVisible();
   await expect(page.getByText(/대기표와 완료표를 두 집게로 나눴던 일/)).toBeVisible();
   await expect(
@@ -111,7 +111,7 @@ test('the evening story opens its entrance reminder and unique public preview', 
   await page.goto('/stories');
   await page.getByRole('link', { name: '도착했는데 문이 잠겼다' }).click();
   await expect(page).toHaveURL(url);
-  await expect(page.getByRole('heading', { name: '도착했는데 문이 잠겼다' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '도착했는데 문이 잠겼다', level: 1 })).toBeVisible();
   await expect(page.getByText(/수험표 뒤 약도에서 동문과 노란 문구점/)).toBeVisible();
   await expect(page.getByText(/오전 8시 52분/)).toBeVisible();
   await expect(

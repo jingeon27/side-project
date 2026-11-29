@@ -173,6 +173,28 @@ test('the story playlist contacts YouTube only after the reader opens the player
   await expect(frame).toHaveCount(0);
 });
 
+test('the two published daily comics open only the selected episode video', async ({ page }) => {
+  await page.route('https://www.youtube-nocookie.com/embed/**', (route) =>
+    route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>테스트 회차 영상</p>' }),
+  );
+  const published = [
+    { slug: 'jumunpyo-38', id: '3qv8l5sMaEI' },
+    { slug: 'jamgin-jeongmun', id: 'hvN_Th7sUt4' },
+  ];
+  for (const { slug, id } of published) {
+    await page.goto('/cards/' + slug + '?utm_source=youtube');
+    const frame = page.locator('iframe.shorts-player');
+    await expect(frame).toHaveCount(0);
+    const open = page.getByRole('button', { name: '쇼츠 플레이어 열기' });
+    await expect(open).toHaveAttribute('aria-expanded', 'false');
+    await open.click();
+    await expect(frame).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/' + id + '?hl=ko');
+    await expect(frame.contentFrame().getByText('테스트 회차 영상')).toBeVisible();
+    await page.getByRole('button', { name: '플레이어 닫기' }).click();
+    await expect(frame).toHaveCount(0);
+  }
+});
+
 test('a student below the adult cutoff sees the free reading without the ad or sale offer', async ({
   page,
 }) => {
