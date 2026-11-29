@@ -341,7 +341,7 @@ body {
 
 .comic-action {
   position: absolute;
-  top: 535px;
+  top: var(--action-top, 535px);
   right: 146px;
   left: 71px;
   padding: 19px 22px 21px;
@@ -383,4 +383,94 @@ body {
 .comic-dialogue.right::after {
   right: 20%;
   left: auto;
+}
+
+.guide-front,
+.guide-label,
+.map-stops,
+.map-pin,
+.map-saved {
+  position: absolute;
+  color: #1b3041;
+}
+
+.guide-front {
+  top: var(--y);
+  left: var(--x);
+  transform: translate(-50%, -50%);
+  font-size: 36px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.guide-front strong {
+  font-size: 63px;
+}
+
+.guide-front p {
+  margin: 18px 0 0;
+  white-space: nowrap;
+}
+
+.guide-label {
+  padding: 6px 6px;
+  background: #fff6dfeb;
+  font-size: 42px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.guide-exit {
+  top: 67%;
+  left: 14%;
+}
+
+.guide-entrance {
+  top: 42.5%;
+  left: 57%;
+  background: #ffdc80;
+}
+
+.guide-landmark {
+  top: 67%;
+  left: 60%;
+}
+
+.map-stops {
+  top: 58%;
+  left: 26%;
+  right: 26%;
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 41px;
+  font-weight: 760;
+  white-space: nowrap;
+}
+
+.map-stops span {
+  padding: 6px 10px;
+  background: #fff8e9;
+}
+
+.map-pin {
+  top: var(--y);
+  left: var(--x);
+  width: 51px;
+  height: 51px;
+  border: 5px solid #fff9e8;
+  border-radius: 50% 50% 0 50%;
+  background: #b73d2d;
+  box-shadow: 4px 5px #1d2b4050;
+  transform: translate(-50%, -85%) rotate(45deg);
+}
+
+.map-saved {
+  top: 74%;
+  left: 50%;
+  padding: 9px 18px 11px;
+  transform: translateX(-50%);
+  background: #1c513d;
+  color: #fff9e8;
+  font-size: 36px;
 }
