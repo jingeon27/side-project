@@ -3,6 +3,7 @@
     "category": "til",
     "tags": ["unicode", "encoding", "javascript"],
     "publishedAt": "2026-11-28",
+    "updatedAt": "2026-11-29",
     "coverImage": "/images/covers/utf-8-and-utf-16.avif",
     "socialImage": "/images/covers/utf-8-and-utf-16-og.jpg",
     "title": "[CS] UTF-8과 UTF-16이 글자를 바이트로 바꾸는 규칙",
@@ -43,6 +44,11 @@
         "level": 2
       },
       {
+        "id": "서로게이트-쌍은-칸마다-번호를-10비트씩-담아요",
+        "title": "서로게이트 쌍은 칸마다 번호를 10비트씩 담아요",
+        "level": 2
+      },
+      {
         "id": "자바스크립트의-length는-utf-16-코드-유닛을-세요",
         "title": "자바스크립트의 length는 UTF-16 코드 유닛을 세요",
         "level": 2
@@ -53,7 +59,7 @@
         "level": 2
       }
     ],
-    "readingMinutes": 8,
+    "readingMinutes": 10,
     "translations": {
       "ko": "utf-8과-utf-16이-글자를-바이트로-바꾸는-규칙",
       "en": "how-utf-8-and-utf-16-turn-characters-into-bytes"
@@ -63,6 +69,7 @@
     "category": "til",
     "tags": ["unicode", "encoding", "javascript"],
     "publishedAt": "2026-11-28",
+    "updatedAt": "2026-11-29",
     "coverImage": "/images/covers/utf-8-and-utf-16.avif",
     "socialImage": "/images/covers/utf-8-and-utf-16-og.jpg",
     "title": "[CS] How UTF-8 and UTF-16 turn characters into bytes",
@@ -103,6 +110,11 @@
         "level": 2
       },
       {
+        "id": "each-unit-of-a-surrogate-pair-holds-10-bits-of-the-number",
+        "title": "Each unit of a surrogate pair holds 10 bits of the number",
+        "level": 2
+      },
+      {
         "id": "javascripts-length-counts-utf-16-code-units",
         "title": "JavaScript's length counts UTF-16 code units",
         "level": 2
@@ -113,7 +125,7 @@
         "level": 2
       }
     ],
-    "readingMinutes": 8,
+    "readingMinutes": 10,
     "translations": {
       "ko": "utf-8과-utf-16이-글자를-바이트로-바꾸는-규칙",
       "en": "how-utf-8-and-utf-16-turn-characters-into-bytes"

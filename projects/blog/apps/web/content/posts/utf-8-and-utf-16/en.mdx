@@ -1,6 +1,6 @@
 <Summary>
 
-I traced, bit by bit, how the Korean syllable `가` becomes the three UTF-8 bytes `EA B0 80`, to see how UTF-8 marks character boundaries with marker bits in every byte. I compared it with UTF-16, which writes the same character in 16-bit units, and looked at why `'😀'.length` is 2 in JavaScript and how to count bytes, code points, and on-screen characters.
+I traced, bit by bit, how the Korean syllable `가` becomes the three UTF-8 bytes `EA B0 80`, to see how UTF-8 marks character boundaries with marker bits in every byte. I compared it with UTF-16, which writes the same character in 16-bit units, and worked out how `😀`, too large for one unit, is split across the two units of a surrogate pair. I also looked at why `'😀'.length` is 2 in JavaScript and how to count bytes, code points, and on-screen characters.
 
 </Summary>
 
@@ -103,9 +103,41 @@ For data that arrives as a `ReadableStream`, such as a `fetch` response body, co
 
 ## UTF-16 uses one or two 16-bit units
 
-UTF-16 reads 16 bits, or two bytes, at a time. Each 16-bit unit is called a **code unit**. The code point of `가`, `AC00`, fits in a single 16-bit unit as it is, so `가` takes two bytes in UTF-16. UTF-8 needed three bytes because of its marker bits, but UTF-16 adds no marker bits to characters in this range. `A`, on the other hand, takes one byte in UTF-8 and two in UTF-16, as `0041`.
+UTF-16 reads 16 bits, or two bytes, at a time. Each 16-bit unit is called a **code unit**. The code point of `가`, `AC00`, fits in a single 16-bit unit as it is, so `가` takes two bytes in UTF-16. UTF-8 needed three bytes because of its marker bits, but UTF-16 writes a character that fits in one unit as the number itself, with no marker bits. `A`, on the other hand, takes one byte in UTF-8 and two in UTF-16, as `0041`.
 
-The code point of `😀`, `1F600`, needs 17 bits and does not fit in one unit. UTF-16 then writes it as two units that belong together, called a **surrogate pair**. Subtract `10000` from the code point, split the remaining 20 bits into two 10-bit halves, and add the first half to `D800` and the second to `DC00`.
+The code point of `😀`, `1F600`, is `1 1111 0110 0000 0000` in binary. It needs 17 bits, so it does not fit in one 16-bit unit. UTF-16 then writes the character with two units that belong together, called a **surrogate pair**. Two units make four bytes, so `😀` is the same size in UTF-16 as in UTF-8.
+
+A character that fits in one unit carries no marker bits, so the value of a unit alone has to show whether the unit belongs to a pair. For this, Unicode leaves the 2,048 numbers from `D800` to `DFFF` empty and never assigns them to characters. UTF-16 splits this range in half, using `D800`–`DBFF` for the first unit of a pair and `DC00`–`DFFF` for the second. The first unit is also called the high surrogate, and the second the low surrogate.
+
+| Unit value | What the decoder concludes |
+| --- | --- |
+| `0000`–`D7FF`, `E000`–`FFFF` | This unit is a complete character |
+| `D800`–`DBFF` | This is the first unit of a surrogate pair. Read the next unit too |
+| `DC00`–`DFFF` | This is the second unit of a surrogate pair. It joins the unit before it to form one character |
+
+The three ranges do not overlap, so any unit tells you whether it is a complete character or the first or second unit of a pair. A decoder that starts reading in the middle of a string and lands on a second unit such as `DE00` can skip it and continue from the next unit. Where UTF-8 marks boundaries with leading bits, UTF-16 marks them with a range of values kept empty.
+
+## Each unit of a surrogate pair holds 10 bits of the number
+
+Written in binary, the empty range shows a pattern much like UTF-8's markers: every value from `D800` to `DBFF` starts with `110110`, and every value from `DC00` to `DFFF` starts with `110111`. These first six bits announce the unit's role, and the remaining ten bits hold part of the number.
+
+```text
+first unit   110110 xxxxxxxxxx
+second unit  110111 xxxxxxxxxx
+```
+
+Together, the two units have 10 + 10 = 20 bits for the number. The characters written as surrogate pairs are the ones that do not fit in one unit, U+10000 through U+10FFFF, and the largest of them, `10FFFF`, takes 21 bits as it is. So UTF-16 writes the code point minus `10000`. That turns `10000`–`10FFFF` into `00000`–`FFFFF`, which fits in exactly 20 bits.
+
+For `😀`, `1F600` minus `10000` is `F600`, or `0000 1111 0110 0000 0000` as 20 bits. Cut it into the first ten bits and the last ten, and drop each half into the empty slots of a unit.
+
+| Part | First unit | Second unit |
+| --- | --- | --- |
+| Marker added by UTF-16 | `110110` | `110111` |
+| Bits taken from `F600` | `0000111101` | `1000000000` |
+| Stored unit | `11011000 00111101` | `11011110 00000000` |
+| Hex | `D83D` | `DE00` |
+
+In hex, filling the slots turns into addition. `110110` followed by ten zeros is `D800`, and `110111` followed by ten zeros is `DC00`, so putting a 10-bit half into the slots is the same as adding its value to `D800` or `DC00`. The [Unicode FAQ](https://www.unicode.org/faq/utf_bom.html) also has code that implements this calculation.
 
 ```text
 1F600 - 10000 = 0F600
@@ -114,7 +146,9 @@ D800 + 03D = D83D
 DC00 + 200 = DE00
 ```
 
-The range from `D800` to `DFFF` is set aside for surrogate pairs, so no character is assigned to it. When the first unit falls between `D800` and `DBFF`, the decoder also reads the next unit and combines the two into one character. Where UTF-8 marks boundaries with leading bits, UTF-16 marks them with a reserved range of values. The [Unicode FAQ](https://www.unicode.org/faq/utf_bom.html) also walks through the calculation.
+A decoder runs this calculation in reverse. `D83D` falls between `D800` and `DBFF`, so it reads the next unit, `DE00`, as well and removes the markers `110110` and `110111` from the two units. Joining the remaining `0000111101` and `1000000000` gives `F600`, and adding `10000` brings back `1F600`.
+
+The largest number a surrogate pair can write is `FFFFF` plus `10000`, or `10FFFF`. Unicode has committed to never assigning a number above it, so code points also end at U+10FFFF. The same limit is why the four-byte UTF-8 form in the earlier table stops at U+10FFFF even though it has room for 21 bits: RFC 3629 restricts UTF-8 to the range UTF-16 can reach.
 
 ## JavaScript's length counts UTF-16 code units
 
@@ -128,7 +162,7 @@ A JavaScript string is a [sequence of UTF-16 code units](https://tc39.es/ecma262
 [...'😀'].length; // 1, iterating over a string splits it by code point
 ```
 
-`charCodeAt` returns a single code unit as it is, while `codePointAt` combines a surrogate pair that starts at the given position into a code point. Cutting a string at a position based on `length` can therefore split a surrogate pair. `'😀'.slice(0, 1)` keeps only the orphaned first unit, `\uD83D`, and encoding it as UTF-8 produces `EF BF BD`, the bytes of the replacement character.
+`charCodeAt` returns a single code unit as it is, while `codePointAt` combines a surrogate pair that starts at the given position into a code point. Cutting a string at a position based on `length` can therefore split a surrogate pair. `'😀'.slice(0, 1)` keeps only the orphaned first unit, `\uD83D`. UTF-8 is not allowed to encode numbers in the surrogate range, so encoding this unit as UTF-8 produces `EF BF BD`, the bytes of the replacement character.
 
 ## A character on screen is yet another unit
 
