@@ -8,7 +8,7 @@
     "build": "next build",
     "lint": "eslint --max-warnings 0 .",
     "typecheck": "next typegen && tsc7 --noEmit",
-    "test": "vitest run --project unit",
+    "test": "vitest run --project unit && python3 -m unittest discover -s ../../shorts -p '*_test.py'",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
     "check": "yarn lint && yarn typecheck && yarn test",
