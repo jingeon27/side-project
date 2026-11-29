@@ -756,7 +756,7 @@
       },
       {
         "seconds": 6,
-        "art": 12,
+        "art": "shot-12-rest",
         "heading": "저장, 한 잔",
         "visual": "마감 전에 저장한다. 지수와 수빈 사이에 정확히 한 잔과 완료표 한 장이 있다.",
         "voice": "이건 안 외워도 말할 수 있겠다.",
@@ -764,7 +764,7 @@
         "voiceLead": 0.32,
         "balloon": {
           "x": 69,
-          "y": 26,
+          "y": 29,
           "tail": "right"
         },
         "labels": [
@@ -780,13 +780,8 @@
         "recording": "12-subin.flac",
         "expressions": [
           {
-            "art": "shot-12-rest",
-            "face": [775, 1020, 302, 339],
-            "windows": [[0, null]]
-          },
-          {
             "art": "shot-12-speech",
-            "face": [775, 1020, 302, 339],
+            "face": [686, 1090, 393, 435],
             "windows": [
               [0.37, 0.94],
               [1.06, 1.71],
@@ -795,7 +790,7 @@
           },
           {
             "art": "shot-12-release",
-            "face": [775, 1020, 302, 339],
+            "face": [686, 1090, 393, 435],
             "windows": [[2.94, null]]
           }
         ]
