@@ -71,6 +71,8 @@ projects/story-studio/shorts verify "$take/export/short.mp4" --seconds 60
 
 운영 웹은 전용 Docker 네트워크에서 모델을 호출하고, 로컬 웹은 루프백의 3467번 포트로 호출한다. 두 기능은 같은 모델을 사용한다.
 
+[개인 풀이 구현](apps/web/src/features/reading/ai.ts) · [자료 검색](apps/web/src/features/reading/knowledge/store.ts) · [맞춤 덕담 생성](apps/web/src/features/postcard/ai.ts) · [공용 모델 연결](apps/web/src/shared/local-model.ts)
+
 ### 로컬 모델 실행
 
 운영과 같은 Qwen3.5 0.8B 모델을 Mac에서 확인하려면 [llama.cpp 릴리스](https://github.com/ggml-org/llama.cpp/releases/tag/b12774)의 `llama-server`를 사용한다. 모델을 받은 뒤 두 터미널에서 각각 실행한다. 모델 이름은 서버의 별칭과 맞춘다.
@@ -117,6 +119,8 @@ yarn workspace @deokdam/web reading:embed
 Google 웹 OAuth와 카카오 로그인에 각각 `/api/auth/google/callback`, `/api/auth/kakao/callback`을 등록한다. 운영 origin은 `https://deokdam.bambyul.com`, 로컬은 `http://127.0.0.1:3460` 또는 `http://localhost:3460`이다. 카카오에서 로그인 기능과 클라이언트 시크릿을 활성화한다.
 
 비회원의 풀이·실천·저장한 덕담은 기기에 남는다. 그 기기에서 로그인하면 현재 계정에 동기화된다. 구버전에서 만든 기록은 기록장에서 가져오기 버튼을 눌러 옮긴다. 계정·세션·기록은 `DEOKDAM_ACCOUNT_DB`에 보관하며 로컬 기본값은 `.data/accounts.sqlite`, 운영은 영구 볼륨의 `/var/lib/deokdam/orders/accounts.sqlite`다. [구현 계획과 검증 기준](docs/account-and-reading-plan.md)
+
+공개 이야기·풀이·덕담·상점은 1시간 공용 캐시를 사용한다. 메뉴의 로그인 상태는 `/api/auth/status`에서 `private, no-store` 응답으로 읽으며, 개인 기록 API는 비회원 요청에 `401`을 반환한다.
 
 로컬 개발 서버에서 `apps/web/.env.local`에 `DEOKDAM_LOCAL_LOGIN=1`을 설정하면 `POST /api/auth/local-login`이 계정 A·B의 실제 세션 쿠키를 발급한다. 다음 요청으로 화면을 열지 않고 기록장 접근을 확인할 수 있다.
 
