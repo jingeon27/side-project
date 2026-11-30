@@ -41,6 +41,8 @@ yarn workspace @side/deokdam dev
 
 11월 29일에 완성한 두 편은 한국어 SRT와 AI 사용 표시를 첨부해 채널에서 공개했다. 두 편의 YouTube 표지는 플랫폼의 기본 썸네일을 사용했다. [오전 쇼츠](https://www.youtube.com/shorts/3qv8l5sMaEI) · [저녁 쇼츠](https://www.youtube.com/shorts/hvN_Th7sUt4) · [덕담집 쇼츠 재생목록](https://www.youtube.com/playlist?list=PLdR732KbVakE)
 
+11월 30일 오전 회차를 한국어 자막과 AI 사용 표시를 포함해 공개했다. [녹음에 아빠만 나왔다](https://www.youtube.com/shorts/utqPGBX2NFY)
+
 `/stories`의 채널 플레이어는 환경변수 `DEOKDAM_SHORTS_PLAYLIST_ID`로 지정한 목록을 사용한다. 변수 미설정 시 채널의 기본 목록을 사용하며 빈 문자열을 명시하면 플레이어가 숨는다. 영상이 공개되고 삽입이 허용되면 [회차 목록](apps/web/src/shared/episodes.json)의 해당 항목에 실제 `youtubeVideoId`를 넣어 카드 내 재생을 연결한다. 플레이어는 열기 버튼을 눌렀을 때 YouTube의 개인정보 보호 강화 주소를 불러온다. [YouTube 동영상·재생목록 삽입](https://support.google.com/youtube/answer/171780?hl=ko)
 
 ### 로컬에서 다시 만들기

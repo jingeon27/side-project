@@ -76,6 +76,7 @@
     "action": "화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기",
     "message": "첫인사 하기 전에 이름만 한번 녹음해 들어 봐. 네 목소리가 들리면 그때 시작을 눌러.",
     "alternative": "면접에서 쓸 마이크로 짧은 인사를 녹음해 바로 들어보기",
-    "image": "/images/nogeume-appaman.webp"
+    "image": "/images/nogeume-appaman.webp",
+    "youtubeVideoId": "utqPGBX2NFY"
   }
 ]

@@ -70,6 +70,8 @@ Game Mate와 피식 화면의 계정과 게시물은 예시 데이터입니다.
 
 사주에서 오늘 해볼 일을 읽고, 맞춤 덕담을 엽서로 만들어 나누는 모바일 웹입니다. 사주극장의 창작 쇼츠와 회차별 카드도 볼 수 있습니다. 매일 오전 9시와 오후 9시(KST)에 60초 쇼츠툰을 한 편씩 공개합니다.
 
+11월 30일 오전 회차를 채널에 공개했습니다. [녹음에 아빠만 나왔다](https://www.youtube.com/shorts/utqPGBX2NFY)
+
 [서비스 열기](https://deokdam.bambyul.com) | [최신 회차와 제작](projects/deokdam/README.md#쇼츠툰) | [로컬 실행](projects/deokdam/README.md#실행)
 
 ### 개발 블로그
