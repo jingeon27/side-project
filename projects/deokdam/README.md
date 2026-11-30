@@ -25,10 +25,11 @@ yarn workspace @side/deokdam dev
 
 매일 한국시간 오전 9시와 오후 9시에 다른 60초 쇼츠툰을 한 편씩 공개한다. 정각 공개에 맞춰 오전 6시와 오후 6시에 각각 제작과 검수를 시작한다. 새 회차는 1080×1920 세로 화면과 30fps를 사용한다. 대사와 표정, 한국어 말풍선·SRT, 이야기에서 제안하는 행동과 실제 웹 카드가 이어지는지 확인한다. [집필과 검수 절차](.agents/skills/deokdam-shorts/SKILL.md)
 
-| 회차 시간 (KST) | 2026년 11월 29일 완성 회차                                                  | 오늘의 덕                                                 |
-| --------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 09:00           | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)         | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기 |
-| 21:00           | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun) | 수험표에 나온 입구를 지도에 도착점으로 저장하기           |
+| 회차 시간 (KST)  | 완성 회차                                                                   | 오늘의 덕                                                 |
+| ---------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)   | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기  |
+| 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun) | 수험표에 나온 입구를 지도에 도착점으로 저장하기           |
+| 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)         | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기 |
 
 검수가 끝난 `short.mp4`, `cover.jpg`, `captions.srt`, `publish.md`는 `projects/deokdam/.data/shorts/daily/YYYY-MM-DD/0900/`나 같은 날짜의 `2100/`에 저장한다. 네 파일이 준비되면 `complete.json`에 날짜, 시간대, 회차 시각, 회차, 파일 경로, 검증용 해시, 형식(`webtoon`), 길이(`60`)를 기록한다. 같은 날짜의 오전과 저녁은 독립적으로 관리하고, 해당 시각의 완료본이 있으면 재사용한다.
 
@@ -47,7 +48,7 @@ yarn workspace @side/deokdam dev
 코드, 원화와 컷 편집표가 준비되면 저장소 루트에서 웹을 실행하고 아래 순서로 다시 제작할 수 있다. `PYTHON`은 [Story Studio 로컬 영상 환경](../story-studio/apps/engine/README.md)의 가상환경 Python을 가리킨다. 기존 모델 폴더는 `STORY_STUDIO_DATA_DIR`로 지정한다.
 
 ```sh
-episode=jamgin-jeongmun
+episode=nogeume-appaman
 export STORY_STUDIO_DATA_DIR="$PWD/projects/deokdam/.data/studio-runtime"
 export SHORTS_HOME="$PWD/projects/deokdam/.data/shorts"
 mkdir -p "$SHORTS_HOME"

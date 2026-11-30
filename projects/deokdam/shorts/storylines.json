@@ -1192,5 +1192,506 @@
       }
     ],
     "layout": "comic"
+  },
+  "nogeume-appaman": {
+    "durationSeconds": 60,
+    "cover": "녹음에 아빠만 나왔다",
+    "intro": "녹음에\n아빠만 나왔다",
+    "theme": "cobalt",
+    "tonic": 55,
+    "credits": "덕담집 창작 대본과 ImageGen 원화. Story Studio와 Wan2.2 동작, VoxCPM2 한국어 가상 화자, 마이크와 물소리 합성 효과음. 첫 장면의 운세는 전통 풀이를 소재로 썼어요.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "면접 연습 소리와 집 안의 실제 원인을 들려준다"
+      },
+      {
+        "at": 58.4,
+        "mode": "resolve",
+        "note": "두 번째 녹음을 확인하고 면접을 시작한다"
+      }
+    ],
+    "shots": [
+      {
+        "seconds": 5,
+        "art": "cover",
+        "heading": "운세와 첫인사",
+        "visual": "아파트 서재의 도윤이 휴대폰을 내려놓고 면접 연습을 하려 한다.",
+        "voice": "오늘 운세엔 말이 술술 나온댔지.",
+        "caption": "오늘 운세엔 말이\n술술 나온댔지.",
+        "voiceLead": 0.72,
+        "balloon": {
+          "x": 56,
+          "y": 25,
+          "tail": "left"
+        },
+        "recording": "01-doyun.flac",
+        "titleUntil": 0.27,
+        "actionFrames": [
+          {
+            "art": "01-rest",
+            "at": 0.094,
+            "cut": true
+          },
+          {
+            "art": "01-motion",
+            "at": 0.151,
+            "cut": true
+          },
+          {
+            "art": "01-end",
+            "at": 0.601,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "02-rest",
+        "heading": "첫 녹음",
+        "visual": "단정하게 앉은 도윤이 노트북의 녹음 버튼을 누르고 자기 이름을 말한다.",
+        "voice": "안녕하세요. 박도윤입니다.",
+        "caption": "안녕하세요.\n박도윤입니다.",
+        "voiceLead": 0.48,
+        "balloon": {
+          "x": 59,
+          "y": 22,
+          "tail": "left"
+        },
+        "recording": "02-doyun.flac",
+        "prop": {
+          "kind": "microphone",
+          "x": 50,
+          "y": 83,
+          "width": 41,
+          "frames": [
+            {
+              "label": "면접 연습",
+              "value": "녹음 1",
+              "state": "record"
+            }
+          ]
+        },
+        "actionFrames": [
+          {
+            "art": "02-motion",
+            "at": 0.105,
+            "cut": true
+          },
+          {
+            "art": "02-end",
+            "at": 0.495,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "03-rest",
+        "heading": "아빠 목소리",
+        "visual": "첫 녹음을 노트북에서 재생하자 아빠의 목소리와 물 튀는 소리만 들린다.",
+        "voice": "어휴, 물 다 튀었네.",
+        "caption": "어휴, 물 다 튀었네.",
+        "voiceLead": 0.68,
+        "balloon": {
+          "x": 65,
+          "y": 44,
+          "tail": "up",
+          "until": 0.57
+        },
+        "recording": "03-dad.flac",
+        "prop": {
+          "kind": "microphone",
+          "x": 81,
+          "y": 22,
+          "width": 33,
+          "frames": [
+            {
+              "label": "녹음 1",
+              "value": "재생 중",
+              "state": "play"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "file": "playback-water.flac",
+            "at": 1.18
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "03-motion",
+            "at": 0.116,
+            "cut": true
+          },
+          {
+            "art": "03-end",
+            "at": 0.41,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "04-rest",
+        "heading": "복도를 돌아보다",
+        "visual": "도윤이 서재에서 나와 꺾인 복도 건너편을 보며 아빠를 부른다.",
+        "voice": "아빠, 방금 뭐랬어?",
+        "caption": "아빠, 방금 뭐랬어?",
+        "voiceLead": 0.34,
+        "balloon": {
+          "x": 55,
+          "y": 15,
+          "tail": "down"
+        },
+        "recording": "04-doyun.flac",
+        "actionFrames": [
+          {
+            "art": "04-motion",
+            "at": 0.0963,
+            "cut": true
+          },
+          {
+            "art": "04-end",
+            "at": 0.4438,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "05-rest",
+        "heading": "물 튄 소매",
+        "visual": "아빠는 잠긴 수도 앞에서 젖은 소매를 보고 아까 했던 말을 답한다. 붐 마이크가 달린 파란 헤드셋을 쓰고 있다.",
+        "voice": "나? 아까 물 튄다고.",
+        "caption": "나? 아까 물 튄다고.",
+        "voiceLead": 0.4,
+        "balloon": {
+          "x": 55,
+          "y": 12.2,
+          "tail": "left"
+        },
+        "recording": "05-dad.flac",
+        "actionFrames": [
+          {
+            "art": "05-motion",
+            "at": 0.089,
+            "cut": true
+          },
+          {
+            "art": "05-rest",
+            "at": 0.148,
+            "cut": true
+          },
+          {
+            "art": "05-motion",
+            "at": 0.257,
+            "cut": true
+          },
+          {
+            "art": "05-end",
+            "at": 0.437,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "06-rest",
+        "heading": "헤드셋 입력",
+        "visual": "도윤이 노트북의 입력 장치에 블루투스 헤드셋이 잡혀 있는 걸 보고 복도 쪽으로 부탁한다.",
+        "voice": "아빠, 마이크 톡 쳐 봐.",
+        "caption": "아빠, 마이크 톡 쳐 봐.",
+        "voiceLead": 0.54,
+        "balloon": {
+          "x": 46,
+          "y": 20,
+          "tail": "left"
+        },
+        "recording": "06-doyun.flac",
+        "prop": {
+          "kind": "microphone",
+          "x": 72,
+          "y": 69,
+          "width": 39,
+          "frames": [
+            {
+              "label": "입력 장치",
+              "value": "블루투스 헤드셋"
+            }
+          ]
+        },
+        "actionFrames": [
+          {
+            "art": "06-motion",
+            "at": 0.105,
+            "cut": true
+          },
+          {
+            "art": "06-end",
+            "at": 0.395,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "07-rest",
+        "heading": "마이크를 두 번 톡",
+        "visual": "아빠가 마른 손으로 붐 마이크를 두 번 가볍게 톡 친다. 노트북의 입력 눈금이 두 번 오른다.",
+        "prop": {
+          "kind": "microphone",
+          "x": 51,
+          "y": 82,
+          "width": 50,
+          "frames": [
+            {
+              "label": "입력 눈금",
+              "value": "블루투스 헤드셋"
+            }
+          ],
+          "meters": [
+            {
+              "at": 0.23,
+              "until": 0.31,
+              "strength": 96
+            },
+            {
+              "at": 0.49,
+              "until": 0.57,
+              "strength": 90
+            }
+          ]
+        },
+        "effects": [
+          {
+            "file": "microphone-tap.flac",
+            "at": 1.15
+          },
+          {
+            "file": "microphone-tap.flac",
+            "at": 2.45
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "07-motion",
+            "at": 0.23,
+            "cut": true
+          },
+          {
+            "art": "07-end",
+            "at": 0.31,
+            "cut": true
+          },
+          {
+            "art": "07-motion",
+            "at": 0.49,
+            "cut": true
+          },
+          {
+            "art": "07-end",
+            "at": 0.57,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "08-rest",
+        "heading": "노트북 마이크로 바꾸다",
+        "visual": "도윤이 노트북 입력 장치 목록에서 노트북 마이크를 고른다.",
+        "prop": {
+          "kind": "microphone",
+          "x": 34,
+          "y": 61,
+          "width": 50,
+          "frames": [
+            {
+              "label": "입력 장치",
+              "value": "블루투스 헤드셋",
+              "until": 0.43
+            },
+            {
+              "label": "입력 장치",
+              "value": "노트북 마이크",
+              "state": "selected",
+              "at": 0.43
+            }
+          ]
+        },
+        "actionFrames": [
+          {
+            "art": "08-motion",
+            "at": 0.26,
+            "cut": true
+          },
+          {
+            "art": "08-end",
+            "at": 0.43,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "09-rest",
+        "heading": "한 번 더 확인하다",
+        "visual": "도윤이 아빠 쪽으로 고개를 들고 수도를 한 번 더 틀어 달라고 한다.",
+        "voice": "물 한 번만 더 틀어 봐.",
+        "caption": "물 한 번만 더 틀어 봐.",
+        "voiceLead": 0.42,
+        "balloon": {
+          "x": 56,
+          "y": 15.4,
+          "tail": "left"
+        },
+        "recording": "09-doyun.flac",
+        "actionFrames": [
+          {
+            "art": "09-motion",
+            "at": 0.1087,
+            "cut": true
+          },
+          {
+            "art": "09-end",
+            "at": 0.4087,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "art": "10-rest",
+        "heading": "물줄기가 나오다",
+        "visual": "아빠 손이 실제로 수도 레버를 밀고 물이 싱크대로 흐른다. 주방 소리는 복도 너머에서 희미하게 들린다.",
+        "effects": [
+          {
+            "file": "running-water.flac",
+            "at": 0.59
+          }
+        ],
+        "motion": {
+          "seed": 113009104,
+          "duration": 3,
+          "ratio": "9:16",
+          "prompt": "Locked portrait crop of an illustrated still. Preserve the exact drawing, the position of the male figure, the one silver U-shaped faucet with its single spout on the right, and the camera. No face animation. Only rotate his existing hand slightly to press the gray handle once, then hold his body position. From the single spout a thin transparent stream begins, falls straight vertically into the stainless basin, and runs continuously. The metal shape, faucet height, basin, hand, blue headset, aprons and background do not change. Restrained two-part palm animation, identical line art from the first reference. No camera move, no new objects, no second faucet.",
+          "tiling": "auto",
+          "trimEnd": 2.87
+        },
+        "actionFrames": [
+          {
+            "art": "10-motion",
+            "at": 0.094,
+            "cut": true,
+            "until": 0.178
+          },
+          {
+            "art": "10-end",
+            "at": 0.505,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "11-rest",
+        "heading": "두 번째 인사",
+        "visual": "노트북 마이크로 두 번째 녹음을 시작한 도윤이 자연스럽게 자기 이름을 말한다.",
+        "voice": "안녕하세요. 박도윤입니다.",
+        "caption": "안녕하세요.\n박도윤입니다.",
+        "voiceLead": 0.52,
+        "balloon": {
+          "x": 60,
+          "y": 10,
+          "tail": "left"
+        },
+        "recording": "11-doyun.flac",
+        "prop": {
+          "kind": "microphone",
+          "x": 69,
+          "y": 87,
+          "width": 39,
+          "frames": [
+            {
+              "label": "면접 연습",
+              "value": "녹음 2",
+              "state": "record"
+            }
+          ]
+        },
+        "actionFrames": [
+          {
+            "art": "11-motion",
+            "at": 0.103,
+            "cut": true
+          },
+          {
+            "art": "11-end",
+            "at": 0.415,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "art": "12-rest",
+        "heading": "내 이름을 듣고 시작",
+        "visual": "도윤이 녹음에서 자기 이름을 들은 뒤 실제 화상 면접 시작 버튼을 누른다.",
+        "voice": "박도윤입니다.",
+        "caption": "박도윤입니다.",
+        "voiceLead": 0.42,
+        "balloon": {
+          "x": 32,
+          "y": 48.5,
+          "tail": "down",
+          "until": 0.3
+        },
+        "recording": "12-doyun.flac",
+        "prop": {
+          "kind": "microphone",
+          "x": 28,
+          "y": 83,
+          "width": 42,
+          "frames": [
+            {
+              "label": "녹음 2",
+              "value": "재생 중",
+              "state": "play",
+              "until": 0.3
+            },
+            {
+              "value": "면접 시작",
+              "state": "button",
+              "at": 0.3,
+              "until": 0.49
+            },
+            {
+              "value": "면접 연결 중",
+              "state": "selected",
+              "at": 0.49
+            }
+          ]
+        },
+        "endcard": 0.58,
+        "compactEndcard": true,
+        "actionTop": 11.8,
+        "actionFrames": [
+          {
+            "art": "12-motion",
+            "at": 0.3,
+            "cut": true
+          },
+          {
+            "art": "12-end",
+            "at": 0.49,
+            "cut": true
+          }
+        ]
+      }
+    ],
+    "layout": "comic"
   }
 }
