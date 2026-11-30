@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test';
+
+test('320px 화면에서 필름을 겹치고 영사 일지와 대조해 사건을 해결한다', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const path = '/cases/last-projection/?from=youtube-shorts#case';
+  await page.goto(path);
+  await expect(page).toHaveTitle('마지막 영사에 남은 세 점');
+
+  const start = page.getByRole('button', { name: '조사 시작', exact: true });
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await start.click();
+  const timeline = page.getByRole('list', { name: '조사 진행도' });
+  const actions = page.locator('.case-action');
+  await expect(page.getByRole('heading', { name: '마지막 시험 영사' })).toBeVisible();
+  await expect(page.locator('.projection-document img')).toHaveJSProperty('naturalWidth', 960);
+  await expect(timeline.getByRole('button', { name: '추리 잠김' })).toBeDisabled();
+  await timeline.getByRole('button', { name: '필름', exact: true }).click();
+
+  const firstFilm = page.getByRole('button', { name: '1번 필름', exact: true });
+  const secondFilm = page.getByRole('button', { name: '2번 필름', exact: true });
+  const thirdFilm = page.getByRole('button', { name: '3번 필름', exact: true });
+  await firstFilm.click();
+  await secondFilm.click();
+  const overlay = page.getByRole('figure', { name: '겹친 결과' });
+  const reference = page.getByRole('figure', { name: '영사 일지' });
+  await expect(overlay).toContainText('A1, D1, C2');
+  await expect(reference).toContainText('A1, C2, B4');
+  await thirdFilm.click();
+  await expect(firstFilm).toHaveAttribute('aria-pressed', 'true');
+  await expect(secondFilm).toHaveAttribute('aria-pressed', 'false');
+  await expect(thirdFilm).toHaveAttribute('aria-pressed', 'true');
+  await expect(overlay).toContainText('A1, C2, B4');
+  await expect(overlay).toBeInViewport({ ratio: 1 });
+  await expect(actions.getByRole('button', { name: '끼우개 보기' })).toBeInViewport({ ratio: 1 });
+  await actions.getByRole('button', { name: '끼우개 보기' }).click();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '필름 끼우개' })).toBeVisible();
+  await expect(page.locator('.projection-document img:visible')).toHaveJSProperty('naturalWidth', 960);
+  await timeline.getByRole('button', { name: '추리', exact: true }).click();
+
+  const first = page.getByRole('combobox', { name: '필름 하나' });
+  const second = page.getByRole('combobox', { name: '겹칠 필름' });
+  const submit = actions.getByRole('button', { name: '추리 제출' });
+  await first.selectOption('1');
+  await second.selectOption('1');
+  await submit.click();
+  await expect(page.getByRole('status')).toContainText('서로 다른 필름');
+  await second.selectOption('2');
+  await submit.click();
+  await expect(page.getByRole('status')).toContainText('D1 칸에도 빛이');
+  await timeline.getByRole('button', { name: '일지 확인 완료' }).click();
+  await timeline.getByRole('button', { name: '추리', exact: true }).click();
+  await expect(first).toHaveValue('1');
+  await expect(second).toHaveValue('2');
+  await first.selectOption('3');
+  await second.selectOption('1');
+  await submit.click();
+  await expect(page.getByRole('heading', { name: '마지막 영사를 재현했어요' })).toBeVisible();
+  await expect(page).toHaveURL((url) => url.pathname + url.search + url.hash === path);
+  await actions.getByRole('link', { name: '사건 목록' }).click();
+  await page.getByRole('link', { name: '마지막 영사에 남은 세 점' }).click();
+  await expect(page.getByRole('button', { name: '결말 다시 보기' })).toBeVisible();
+});
