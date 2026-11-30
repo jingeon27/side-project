@@ -173,13 +173,14 @@ test('the story playlist contacts YouTube only after the reader opens the player
   await expect(frame).toHaveCount(0);
 });
 
-test('the two published daily comics open only the selected episode video', async ({ page }) => {
+test('the published daily comics open only the selected episode video', async ({ page }) => {
   await page.route('https://www.youtube-nocookie.com/embed/**', (route) =>
     route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>테스트 회차 영상</p>' }),
   );
   const published = [
     { slug: 'jumunpyo-38', id: '3qv8l5sMaEI' },
     { slug: 'jamgin-jeongmun', id: 'hvN_Th7sUt4' },
+    { slug: 'nogeume-appaman', id: 'utqPGBX2NFY' },
   ];
   for (const { slug, id } of published) {
     await page.goto('/cards/' + slug + '?utm_source=youtube');

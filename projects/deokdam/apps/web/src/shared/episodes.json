@@ -66,5 +66,17 @@
     "alternative": "안내문을 다시 보고 들어갈 문과 만날 곳을 한 줄씩 적기",
     "image": "/images/jamgin-jeongmun.webp",
     "youtubeVideoId": "hvN_Th7sUt4"
+  },
+  {
+    "slug": "nogeume-appaman",
+    "title": "녹음에 아빠만 나왔다",
+    "topic": "job",
+    "hook": "화상 면접을 연습한 녹음을 틀었는데, 도윤의 인사 대신 주방에 있던 아빠 목소리가 나왔어요.",
+    "description": "노트북이 아빠의 블루투스 헤드셋을 마이크로 쓰고 있었어요. 도윤은 아빠에게 마이크를 두 번 톡 쳐 달라고 하고 입력 눈금이 오르는 걸 봤어요. 노트북 마이크로 바꾸고 자기 이름을 다시 녹음해 들은 뒤 면접을 시작했어요.",
+    "action": "화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기",
+    "message": "첫인사 하기 전에 이름만 한번 녹음해 들어 봐. 네 목소리가 들리면 그때 시작을 눌러.",
+    "alternative": "면접에서 쓸 마이크로 짧은 인사를 녹음해 바로 들어보기",
+    "image": "/images/nogeume-appaman.webp",
+    "youtubeVideoId": "utqPGBX2NFY"
   }
 ]

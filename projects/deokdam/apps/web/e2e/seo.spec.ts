@@ -124,3 +124,21 @@ test('the evening story opens its entrance reminder and unique public preview', 
   expect(cover.ok()).toBe(true);
   expect(cover.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the microphone story shows its recording check and share image', async ({ page, request }) => {
+  const url = '/cards/nogeume-appaman';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '녹음에 아빠만 나왔다' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '녹음에 아빠만 나왔다', level: 1 })).toBeVisible();
+  await expect(page.getByText(/노트북이 아빠의 블루투스 헤드셋을 마이크로 쓰고 있었어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기' }),
+  ).toBeVisible();
+  const canonical = page.locator('link[rel="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute('href', siteOrigin + url);
+  const preview = await request.get('/images/cards/nogeume-appaman.jpg');
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});

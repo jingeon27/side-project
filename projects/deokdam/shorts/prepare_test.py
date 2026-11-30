@@ -50,6 +50,15 @@ class ActionLayersTest(unittest.TestCase):
         self.assertEqual(frames.visible(.4), ['flip.webp', 'map.webp'])
         self.assertEqual(frames.visible(.9), ['flip.webp', 'map.webp'])
 
+    def test_temporary_overlay_gives_way_to_the_underlying_motion(self):
+        shot = {'actionFrames': [{'art': 'hand', 'at': .2, 'until': .38, 'cut': True}]}
+        frames = ExpressionFrames(action_layers(shot, {'hand': 'hand.webp'}))
+        self.assertEqual(frames.visible(.21), ['hand.webp'])
+        self.assertEqual(frames.visible(.38), [])
+        shot['actionFrames'][0]['until'] = .19
+        with self.assertRaisesRegex(ValueError, '종료 시각'):
+            action_layers(shot, {'hand': 'hand.webp'})
+
     def test_reversed_action_frames_are_rejected(self):
         shot = {'actionFrames': [{'art': 'map', 'at': .4}, {'art': 'flip', 'at': .25}]}
         with self.assertRaises(ValueError):
