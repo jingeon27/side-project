@@ -142,3 +142,23 @@ test('the microphone story shows its recording check and share image', async ({ 
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the answer sheet story explains the skipped row and publishes its share image', async ({
+  page,
+  request,
+}) => {
+  const url = '/cards/maen-kkeut-han-kan';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '맨 끝 한 칸이 비었다' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '맨 끝 한 칸이 비었다', level: 1 })).toBeVisible();
+  await expect(page.getByText(/8번을 건너뛴 뒤 9번의 답을 8번 칸에 적었어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '답을 옮기기 전, 문제 번호와 답안 칸 번호를 함께 짚기' }),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
+  const preview = await request.get('/images/cards/maen-kkeut-han-kan.jpg');
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});

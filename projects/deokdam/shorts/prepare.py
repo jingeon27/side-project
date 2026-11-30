@@ -81,7 +81,25 @@ def action_layers(shot, assets):
     return ''.join(layers)
 
 
+def answer_sheet(prop):
+    def render_column(label, rows):
+        entries = []
+        for number, mark, state in rows:
+            if state not in ('plain', 'check', 'misplaced', 'empty'):
+                raise ValueError('지원하는 답안 칸 강조를 선택하세요.')
+            entries.append(f'<li class="answer-row {state}"><b>{int(number)}번</b>'
+                           f'<span>{escape(mark)}</span></li>')
+        return f'<div><h2>{label}</h2><ul>{"".join(entries)}</ul></div>'
+
+    return (f'<aside class="answer-panel" style="{positioned(prop)}" data-from="{float(prop.get("at", 0)):g}"'
+            f' data-until="{float(prop.get("until", 1)):g}">'
+            f'{render_column("문제지", prop["questions"])}{render_column("답안지", prop["answers"])}'
+            '</aside>')
+
+
 def illustrated_prop(prop):
+    if prop['kind'] == 'answer-sheet':
+        return answer_sheet(prop)
     if prop['kind'] == 'turning-guide':
         return (f'<div class="guide-front" style="{positioned(prop)}" data-until="0.22">'
                 f'<strong>{escape(prop["heading"])}</strong><p>{escape(prop["detail"])}</p></div>'

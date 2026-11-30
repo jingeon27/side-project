@@ -78,5 +78,17 @@
     "alternative": "면접에서 쓸 마이크로 짧은 인사를 녹음해 바로 들어보기",
     "image": "/images/nogeume-appaman.webp",
     "youtubeVideoId": "utqPGBX2NFY"
+  },
+  {
+    "slug": "maen-kkeut-han-kan",
+    "title": "맨 끝 한 칸이 비었다",
+    "topic": "admission",
+    "hook": "언니와 집에서 만든 연습 문제를 푼 민서. 마지막 문제까지 풀었는데 답안지 맨 끝 한 칸이 비었어요.",
+    "description": "8번을 건너뛴 뒤 9번의 답을 8번 칸에 적었어요. 민서는 새 연습지에 답을 옮기면서 문제지와 답안지의 번호를 하나씩 함께 짚었어요. 20번까지 제 칸에 놓이고, 풀지 않은 8번 한 칸만 남았어요.",
+    "action": "답을 옮기기 전, 문제 번호와 답안 칸 번호를 함께 짚기",
+    "message": "연습한 답을 옮길 땐 양쪽 번호를 먼저 짚어 봐. 아직 못 푼 칸만 비워 두면 돌아오기도 쉬워.",
+    "alternative": "연습 문제의 번호를 읽고 그 번호의 답안 칸을 확인하기",
+    "image": "/images/maen-kkeut-han-kan.webp",
+    "youtubeVideoId": "bP10p0sih8Q"
   }
 ]
