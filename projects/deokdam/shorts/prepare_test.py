@@ -1,7 +1,7 @@
 from html.parser import HTMLParser
 import unittest
 
-from prepare import action_layers, expression_layers
+from prepare import action_layers, expression_layers, illustrated_prop
 
 
 class ExpressionFrames(HTMLParser):
@@ -63,3 +63,16 @@ class ActionLayersTest(unittest.TestCase):
         shot = {'actionFrames': [{'art': 'map', 'at': .4}, {'art': 'flip', 'at': .25}]}
         with self.assertRaises(ValueError):
             action_layers(shot, {})
+
+
+class AnswerComparisonTest(unittest.TestCase):
+    def test_answer_numbers_are_independent_and_blank_remains_visible(self):
+        panel = illustrated_prop({
+            'kind': 'answer-sheet', 'x': 50, 'y': 65, 'at': .12, 'until': .82,
+            'questions': [[20, '④', 'plain']],
+            'answers': [[19, '④', 'misplaced'], [20, '', 'empty']],
+        })
+        self.assertIn('data-from="0.12" data-until="0.82"', panel)
+        self.assertIn('<h2>문제지</h2><ul><li class="answer-row plain"><b>20번</b><span>④', panel)
+        self.assertIn('<h2>답안지</h2><ul><li class="answer-row misplaced"><b>19번</b><span>④', panel)
+        self.assertIn('<li class="answer-row empty"><b>20번</b><span></span>', panel)
