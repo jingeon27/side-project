@@ -23,13 +23,13 @@ yarn workspace @side/deokdam dev
 
 ## 쇼츠툰
 
-매일 한국시간 오전 9시와 오후 9시에 다른 60초 쇼츠툰을 한 편씩 공개한다. 정각 공개에 맞춰 오전 6시와 오후 6시에 각각 제작과 검수를 시작한다. 새 회차는 1080×1920 세로 화면과 30fps를 사용한다. 대사와 표정, 한국어 말풍선·SRT, 이야기에서 제안하는 행동과 실제 웹 카드가 이어지는지 확인한다. [집필과 검수 절차](.agents/skills/deokdam-shorts/SKILL.md)
+매일 한국시간 06:00과 18:00에 서로 다른 60초 쇼츠툰의 제작과 검수를 시작한다. 목표 공개 시각은 각각 09:00과 21:00이다. 실제 공개 시각은 회차의 편성과 따로 기록한다. 새 회차는 1080×1920 세로 화면과 30fps를 사용한다. 대사와 표정, 한국어 말풍선·SRT, 이야기에서 제안하는 행동과 실제 웹 카드가 이어지는지 확인한다. [집필과 검수 절차](.agents/skills/deokdam-shorts/SKILL.md)
 
-| 회차 시간 (KST)  | 완성 회차                                                                   | 오늘의 덕                                                 |
-| ---------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)   | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기  |
-| 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun) | 수험표에 나온 입구를 지도에 도착점으로 저장하기           |
-| 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)         | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기 |
+| 회차 (편성 KST)  | 웹 카드                                                                     | 공개 영상                                             | 실제 공개 (KST)  | 오늘의 덕                                                 |
+| ---------------- | --------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- | --------------------------------------------------------- |
+| 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)   | [YouTube](https://www.youtube.com/shorts/utqPGBX2NFY) | 2026-11-30 20:48 | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기  |
+| 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun) | [YouTube](https://www.youtube.com/shorts/hvN_Th7sUt4) | 2026-11-29       | 수험표에 나온 입구를 지도에 도착점으로 저장하기           |
+| 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)         | [YouTube](https://www.youtube.com/shorts/3qv8l5sMaEI) | 2026-11-29       | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기 |
 
 검수가 끝난 `short.mp4`, `cover.jpg`, `captions.srt`, `publish.md`는 `projects/deokdam/.data/shorts/daily/YYYY-MM-DD/0900/`나 같은 날짜의 `2100/`에 저장한다. 네 파일이 준비되면 `complete.json`에 날짜, 시간대, 회차 시각, 회차, 파일 경로, 검증용 해시, 형식(`webtoon`), 길이(`60`)를 기록한다. 같은 날짜의 오전과 저녁은 독립적으로 관리하고, 해당 시각의 완료본이 있으면 재사용한다.
 
@@ -37,11 +37,7 @@ yarn workspace @side/deokdam dev
 
 게시를 확인한 뒤 같은 회차 폴더의 `youtube.json`에 영상 ID, 공개 상태, 재생목록 ID, 검증 시각과 원본 영상의 SHA-256을 기록한다. 재시도할 때는 기존 게시 기록과 원본 해시를 대조해 같은 영상의 게시 결과를 재사용한다.
 
-제작과 검수를 마친 회차는 YouTube Studio에서 [덕담집 사주극장 @deokdam-saju](https://www.youtube.com/@deokdam-saju)에 공개한다. 웹 카드 공개, 제작 완료, YouTube 업로드와 공개, 재생목록 추가를 각각 확인한다. 게시 초안에는 공개 웹의 `/cards/<회차 슬러그>?utm_source=youtube` 주소와 창작·AI 사용 안내를 쓴다. 프로필에 해당 회차 링크가 등록되어 있으면 쇼츠에서 프로필을 거쳐 웹 카드로 이동할 수 있다. [YouTube 쇼츠 링크 안내](https://support.google.com/youtube/answer/13748639?hl=ko) · [AI 사용 공개](https://support.google.com/youtube/answer/14328491?hl=ko)
-
-11월 29일에 완성한 두 편은 한국어 SRT와 AI 사용 표시를 첨부해 채널에서 공개했다. 두 편의 YouTube 표지는 플랫폼의 기본 썸네일을 사용했다. [오전 쇼츠](https://www.youtube.com/shorts/3qv8l5sMaEI) · [저녁 쇼츠](https://www.youtube.com/shorts/hvN_Th7sUt4) · [덕담집 쇼츠 재생목록](https://www.youtube.com/playlist?list=PLdR732KbVakE)
-
-11월 30일 오전 회차를 한국어 자막과 AI 사용 표시를 포함해 공개했다. [녹음에 아빠만 나왔다](https://www.youtube.com/shorts/utqPGBX2NFY)
+제작과 검수를 마친 회차는 YouTube Studio에서 [덕담집 사주극장 @deokdam-saju](https://www.youtube.com/@deokdam-saju)에 공개한다. 한국어 SRT를 첨부하고 AI 사용을 표시한다. 제작 완료, 웹 카드 공개, YouTube 영상 공개, 재생목록 추가를 각각 확인한다. [공개 쇼츠 재생목록](https://www.youtube.com/playlist?list=PLdR732KbVakE) 게시 초안에는 공개 웹의 `/cards/<회차 슬러그>?utm_source=youtube` 주소와 창작·AI 사용 안내를 쓴다. 프로필에 해당 회차 링크가 등록되어 있으면 쇼츠에서 프로필을 거쳐 웹 카드로 이동할 수 있다. [YouTube 쇼츠 링크 안내](https://support.google.com/youtube/answer/13748639?hl=ko) · [AI 사용 공개](https://support.google.com/youtube/answer/14328491?hl=ko)
 
 `/stories`의 채널 플레이어는 환경변수 `DEOKDAM_SHORTS_PLAYLIST_ID`로 지정한 목록을 사용한다. 변수 미설정 시 채널의 기본 목록을 사용하며 빈 문자열을 명시하면 플레이어가 숨는다. 영상이 공개되고 삽입이 허용되면 [회차 목록](apps/web/src/shared/episodes.json)의 해당 항목에 실제 `youtubeVideoId`를 넣어 카드 내 재생을 연결한다. 플레이어는 열기 버튼을 눌렀을 때 YouTube의 개인정보 보호 강화 주소를 불러온다. [YouTube 동영상·재생목록 삽입](https://support.google.com/youtube/answer/171780?hl=ko)
 
@@ -83,7 +79,7 @@ projects/story-studio/shorts verify "$take/export/short.mp4" --seconds 60
 bash projects/deokdam/deploy/shared-instance/fetch-model.sh projects/deokdam/.data/inference
 llama-server --host 127.0.0.1 --port 3467 --alias deokdam-saju \
   --model projects/deokdam/.data/inference/Qwen3.5-0.8B-Q4_0.gguf \
-  --n-gpu-layers 0 --threads 1 --threads-batch 1 --threads-http 2 --ctx-size 2048 \
+  --n-gpu-layers 0 --no-repack --threads 1 --threads-batch 1 --threads-http 2 --ctx-size 2048 \
   --batch-size 128 --ubatch-size 128 --parallel 1 --cache-ram 0 \
   --reasoning off --sleep-idle-seconds 120 --no-webui
 ```
