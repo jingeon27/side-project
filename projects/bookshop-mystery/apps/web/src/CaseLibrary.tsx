@@ -5,11 +5,13 @@ import { CASE_ID, receiptCaseTitle, visitSource } from './case-file';
 import {
   caseHref,
   followCaseLink,
+  lastProjectionPath,
   musicRollPath,
   receiptLandingPath,
   returnedKeyPath,
   wetMapPath,
 } from './case-routes';
+import { LAST_PROJECTION_ID, lastProjection, lastProjectionCover } from './last-projection/last-projection';
 import { MUSIC_ROLL_ID, musicRoll, musicRollCover } from './music-roll/music-roll';
 import { envelopeImage, RETURNED_KEY_ID, returnedKeyTitle } from './returned-key/returned-key';
 import { WET_MAP_ID, wetMap, wetMapCover } from './wet-map/wet-map';
@@ -48,6 +50,14 @@ const cases = [
     minutes: musicRoll.minutes,
     illustration: musicRollCover,
     path: musicRollPath,
+  },
+  {
+    id: LAST_PROJECTION_ID,
+    title: lastProjection.title,
+    premise: lastProjection.premise,
+    minutes: lastProjection.minutes,
+    illustration: lastProjectionCover,
+    path: lastProjectionPath,
   },
 ] as const;
 
