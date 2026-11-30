@@ -9,12 +9,13 @@ import { evidenceProgress } from './evidence-progress';
 import { EvidenceCaseBriefing } from './EvidenceCaseBriefing';
 import { createInvestigationFunnel } from './investigation-funnel';
 import { InvestigationTimeline } from './InvestigationTimeline';
+import type { TProjectionClue } from './last-projection/last-projection';
 import type { TMusicClue } from './music-roll/music-roll';
 import type { TWetMapClue } from './wet-map/wet-map';
 
 import './comparison-case.css';
 
-type TClue = TWetMapClue | TMusicClue;
+type TClue = TWetMapClue | TMusicClue | TProjectionClue;
 type TStep = TClue | 'verdict';
 
 interface IComparisonCase {

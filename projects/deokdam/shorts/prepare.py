@@ -73,7 +73,11 @@ def action_layers(shot, assets):
         if not step.get('cut'):
             layers.append(f'<img class="picture" src="{src}" alt="" data-from="{at - .025:.3f}" '
                           f'data-until="{at:g}" style="opacity:.45">')
-        layers.append(f'<img class="picture" src="{src}" alt="" data-from="{at:g}">')
+        until = step.get('until')
+        if until is not None and not at < until < 1:
+            raise ValueError('동작 덧그림의 종료 시각은 컷 안에서 시작 뒤로 지정하세요.')
+        hide = f' data-until="{until:g}"' if until is not None else ''
+        layers.append(f'<img class="picture" src="{src}" alt="" data-from="{at:g}"{hide}>')
     return ''.join(layers)
 
 
@@ -95,6 +99,21 @@ def illustrated_prop(prop):
         return (f'<div class="map-stops"><span>{escape(prop["start"])}</span>'
                 f'<span>{escape(prop["finish"])}</span></div>{ "".join(pins) }'
                 f'<strong class="map-saved" data-from="0.66">{escape(prop["notice"])}</strong>')
+    if prop['kind'] == 'microphone':
+        panels = []
+        for view in prop['frames']:
+            label = f'<small>{escape(view["label"])}</small>' if 'label' in view else ''
+            start = f' data-from="{float(view["at"]):g}"' if 'at' in view else ''
+            end = f' data-until="{float(view["until"]):g}"' if 'until' in view else ''
+            state = escape(view.get('state', ''))
+            panels.append(f'<div class="mic-view {state}"{start}{end}>{label}'
+                          f'<strong>{escape(view["value"])}</strong></div>')
+        if meters := prop.get('meters'):
+            fills = ''.join(f'<b data-from="{float(peak["at"]):g}" data-until="{float(peak["until"]):g}"'
+                            f' style="--level:{float(peak["strength"]):g}%"></b>' for peak in meters)
+            panels.append(f'<div class="mic-meter" aria-hidden="true">{fills}</div>')
+        return (f'<div class="mic-panel" style="{positioned(prop)};--width:{float(prop["width"]):g}%">'
+                f'{ "".join(panels) }</div>')
     raise ValueError(f'지원하는 소품 움직임을 선택하세요. {prop["kind"]}')
 
 
@@ -135,7 +154,8 @@ def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=Non
     dialogue = ''
     if balloon := shot.get('balloon'):
         start = shot.get('voiceLead', .12) / shot['seconds']
-        end = f' data-until="{float(shot["endcard"]):g}"' if 'endcard' in shot else ''
+        after = balloon.get('until', shot.get('endcard'))
+        end = f' data-until="{float(after):g}"' if after is not None else ''
         dialogue = (f'<div class="comic-dialogue {escape(balloon.get("tail", "down"))}" '
                     f'data-from="{start:.4f}"{end} '
                     f'style="{positioned(balloon)}">{escape(shot["caption"])}</div>')
@@ -155,6 +175,14 @@ def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=Non
 {picture}{action}{expressions}<div class="shade"></div>
 {opening}{context}{labels}{detail}{prop}{dialogue}{card}
 </section>'''
+
+
+def copy_audio(slug, name, assets):
+    filename = Path(name)
+    if filename.name != name or filename.suffix != '.flac':
+        raise ValueError('오디오는 회차의 audio 폴더에 있는 FLAC 파일명으로 지정하세요.')
+    shutil.copyfile(SHORTS / 'audio' / slug / filename, assets / filename)
+    return f'assets/{filename}'
 
 
 def prepare(slug, site_url, output, motion_dir=None):
@@ -221,11 +249,12 @@ def prepare(slug, site_url, output, motion_dir=None):
             fields = ('seconds', 'voice', 'caption', 'visual', 'speaker', 'voiceTake', 'voiceLead', 'camera')
             planned = {**{key: shot[key] for key in fields if key in shot}, 'head': shot['heading']}
             if 'recording' in shot:
-                filename = Path(shot['recording'])
-                if filename.name != shot['recording'] or filename.suffix != '.flac':
-                    raise ValueError('녹음은 회차의 audio 폴더 안에 있는 FLAC 파일명으로 지정하세요.')
-                shutil.copyfile(SHORTS / 'audio' / slug / filename, assets / filename)
-                planned['recording'] = f'assets/{filename}'
+                planned['recording'] = copy_audio(slug, shot['recording'], assets)
+            if 'effects' in shot:
+                planned['effects'] = [
+                    {'file': copy_audio(slug, effect['file'], assets), 'at': effect['at']}
+                    for effect in shot['effects']
+                ]
             if 'balloon' in shot:
                 planned['burnCaption'] = False
             if clip:

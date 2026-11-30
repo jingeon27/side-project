@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import { playPath, receiptCaseTitle } from './case-file';
 import {
+  lastProjectionPath,
   matchesPagePath,
   musicRollPath,
   readCasePath,
@@ -13,6 +14,8 @@ import {
 } from './case-routes';
 import { CaseApp } from './CaseApp';
 import { CaseLibrary } from './CaseLibrary';
+import { lastProjection } from './last-projection/last-projection';
+import { ProjectionApp } from './last-projection/ProjectionApp';
 import { musicRoll } from './music-roll/music-roll';
 import { MusicRollApp } from './music-roll/MusicRollApp';
 import { returnedKeyTitle } from './returned-key/returned-key';
@@ -26,6 +29,8 @@ const root = document.getElementById('root');
 if (!root) throw new Error('조사 화면을 열 수 없습니다.');
 
 function pageFor(pathname: string) {
+  if (matchesPagePath(pathname, lastProjectionPath))
+    return { View: ProjectionApp, title: lastProjection.title };
   if (matchesPagePath(pathname, musicRollPath)) return { View: MusicRollApp, title: musicRoll.title };
   if (matchesPagePath(pathname, returnedKeyPath)) return { View: ReturnedKeyApp, title: returnedKeyTitle };
   if (matchesPagePath(pathname, wetMapPath)) return { View: WetMapApp, title: wetMap.title };

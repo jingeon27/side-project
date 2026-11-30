@@ -101,6 +101,15 @@ def read_episode(folder, *, original=False):
             raise ValueError('voiceLead는 컷 안에서 대사를 시작하는 초입니다.')
         if 'recording' in shot:
             local_asset(folder, shot, 'recording')
+        if 'effects' in shot:
+            effects = shot['effects']
+            if not original or not isinstance(effects, list):
+                raise ValueError('창작 상황극의 효과음은 assets 파일과 시작 시각의 목록으로 지정하세요.')
+            for effect in effects:
+                local_asset(folder, effect, 'file')
+                at = effect.get('at')
+                if type(at) not in (int, float) or not 0 <= at < shot['seconds']:
+                    raise ValueError('효과음은 컷 안에서 시작해야 합니다.')
         if 'speaker' in shot and (not isinstance(shot['speaker'], str) or shot['speaker'] not in SPEAKERS):
             raise ValueError('등록된 진행자 또는 댓글 화자를 선택하세요.')
         if 'voiceTake' in shot and (type(shot['voiceTake']) is not int or shot['voiceTake'] < 1

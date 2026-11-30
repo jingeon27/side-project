@@ -4,6 +4,7 @@ export const catalogPath = '/';
 export const receiptLandingPath = '/cases/last-receipt/';
 export const returnedKeyPath = '/cases/returned-key/';
 export const musicRollPath = '/cases/music-roll/';
+export const lastProjectionPath = '/cases/last-projection/';
 export const wetMapPath = '/cases/wet-map/';
 
 const navigationEvent = 'dawn:case-navigation';

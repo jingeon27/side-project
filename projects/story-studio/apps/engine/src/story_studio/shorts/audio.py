@@ -111,6 +111,30 @@ def subtitle_spans(shot, cut, take):
     return [(start + a, start + b, line) for a, b, line in zip(bounds, bounds[1:], lines)]
 
 
+def mix_effects(mix, shots, cuts, source, temp):
+    import numpy as np
+    import soundfile as sf
+
+    for index, (shot, cut) in enumerate(zip(shots, cuts)):
+        for number, effect in enumerate(shot.get('effects', [])):
+            decoded = temp / f'effect-{index}-{number}.wav'
+            ffmpeg('-i', source / effect['file'], '-ar', RATE, '-ac', 1, '-c:a', 'pcm_f32le', decoded)
+            audio, _ = sf.read(decoded, dtype='float32')
+            if not len(audio) or not np.isfinite(audio).all():
+                raise ValueError('효과음 파일을 읽을 수 없습니다.')
+            fraction = effect['at'] / shot['seconds']
+            start = round((cut.start + fraction * (cut.end - cut.start)) * RATE)
+            after = round(cut.end * RATE)
+            length = min(len(audio), after - start)
+            if length <= 0:
+                continue
+            take = audio[:length]
+            if length < len(audio):
+                fade = min(round(.025 * RATE), length)
+                take[-fade:] *= np.linspace(1, 0, fade)
+            mix[start:start + length] += take
+
+
 def make_mix(episode, source, output, temp, data, cache):
     import numpy as np
     import soundfile as sf
@@ -140,6 +164,7 @@ def make_mix(episode, source, output, temp, data, cache):
     duck = np.interp(np.arange(len(voice)), np.arange(len(active)) * (RATE // 100), active)
     bed = score(episode, cues) * (.58 - .34 * duck)
     mix = voice + bed
+    mix_effects(mix, episode['shots'], cuts, source, temp)
     scale = min(1.0, .94 / max(.01, float(np.max(abs(mix)))))
     for name, samples in [('narration', voice), ('music', bed)]:
         sf.write(output / f'{name}.wav', samples * scale, RATE, subtype='PCM_16')
