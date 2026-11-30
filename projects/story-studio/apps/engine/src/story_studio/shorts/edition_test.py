@@ -102,6 +102,31 @@ class DailyEditionTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'voice'):
                 read_episode(folder, original=True)
 
+    def test_effects_are_allowed_in_a_silent_cut_and_start_inside_it(self):
+        with TemporaryDirectory() as directory:
+            folder = candidate(Path(directory), 'foley-story', 220)
+            (folder / 'assets').mkdir()
+            (folder / 'assets/tap.flac').touch()
+            manifest = folder / 'episode.json'
+            data = json.loads(manifest.read_text())
+            del data['lead']
+            data.update(kind='original', cardPath='/cards/foley-story', sources=[])
+            shot = data['shots'][0]
+            del shot['voice'], shot['caption'], shot['credit']
+            shot['effects'] = [{'file': 'assets/tap.flac', 'at': 1.2}]
+            manifest.write_text(json.dumps(data))
+            saved = read_episode(folder, original=True)['shots'][0]
+            self.assertEqual(saved['effects'], shot['effects'])
+            self.assertNotIn('voice', saved)
+            shot['effects'][0]['at'] = 30
+            manifest.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, '컷 안'):
+                read_episode(folder, original=True)
+            shot['effects'][0] = {'file': 'episode.json', 'at': 1.2}
+            manifest.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, 'assets'):
+                read_episode(folder, original=True)
+
     def test_sixty_second_original_and_balloon_do_not_change_the_documentary_contract(self):
         with TemporaryDirectory() as directory:
             folder = candidate(Path(directory), 'comic', 123)
