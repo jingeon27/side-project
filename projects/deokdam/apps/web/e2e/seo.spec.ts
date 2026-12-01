@@ -202,3 +202,27 @@ test('the night market story shows the walking path in grayscale and shares its 
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the umbrella story distinguishes borrowing and lending and shares its own image', async ({
+  page,
+  request,
+}) => {
+  const url = '/cards/appa-seokkeumyeon';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '아빠, 섞으면 어떡해' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '아빠, 섞으면 어떡해', level: 1 })).toBeVisible();
+  await expect(page.getByText(/BORROW는 빌리다, LEND는 빌려주다였어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '단어 카드를 섞고, 뽑은 한 장의 뜻을 소리 내 말하기' }),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    siteOrigin + '/images/cards/appa-seokkeumyeon.jpg',
+  );
+  const preview = await request.get('/images/cards/appa-seokkeumyeon.jpg');
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
