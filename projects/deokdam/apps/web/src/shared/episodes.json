@@ -100,6 +100,7 @@
     "action": "단추가 떨어지면 옷 안쪽 라벨에 여분 단추가 있는지 확인하기",
     "message": "단추가 떨어졌으면 옷 안쪽도 한 번 봐. 똑같은 게 라벨에 달려 있을지도 몰라.",
     "alternative": "떨어진 단추와 같은 색과 크기의 여분이 있는지 라벨과 옷걸이 부속 봉투를 살펴보기",
-    "image": "/images/eomma-koteu.webp"
+    "image": "/images/eomma-koteu.webp",
+    "youtubeVideoId": "RABA6s0mywI"
   }
 ]

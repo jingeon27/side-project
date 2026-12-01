@@ -182,6 +182,7 @@ test('the published daily comics open only the selected episode video', async ({
     { slug: 'jamgin-jeongmun', id: 'hvN_Th7sUt4' },
     { slug: 'nogeume-appaman', id: 'utqPGBX2NFY' },
     { slug: 'maen-kkeut-han-kan', id: 'bP10p0sih8Q' },
+    { slug: 'eomma-koteu', id: 'RABA6s0mywI' },
   ];
   for (const { slug, id } of published) {
     await page.goto('/cards/' + slug + '?utm_source=youtube');

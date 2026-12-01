@@ -25,12 +25,13 @@ yarn workspace @side/deokdam dev
 
 매일 한국시간 06:00과 18:00에 서로 다른 60초 쇼츠툰의 제작과 검수를 시작한다. 목표 공개 시각은 각각 09:00과 21:00이다. 실제 공개 시각은 회차의 편성과 따로 기록한다. 새 회차는 1080×1920 세로 화면과 30fps를 사용한다. 대사와 표정, 한국어 말풍선·SRT, 이야기에서 제안하는 행동과 실제 웹 카드가 이어지는지 확인한다. [집필과 검수 절차](.agents/skills/deokdam-shorts/SKILL.md)
 
-| 회차 (편성 KST)  | 웹 카드                                                                      | 공개 영상                                             | 실제 공개 (KST)  | 오늘의 덕                                                 |
-| ---------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- | --------------------------------------------------------- |
-| 2026-11-30 21:00 | [맨 끝 한 칸이 비었다](https://deokdam.bambyul.com/cards/maen-kkeut-han-kan) | [YouTube](https://www.youtube.com/shorts/bP10p0sih8Q) | 2026-11-30 21:35 | 답을 옮기기 전, 문제 번호와 답안 칸 번호를 함께 짚기      |
-| 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)    | [YouTube](https://www.youtube.com/shorts/utqPGBX2NFY) | 2026-11-30 20:48 | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기  |
-| 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun)  | [YouTube](https://www.youtube.com/shorts/hvN_Th7sUt4) | 2026-11-29       | 수험표에 나온 입구를 지도에 도착점으로 저장하기           |
-| 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)          | [YouTube](https://www.youtube.com/shorts/3qv8l5sMaEI) | 2026-11-29       | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기 |
+| 회차 (편성 KST)  | 웹 카드                                                                      | 공개 영상                                             | 실제 공개 (KST)  | 오늘의 덕                                                  |
+| ---------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- | ---------------------------------------------------------- |
+| 2026-12-01 09:00 | [엄마 코트는 자르지 마](https://deokdam.bambyul.com/cards/eomma-koteu)       | [YouTube](https://www.youtube.com/shorts/RABA6s0mywI) | 2026-12-01 17:10 | 단추가 떨어지면 옷 안쪽 라벨에 여분 단추가 있는지 확인하기 |
+| 2026-11-30 21:00 | [맨 끝 한 칸이 비었다](https://deokdam.bambyul.com/cards/maen-kkeut-han-kan) | [YouTube](https://www.youtube.com/shorts/bP10p0sih8Q) | 2026-11-30 21:35 | 답을 옮기기 전, 문제 번호와 답안 칸 번호를 함께 짚기       |
+| 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)    | [YouTube](https://www.youtube.com/shorts/utqPGBX2NFY) | 2026-11-30 20:48 | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기   |
+| 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun)  | [YouTube](https://www.youtube.com/shorts/hvN_Th7sUt4) | 2026-11-29       | 수험표에 나온 입구를 지도에 도착점으로 저장하기            |
+| 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)          | [YouTube](https://www.youtube.com/shorts/3qv8l5sMaEI) | 2026-11-29       | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기  |
 
 검수가 끝난 `short.mp4`, `cover.jpg`, `captions.srt`, `publish.md`는 `projects/deokdam/.data/shorts/daily/YYYY-MM-DD/0900/`나 같은 날짜의 `2100/`에 저장한다. 네 파일이 준비되면 `complete.json`에 날짜, 시간대, 회차 시각, 회차, 파일 경로, 검증용 해시, 형식(`webtoon`), 길이(`60`)를 기록한다. 같은 날짜의 오전과 저녁은 독립적으로 관리하고, 해당 시각의 완료본이 있으면 재사용한다.
 
