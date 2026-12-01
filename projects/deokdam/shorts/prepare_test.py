@@ -101,6 +101,28 @@ class NightMarketMapTest(unittest.TestCase):
         self.assertEqual(rendered.count('class="market-walk" d="M122 340 L122 148 H507"'), 2)
         self.assertEqual(rendered.count('>야시장</text>'), 2)
         self.assertIn('stroke-dasharray="0.6 1"', rendered)
+        self.assertNotIn('data-from="0"', rendered)
+        self.assertNotIn('data-until="1"', rendered)
+        self.assertEqual(rendered.count('data-until="0.4"'), 1)
+        self.assertEqual(rendered.count('data-from="0.4"'), 1)
         map_prop['frames'][1]['mode'] = 'gray'
         with self.assertRaisesRegex(ValueError, '점선'):
             illustrated_prop(map_prop)
+
+    def test_ink_only_map_can_leave_the_hand_in_front(self):
+        markup = illustrated_prop({
+            'kind': 'night-market-map', 'corners': [[10, 20], [90, 20], [90, 80], [10, 80]],
+            'inkOnly': True, 'foregrounds': {'hand': [[100, 300], [160, 400], [90, 500]]},
+            'frames': [{'mode': 'dashed', 'foreground': 'hand'}],
+        })
+        self.assertNotIn('class="market-paper"', markup)
+        self.assertIn('M0 0H640V520H0Z M100 300 L160 400 L90 500 Z', markup)
+
+
+class PhonePanelTest(unittest.TestCase):
+    def test_the_panel_background_follows_its_own_timing(self):
+        markup = illustrated_prop({
+            'kind': 'microphone', 'x': 50, 'y': 68, 'width': 60, 'at': .08, 'until': .37,
+            'frames': [{'label': '오늘의 운세', 'value': '다른 사람 눈에는 어떻게 보일까요?'}],
+        })
+        self.assertIn('class="mic-panel" data-from="0.08" data-until="0.37"', markup)

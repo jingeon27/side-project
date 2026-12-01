@@ -376,6 +376,15 @@ body {
   margin-top: 12px;
 }
 
+.comic-action.large {
+  font-size: 47px;
+}
+
+.comic-action.large strong,
+.comic-action.large small {
+  font-size: 32px;
+}
+
 .comic-dialogue.left::after {
   left: 20%;
 }

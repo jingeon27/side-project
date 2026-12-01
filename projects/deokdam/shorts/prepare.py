@@ -124,32 +124,41 @@ def night_market_map(prop):
         '<path class="market-shuttle" d="M122 340 L295 323 L484 295 L507 148"/>'
         f'<path class="market-walk" d="{trail}"/>'
     )
+    paper = '' if prop.get('inkOnly') else '<rect class="market-paper" width="640" height="520"/>'
     frames = []
     for view in prop['frames']:
         mode = view['mode']
         if mode not in ('color', 'color-dashed', 'gray', 'dashed'):
             raise ValueError('지도의 색상 또는 선 모양을 지정하세요.')
-        if not 0 <= view.get('at', 0) < view.get('until', 1) <= 1:
+        start, end = view.get('at', 0), view.get('until', 1)
+        if not 0 <= start < end <= 1:
             raise ValueError('지도가 보이는 시간을 컷 안에 지정하세요.')
         points = view.get('corners', prop['corners'])
+        style = 'transform:' + paper_transform(points)
+        if foreground_key := view.get('foreground'):
+            foreground = prop['foregrounds'][foreground_key]
+            if len(foreground) < 3:
+                raise ValueError('지도 앞의 소품 윤곽을 세 점 이상 지정하세요.')
+            contour = ' L'.join(f'{float(x):g} {float(y):g}' for x, y in foreground)
+            style += f";clip-path:path(evenodd,'M0 0H640V520H0Z M{contour} Z')"
         progress = float(view.get('trace', 0))
         if not 0 <= progress <= 1 or (progress and mode != 'dashed'):
             raise ValueError('걷는 길을 따라가는 표시는 점선 지도에서만 보여 주세요.')
         track = (f'<path class="market-trace" d="{trail}" pathLength="1" '
                  f'stroke-dasharray="{progress:g} 1"/>') if progress else ''
         destination = ' market-arrived' if progress == 1 else ''
-        frames.append(f'<svg class="night-market-map {mode}" role="img" aria-label="야시장 가는 길" '
-                      f'data-from="{float(view.get("at", 0)):g}" data-until="{float(view.get("until", 1)):g}" '
-                      f'style="transform:{paper_transform(points)}" viewBox="0 0 640 520">'
-                      '<rect class="market-paper" width="640" height="520"/>'
+        reveal = f' data-from="{start:g}"' if start else ''
+        hide = f' data-until="{end:g}"' if end < 1 else ''
+        frames.append(f'<svg class="night-market-map {mode}" role="img" aria-label="야시장 가는 길"'
+                      f'{reveal}{hide} style="{escape(style)}" viewBox="0 0 640 520">{paper}'
                       '<text class="market-title" x="36" y="67">야시장 가는 길</text>'
-                      '<path class="market-blocks" d="M36 116H578 M42 194H594 M72 298H608 M325 99V366 M435 104V358"/>'
+                      '<path class="market-blocks" d="M36 133H578 M42 194H594 M72 298H608 M325 133V366 M435 133V358"/>'
                       f'{track}{direction}'
                       '<circle class="market-stop" cx="122" cy="340" r="13"/>'
                       f'<circle class="market-stop{destination}" cx="507" cy="148" r="13"/>'
                       '<text x="96" y="389">역</text><text x="530" y="156">야시장</text>'
-                      '<path class="market-walk legend" d="M39 459H119"/><text x="138" y="469">걷는 길</text>'
-                      '<path class="market-shuttle legend" d="M353 459H433"/><text x="452" y="469">셔틀 길</text>'
+                      '<path class="market-walk" d="M39 103H119"/><text x="138" y="113">걷는 길</text>'
+                      '<path class="market-shuttle" d="M353 103H433"/><text x="452" y="113">셔틀 길</text>'
                       '</svg>')
     return ''.join(frames)
 
@@ -189,7 +198,9 @@ def illustrated_prop(prop):
             fills = ''.join(f'<b data-from="{float(peak["at"]):g}" data-until="{float(peak["until"]):g}"'
                             f' style="--level:{float(peak["strength"]):g}%"></b>' for peak in meters)
             panels.append(f'<div class="mic-meter" aria-hidden="true">{fills}</div>')
-        return (f'<div class="mic-panel" style="{positioned(prop)};--width:{float(prop["width"]):g}%">'
+        start = f' data-from="{float(prop["at"]):g}"' if 'at' in prop else ''
+        end = f' data-until="{float(prop["until"]):g}"' if 'until' in prop else ''
+        return (f'<div class="mic-panel"{start}{end} style="{positioned(prop)};--width:{float(prop["width"]):g}%">'
                 f'{ "".join(panels) }</div>')
     raise ValueError(f'지원하는 소품 움직임을 선택하세요. {prop["kind"]}')
 
@@ -240,7 +251,8 @@ def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=Non
     if 'endcard' in shot:
         if shot.get('compactEndcard'):
             position = f' style="--action-top:{float(shot["actionTop"]):g}%"' if 'actionTop' in shot else ''
-            card = (f'<aside class="comic-action" data-from="{float(shot["endcard"])}"{position}>'
+            size = " large" if shot.get("largeEndcard") else ""
+            card = (f'<aside class="comic-action{size}" data-from="{float(shot["endcard"])}"{position}>'
                     '<strong>오늘의 덕</strong>'
                     f'<div>{escape(card_data["action"])}</div><small>프로필에서 회차 카드 열기</small></aside>')
         else:
