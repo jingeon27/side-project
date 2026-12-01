@@ -97,7 +97,7 @@ def answer_sheet(prop):
             '</aside>')
 
 
-def paper_transform(corners):
+def paper_transform(corners, width=640, height=520):
     """Map the four clockwise corners of the drawing to board percentages."""
     points = [(x * 10.8, y * 19.2) for x, y in corners]
     if len(points) != 4 or any(not (0 <= x <= 1080 and 0 <= y <= 1920) for x, y in points):
@@ -111,7 +111,6 @@ def paper_transform(corners):
     determinant = dx1 * dy2 - dx2 * dy1
     g = (dx3 * dy2 - dx2 * dy3) / determinant
     h = (dx1 * dy3 - dx3 * dy1) / determinant
-    width, height = 640, 520
     matrix = ((x1 - x0 + g * x1) / width, (y1 - y0 + g * y1) / width, 0, g / width,
               (x3 - x0 + h * x3) / height, (y3 - y0 + h * y3) / height, 0, h / height,
               0, 0, 1, 0, x0, y0, 0, 1)
@@ -163,7 +162,29 @@ def night_market_map(prop):
     return ''.join(frames)
 
 
+
+def lettered_prop(prop):
+    kind = prop['kind']
+    width, height = (640, 380) if kind == 'word-card' else (270, 540)
+    text = f'<strong>{escape(prop["value"])}</strong>'
+    if kind == 'phone-note':
+        text = f'<small>{escape(prop["label"])}</small>' + text
+    views = []
+    for frame in prop['frames']:
+        start, end = frame.get('at', 0), frame.get('until', 1)
+        if not 0 <= start < end <= 1:
+            raise ValueError('소품의 글자가 보이는 시간을 컷 안에 지정하세요.')
+        reveal = f' data-from="{start:g}"' if start else ''
+        hide = f' data-until="{end:g}"' if end < 1 else ''
+        matrix = paper_transform(frame['corners'], width, height)
+        views.append(f'<div class="lettered-prop {kind}"{reveal}{hide} '
+                     f'style="width:{width}px;height:{height}px;transform:{matrix}">{text}</div>')
+    return ''.join(views)
+
+
 def illustrated_prop(prop):
+    if prop['kind'] in ('word-card', 'phone-note'):
+        return lettered_prop(prop)
     if prop['kind'] == 'night-market-map':
         return night_market_map(prop)
     if prop['kind'] == 'answer-sheet':
