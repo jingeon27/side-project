@@ -27,7 +27,7 @@ yarn workspace @side/deokdam dev
 
 | 회차 (편성 KST)  | 웹 카드                                                                      | 공개 영상                                             | 실제 공개 (KST)  | 오늘의 덕                                                         |
 | ---------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- | ----------------------------------------------------------------- |
-| 2026-12-01 21:00 | [어느 쪽이 걷는 길이야?](https://deokdam.bambyul.com/cards/geonneun-gil)     | YouTube Studio 예약 (21:00)                           | 공개 확인 전     | 길을 색으로 구분한 지도는 흑백으로 뽑아 선 모양도 다르게 표시하기 |
+| 2026-12-01 21:00 | [어느 쪽이 걷는 길이야?](https://deokdam.bambyul.com/cards/geonneun-gil)     | [YouTube](https://www.youtube.com/shorts/KVjAKBp_fPw) | 2026-12-01 21:00 | 길을 색으로 구분한 지도는 흑백으로 뽑아 선 모양도 다르게 표시하기 |
 | 2026-12-01 09:00 | [엄마 코트는 자르지 마](https://deokdam.bambyul.com/cards/eomma-koteu)       | [YouTube](https://www.youtube.com/shorts/RABA6s0mywI) | 2026-12-01 17:10 | 단추가 떨어지면 옷 안쪽 라벨에 여분 단추가 있는지 확인하기        |
 | 2026-11-30 21:00 | [맨 끝 한 칸이 비었다](https://deokdam.bambyul.com/cards/maen-kkeut-han-kan) | [YouTube](https://www.youtube.com/shorts/bP10p0sih8Q) | 2026-11-30 21:35 | 답을 옮기기 전, 문제 번호와 답안 칸 번호를 함께 짚기              |
 | 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)    | [YouTube](https://www.youtube.com/shorts/utqPGBX2NFY) | 2026-11-30 20:48 | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기          |
