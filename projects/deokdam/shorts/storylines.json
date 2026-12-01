@@ -2140,5 +2140,366 @@
       }
     ],
     "layout": "comic"
+  },
+  "eomma-koteu": {
+    "durationSeconds": 60,
+    "cover": "엄마 코트는 자르지 마",
+    "intro": "엄마 코트는\n자르지 마",
+    "theme": "cobalt",
+    "tonic": 55,
+    "layout": "comic",
+    "shots": [
+      {
+        "seconds": 5,
+        "art": "01-rest",
+        "heading": "실이 끊어진 아침",
+        "visual": "면접 옷을 입은 서윤의 발치에 검은 네 구멍 단추와 끊어진 실이 보인다. 서윤은 휴대폰을 확인해 한마디 하고 내려놓는다.",
+        "voice": "오늘 운세엔 손을 좀 빌리래.",
+        "caption": "오늘 운세엔 손을\n좀 빌리래.",
+        "voiceLead": 0.7,
+        "balloon": {
+          "x": 29,
+          "y": 29,
+          "tail": "right",
+          "until": 0.705
+        },
+        "recording": "01-seoyun.flac",
+        "titleUntil": 0.3,
+        "effects": [
+          {
+            "at": 0.2,
+            "file": "button-tap.flac"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "01-speak",
+            "at": 0.158,
+            "cut": true
+          },
+          {
+            "art": "01-after",
+            "at": 0.62,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "02-rest",
+        "heading": "면접 재킷의 빈자리",
+        "visual": "서윤이 진청 재킷 앞을 당겨 보자 단춧구멍 맞은편에 단추 한 자리가 비었다.",
+        "voice": "하필 면접 재킷이야.",
+        "caption": "하필 면접 재킷이야.",
+        "voiceLead": 0.38,
+        "balloon": {
+          "x": 60,
+          "y": 12,
+          "tail": "down",
+          "until": 0.6375
+        },
+        "recording": "02-seoyun.flac",
+        "actionFrames": [
+          {
+            "art": "02-speak",
+            "at": 0.1075,
+            "cut": true
+          },
+          {
+            "art": "02-after",
+            "at": 0.5525,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "03-rest",
+        "heading": "같은 검은 단추",
+        "visual": "남아 있는 검은 네 구멍 단추와 맞은편의 끊어진 실 자리를 가까이 본다.",
+        "actionFrames": [
+          {
+            "art": "03-speak",
+            "at": 0.22,
+            "cut": true
+          },
+          {
+            "art": "03-after",
+            "at": 0.58,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "04-rest",
+        "heading": "엄마가 자기 코트를 건네다",
+        "visual": "올리브 셔츠를 입은 엄마가 출근용 카멜 코트를 들고 자신이 달고 있던 단추 하나를 떼자고 한다.",
+        "voice": "내 거 하나 떼자.",
+        "caption": "내 거 하나 떼자.",
+        "voiceLead": 0.42,
+        "balloon": {
+          "x": 44,
+          "y": 12,
+          "tail": "right",
+          "until": 0.495
+        },
+        "recording": "04-mother.flac",
+        "actionFrames": [
+          {
+            "art": "04-speak",
+            "at": 0.095,
+            "cut": true
+          },
+          {
+            "art": "04-after",
+            "at": 0.41,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "05-rest",
+        "heading": "그럼 엄마는",
+        "visual": "서윤이 엄마 손을 가볍게 막는다. 바깥은 바람 부는 아침이다.",
+        "voice": "그럼 엄마는 뭘 입고 가?",
+        "caption": "그럼 엄마는\n뭘 입고 가?",
+        "voiceLead": 0.33,
+        "balloon": {
+          "x": 47,
+          "y": 13,
+          "tail": "left",
+          "until": 0.501
+        },
+        "recording": "05-seoyun.flac",
+        "actionFrames": [
+          {
+            "art": "05-speak",
+            "at": 0.08,
+            "cut": true
+          },
+          {
+            "art": "05-after",
+            "at": 0.416,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "06-rest",
+        "heading": "가위가 멈추다",
+        "visual": "닫힌 가위를 내려놓고 카멜 코트를 의자에 올려둔다. 코트의 단추는 그대로다.",
+        "effects": [
+          {
+            "at": 1.19,
+            "file": "scissors-rest.flac"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "06-speak",
+            "at": 0.31,
+            "cut": true
+          },
+          {
+            "art": "06-after",
+            "at": 0.72,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "07-rest",
+        "heading": "옷 안쪽에서 손에 닿은 것",
+        "visual": "서윤이 진청색 면접 재킷을 펼치다가 안감 라벨 아래 작은 돌출부를 만진다.",
+        "voice": "잠깐, 안쪽에 뭐가 있어.",
+        "caption": "잠깐, 안쪽에 뭐가 있어.",
+        "voiceLead": 0.51,
+        "balloon": {
+          "x": 57,
+          "y": 15,
+          "tail": "down",
+          "until": 0.635
+        },
+        "recording": "07-seoyun.flac",
+        "actionFrames": [
+          {
+            "art": "07-speak",
+            "at": 0.094,
+            "cut": true
+          },
+          {
+            "art": "07-after",
+            "at": 0.55,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "08-rest",
+        "heading": "뒤집어 확인하자",
+        "visual": "엄마가 재킷 안쪽을 보며 고개를 기울이고, 서윤이 진청 재킷의 안감을 펼친다.",
+        "voice": "어디? 뒤집어 봐.",
+        "caption": "어디? 뒤집어 봐.",
+        "voiceLead": 0.28,
+        "balloon": {
+          "x": 49,
+          "y": 12,
+          "tail": "left",
+          "until": 0.4525
+        },
+        "recording": "08-mother.flac",
+        "actionFrames": [
+          {
+            "art": "08-speak",
+            "at": 0.07,
+            "cut": true
+          },
+          {
+            "art": "08-after",
+            "at": 0.3675,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "09-rest",
+        "heading": "앞에 달린 것과 같은 여분",
+        "visual": "안감의 라벨 끝에 달린 검은 네 구멍 단추가 보인다. 서윤이 앞쪽에 남은 단추와 나란히 대 본다.",
+        "voice": "단추네. 앞에 거랑 똑같아.",
+        "caption": "단추네.\n앞에 거랑 똑같아.",
+        "voiceLead": 1.03,
+        "balloon": {
+          "x": 48,
+          "y": 13,
+          "tail": "offscreen-left"
+        },
+        "recording": "09-seoyun.flac",
+        "labels": [
+          {
+            "kind": "ticket",
+            "text": "안감 라벨",
+            "x": 65,
+            "y": 66
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "09-speak",
+            "at": 0.24,
+            "cut": true
+          },
+          {
+            "art": "09-after",
+            "at": 0.65,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "10-rest",
+        "heading": "실만 빌리다",
+        "visual": "서윤이 바늘과 실을 내밀고 엄마가 실을 꿰어 건넨다.",
+        "voice": "엄마, 바늘에 실 좀 끼워 줘.",
+        "caption": "엄마, 바늘에 실 좀\n끼워 줘.",
+        "voiceLead": 0.54,
+        "balloon": {
+          "x": 44,
+          "y": 14,
+          "tail": "down",
+          "until": 0.711
+        },
+        "recording": "10-seoyun.flac",
+        "actionFrames": [
+          {
+            "art": "10-speak",
+            "at": 0.108,
+            "cut": true
+          },
+          {
+            "art": "10-after",
+            "at": 0.626,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "art": "11-rest",
+        "heading": "단추를 다시 달다",
+        "visual": "이미 실을 꿴 바늘이 여분 단추의 구멍 하나를 지나간다. 서윤이 실을 당겨 달아 놓는다.",
+        "effects": [
+          {
+            "at": 1.14,
+            "file": "thread-pull.flac"
+          }
+        ],
+        "motion": {
+          "seed": 120109111,
+          "ratio": "9:16",
+          "duration": 3,
+          "prompt": "A locked macro overhead animation in the exact Korean ink webtoon illustration. The single right hand visibly LIFTS the same needle UP and to the upper right, away from the four-hole button over 1 second, pulling the same thin black thread taut from that ONE hole. Lift the needle 15 percent of image height, then hold it in the air. One visible deliberate pulling stroke. Lower left hand is absolutely still pressing the fabric. Keep the original flat black button, its four holes, cloth seam, colors, crisp contours and camera fixed. No extra hands, no additional needle, no objects or text, no zoom.",
+          "tiling": "auto",
+          "trimEnd": 2.16
+        },
+        "actionFrames": [
+          {
+            "art": "11-after",
+            "at": 0.405,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "art": "12-rest",
+        "heading": "두 사람 다 단추를 잠그다",
+        "visual": "서윤과 엄마가 면접 재킷과 카멜 코트를 각자 잠근다. 서윤이 엄마에게 마지막 단추를 가리키며 웃는다.",
+        "voice": "엄마 것도 잠가. 바람 불어.",
+        "caption": "엄마 것도 잠가.\n바람 불어.",
+        "voiceLead": 0.56,
+        "balloon": {
+          "x": 59,
+          "y": 14,
+          "tail": "left",
+          "until": 0.4863
+        },
+        "recording": "12-seoyun.flac",
+        "endcard": 0.55,
+        "compactEndcard": true,
+        "actionTop": 6.8,
+        "actionFrames": [
+          {
+            "art": "12-speak",
+            "at": 0.0762,
+            "cut": true
+          },
+          {
+            "art": "12-after",
+            "at": 0.4012,
+            "cut": true
+          }
+        ]
+      }
+    ],
+    "credits": "덕담집 창작 대본과 ImageGen 원화. Story Studio와 Wan2.2 동작, VoxCPM2 한국어 가상 화자, 단추와 옷감 효과음. 첫 장면의 운세는 전통 풀이를 소재로 썼어요.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "두 사람의 대화와 단추가 떨어지는 소리"
+      },
+      {
+        "at": 55.6,
+        "mode": "resolve",
+        "note": "둘 다 자기 옷의 단추를 잠근다"
+      }
+    ]
   }
 }
