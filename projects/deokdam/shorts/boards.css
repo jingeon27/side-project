@@ -616,3 +616,80 @@ body {
   background: #d5eee1;
   color: #205449;
 }
+
+.night-market-map {
+  --walking-ink: #202020;
+  --shuttle-ink: #202020;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 640px;
+  height: 520px;
+  transform-origin: 0 0;
+}
+
+.night-market-map.color,
+.night-market-map.color-dashed {
+  --walking-ink: #a84016;
+  --shuttle-ink: #305d99;
+}
+
+.market-paper {
+  fill: #faf8ed;
+}
+
+.market-blocks {
+  fill: none;
+  stroke: #dedcd2;
+  stroke-width: 7px;
+}
+
+.night-market-map text {
+  fill: #222;
+  font-size: 31px;
+  font-weight: 750;
+}
+
+.night-market-map .market-title {
+  font-size: 45px;
+  font-weight: 800;
+}
+
+.market-walk,
+.market-shuttle {
+  fill: none;
+  stroke-width: 12px;
+  stroke-linejoin: round;
+}
+
+.market-walk {
+  stroke: var(--walking-ink);
+}
+
+.market-shuttle {
+  stroke: var(--shuttle-ink);
+}
+
+.night-market-map.dashed .market-walk,
+.night-market-map.color-dashed .market-walk {
+  stroke-dasharray: 19px 14px;
+}
+
+.market-stop {
+  fill: #faf8ed;
+  stroke: #222;
+  stroke-width: 6px;
+}
+
+.market-arrived {
+  stroke-width: 10px;
+  paint-order: stroke fill;
+}
+
+.market-trace {
+  fill: none;
+  stroke: #aeada7;
+  stroke-width: 33px;
+  stroke-linecap: round;
+}
