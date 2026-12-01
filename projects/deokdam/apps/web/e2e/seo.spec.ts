@@ -162,3 +162,23 @@ test('the answer sheet story explains the skipped row and publishes its share im
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the coat story shows where to find the spare button and shares its own image', async ({
+  page,
+  request,
+}) => {
+  const url = '/cards/eomma-koteu';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '엄마 코트는 자르지 마' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '엄마 코트는 자르지 마', level: 1 })).toBeVisible();
+  await expect(page.getByText(/안감 라벨에 앞의 것과 똑같은 여분 단추가 달려 있었어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '단추가 떨어지면 옷 안쪽 라벨에 여분 단추가 있는지 확인하기' }),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
+  const preview = await request.get('/images/cards/eomma-koteu.jpg');
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
