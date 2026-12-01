@@ -182,3 +182,23 @@ test('the coat story shows where to find the spare button and shares its own ima
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the night market story shows the walking path in grayscale and shares its own image', async ({
+  page,
+  request,
+}) => {
+  const url = '/cards/geonneun-gil';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '어느 쪽이 걷는 길이야?' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '어느 쪽이 걷는 길이야?', level: 1 })).toBeVisible();
+  await expect(page.getByText(/걷는 길만 점선으로 바꿔 다시 한 장 뽑았어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '길을 색으로 구분한 지도는 흑백으로 뽑아 선 모양도 다르게 표시하기' }),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
+  const preview = await request.get('/images/cards/geonneun-gil.jpg');
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
