@@ -114,5 +114,16 @@
     "alternative": "지도에서 먼저 따라갈 길을 점선으로 바꾸고 두 경로가 흑백에서도 다른지 확인하기",
     "image": "/images/geonneun-gil.webp",
     "youtubeVideoId": "KVjAKBp_fPw"
+  },
+  {
+    "slug": "appa-seokkeumyeon",
+    "title": "아빠, 섞으면 어떡해",
+    "topic": "admission",
+    "hook": "유나는 순서대로 놓인 영어 단어 카드를 막힘없이 읽었어요. 아빠가 한 장을 뽑아 들자 ‘빌리다’와 ‘빌려주다’가 헷갈렸어요.",
+    "description": "아빠가 빨간 우산을 건네자 유나는 같은 우산을 두고 누가 빌리고 누가 빌려줬는지 떠올렸어요. BORROW는 빌리다, LEND는 빌려주다였어요. 유나는 카드를 직접 섞어 뽑은 한 장의 뜻을 말한 뒤, 그 우산을 빌려 학교에 갔어요.",
+    "action": "단어 카드를 섞고, 뽑은 한 장의 뜻을 소리 내 말하기",
+    "message": "카드 한 번 섞어 볼래? 지금 뽑은 한 장의 뜻을 소리 내 말해 봐.",
+    "alternative": "헷갈리는 두 단어를 써 두고 물건을 주고받는 장면에서 뜻을 말해 보기",
+    "image": "/images/appa-seokkeumyeon.webp"
   }
 ]
