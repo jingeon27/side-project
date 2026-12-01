@@ -25,13 +25,14 @@ yarn workspace @side/deokdam dev
 
 매일 다른 60초 쇼츠툰을 한국시간 09:00과 21:00에 공개하는 것이 목표다. 저녁 회차의 공개를 확인한 뒤 다음 날 오전 편을 미리 만들어 YouTube Studio에 예약한다. 오전 회차의 공개를 확인한 뒤 같은 날 저녁 편도 미리 예약한다. 06:00과 18:00에는 해당 회차의 예약 상태를 확인하고 준비가 빠진 편을 제작한다. 09:00과 21:00에는 실제 공개를 확인하고 공개 시각을 회차의 편성과 따로 기록한다. 새 회차는 1080×1920 세로 화면과 30fps를 사용한다. 대사와 표정, 한국어 말풍선·SRT, 이야기에서 제안하는 행동과 실제 웹 카드가 이어지는지 확인한다. [집필과 검수 절차](.agents/skills/deokdam-shorts/SKILL.md)
 
-| 회차 (편성 KST)  | 웹 카드                                                                      | 공개 영상                                             | 실제 공개 (KST)  | 오늘의 덕                                                  |
-| ---------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- | ---------------------------------------------------------- |
-| 2026-12-01 09:00 | [엄마 코트는 자르지 마](https://deokdam.bambyul.com/cards/eomma-koteu)       | [YouTube](https://www.youtube.com/shorts/RABA6s0mywI) | 2026-12-01 17:10 | 단추가 떨어지면 옷 안쪽 라벨에 여분 단추가 있는지 확인하기 |
-| 2026-11-30 21:00 | [맨 끝 한 칸이 비었다](https://deokdam.bambyul.com/cards/maen-kkeut-han-kan) | [YouTube](https://www.youtube.com/shorts/bP10p0sih8Q) | 2026-11-30 21:35 | 답을 옮기기 전, 문제 번호와 답안 칸 번호를 함께 짚기       |
-| 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)    | [YouTube](https://www.youtube.com/shorts/utqPGBX2NFY) | 2026-11-30 20:48 | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기   |
-| 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun)  | [YouTube](https://www.youtube.com/shorts/hvN_Th7sUt4) | 2026-11-29       | 수험표에 나온 입구를 지도에 도착점으로 저장하기            |
-| 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)          | [YouTube](https://www.youtube.com/shorts/3qv8l5sMaEI) | 2026-11-29       | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기  |
+| 회차 (편성 KST)  | 웹 카드                                                                      | 공개 영상                                             | 실제 공개 (KST)  | 오늘의 덕                                                         |
+| ---------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- | ----------------------------------------------------------------- |
+| 2026-12-01 21:00 | [어느 쪽이 걷는 길이야?](https://deokdam.bambyul.com/cards/geonneun-gil)     | [YouTube](https://www.youtube.com/shorts/KVjAKBp_fPw) | 2026-12-01 21:00 | 길을 색으로 구분한 지도는 흑백으로 뽑아 선 모양도 다르게 표시하기 |
+| 2026-12-01 09:00 | [엄마 코트는 자르지 마](https://deokdam.bambyul.com/cards/eomma-koteu)       | [YouTube](https://www.youtube.com/shorts/RABA6s0mywI) | 2026-12-01 17:10 | 단추가 떨어지면 옷 안쪽 라벨에 여분 단추가 있는지 확인하기        |
+| 2026-11-30 21:00 | [맨 끝 한 칸이 비었다](https://deokdam.bambyul.com/cards/maen-kkeut-han-kan) | [YouTube](https://www.youtube.com/shorts/bP10p0sih8Q) | 2026-11-30 21:35 | 답을 옮기기 전, 문제 번호와 답안 칸 번호를 함께 짚기              |
+| 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)    | [YouTube](https://www.youtube.com/shorts/utqPGBX2NFY) | 2026-11-30 20:48 | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기          |
+| 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun)  | [YouTube](https://www.youtube.com/shorts/hvN_Th7sUt4) | 2026-11-29       | 수험표에 나온 입구를 지도에 도착점으로 저장하기                   |
+| 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)          | [YouTube](https://www.youtube.com/shorts/3qv8l5sMaEI) | 2026-11-29       | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기         |
 
 검수가 끝난 `short.mp4`, `cover.jpg`, `captions.srt`, `publish.md`는 `projects/deokdam/.data/shorts/daily/YYYY-MM-DD/0900/`나 같은 날짜의 `2100/`에 저장한다. 네 파일이 준비되면 `complete.json`에 날짜, 시간대, 회차 시각, 회차, 파일 경로, 검증용 해시, 형식(`webtoon`), 길이(`60`)를 기록한다. 같은 날짜의 오전과 저녁은 독립적으로 관리하고, 해당 시각의 완료본이 있으면 재사용한다.
 
@@ -48,7 +49,7 @@ yarn workspace @side/deokdam dev
 코드, 원화와 컷 편집표가 준비되면 저장소 루트에서 웹을 실행하고 아래 순서로 다시 제작할 수 있다. `PYTHON`은 [Story Studio 로컬 영상 환경](../story-studio/apps/engine/README.md)의 가상환경 Python을 가리킨다. 기존 모델 폴더는 `STORY_STUDIO_DATA_DIR`로 지정한다.
 
 ```sh
-episode=nogeume-appaman
+episode=geonneun-gil
 export STORY_STUDIO_DATA_DIR="$PWD/projects/deokdam/.data/studio-runtime"
 export SHORTS_HOME="$PWD/projects/deokdam/.data/shorts"
 mkdir -p "$SHORTS_HOME"
@@ -57,6 +58,8 @@ take=$(mktemp -d "$SHORTS_HOME/render.XXXXXXXX")
 "$PYTHON" projects/deokdam/shorts/prepare.py "$episode" --site http://127.0.0.1:3460 \
   --motion-dir "$take/motion" --output "$take/input"
 projects/story-studio/shorts render-story "$take/input" "$take/export"
+cover="projects/deokdam/shorts/art/${episode}-cover.jpg"
+if [ -f "$cover" ]; then cp "$cover" "$take/export/cover.jpg"; fi
 projects/story-studio/shorts verify "$take/export/short.mp4" --seconds 60
 ```
 

@@ -112,6 +112,7 @@
     "action": "길을 색으로 구분한 지도는 흑백으로 뽑아 선 모양도 다르게 표시하기",
     "message": "흑백으로 한 장 뽑아 봐. 색 대신 선 모양으로 길을 나누면 처음 보는 사람도 따라갈 수 있어.",
     "alternative": "지도에서 먼저 따라갈 길을 점선으로 바꾸고 두 경로가 흑백에서도 다른지 확인하기",
-    "image": "/images/geonneun-gil.webp"
+    "image": "/images/geonneun-gil.webp",
+    "youtubeVideoId": "KVjAKBp_fPw"
   }
 ]
