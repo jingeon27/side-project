@@ -97,7 +97,66 @@ def answer_sheet(prop):
             '</aside>')
 
 
+def paper_transform(corners):
+    """Map the four clockwise corners of the drawing to board percentages."""
+    points = [(x * 10.8, y * 19.2) for x, y in corners]
+    if len(points) != 4 or any(not (0 <= x <= 1080 and 0 <= y <= 1920) for x, y in points):
+        raise ValueError('지도는 화면 안의 네 모서리를 왼쪽 위부터 시계방향으로 지정하세요.')
+    edges = [(end[0] - start[0], end[1] - start[1]) for start, end in zip(points, points[1:] + points[:1])]
+    if any(x * next_y - y * next_x <= 0 for (x, y), (next_x, next_y) in zip(edges, edges[1:] + edges[:1])):
+        raise ValueError('지도 모서리는 겹치지 않게 시계방향으로 지정하세요.')
+    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = points
+    dx1, dx2, dx3 = x1 - x2, x3 - x2, x0 - x1 + x2 - x3
+    dy1, dy2, dy3 = y1 - y2, y3 - y2, y0 - y1 + y2 - y3
+    determinant = dx1 * dy2 - dx2 * dy1
+    g = (dx3 * dy2 - dx2 * dy3) / determinant
+    h = (dx1 * dy3 - dx3 * dy1) / determinant
+    width, height = 640, 520
+    matrix = ((x1 - x0 + g * x1) / width, (y1 - y0 + g * y1) / width, 0, g / width,
+              (x3 - x0 + h * x3) / height, (y3 - y0 + h * y3) / height, 0, h / height,
+              0, 0, 1, 0, x0, y0, 0, 1)
+    return 'matrix3d(' + ','.join(f'{value:.12f}' for value in matrix) + ')'
+
+
+def night_market_map(prop):
+    trail = 'M122 340 L122 148 H507'
+    direction = (
+        '<path class="market-shuttle" d="M122 340 L295 323 L484 295 L507 148"/>'
+        f'<path class="market-walk" d="{trail}"/>'
+    )
+    frames = []
+    for view in prop['frames']:
+        mode = view['mode']
+        if mode not in ('color', 'color-dashed', 'gray', 'dashed'):
+            raise ValueError('지도의 색상 또는 선 모양을 지정하세요.')
+        if not 0 <= view.get('at', 0) < view.get('until', 1) <= 1:
+            raise ValueError('지도가 보이는 시간을 컷 안에 지정하세요.')
+        points = view.get('corners', prop['corners'])
+        progress = float(view.get('trace', 0))
+        if not 0 <= progress <= 1 or (progress and mode != 'dashed'):
+            raise ValueError('걷는 길을 따라가는 표시는 점선 지도에서만 보여 주세요.')
+        track = (f'<path class="market-trace" d="{trail}" pathLength="1" '
+                 f'stroke-dasharray="{progress:g} 1"/>') if progress else ''
+        destination = ' market-arrived' if progress == 1 else ''
+        frames.append(f'<svg class="night-market-map {mode}" role="img" aria-label="야시장 가는 길" '
+                      f'data-from="{float(view.get("at", 0)):g}" data-until="{float(view.get("until", 1)):g}" '
+                      f'style="transform:{paper_transform(points)}" viewBox="0 0 640 520">'
+                      '<rect class="market-paper" width="640" height="520"/>'
+                      '<text class="market-title" x="36" y="67">야시장 가는 길</text>'
+                      '<path class="market-blocks" d="M36 116H578 M42 194H594 M72 298H608 M325 99V366 M435 104V358"/>'
+                      f'{track}{direction}'
+                      '<circle class="market-stop" cx="122" cy="340" r="13"/>'
+                      f'<circle class="market-stop{destination}" cx="507" cy="148" r="13"/>'
+                      '<text x="96" y="389">역</text><text x="530" y="156">야시장</text>'
+                      '<path class="market-walk legend" d="M39 459H119"/><text x="138" y="469">걷는 길</text>'
+                      '<path class="market-shuttle legend" d="M353 459H433"/><text x="452" y="469">셔틀 길</text>'
+                      '</svg>')
+    return ''.join(frames)
+
+
 def illustrated_prop(prop):
+    if prop['kind'] == 'night-market-map':
+        return night_market_map(prop)
     if prop['kind'] == 'answer-sheet':
         return answer_sheet(prop)
     if prop['kind'] == 'turning-guide':

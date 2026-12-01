@@ -1,7 +1,7 @@
 from html.parser import HTMLParser
 import unittest
 
-from prepare import action_layers, expression_layers, illustrated_prop
+from prepare import action_layers, expression_layers, illustrated_prop, paper_transform
 
 
 class ExpressionFrames(HTMLParser):
@@ -76,3 +76,31 @@ class AnswerComparisonTest(unittest.TestCase):
         self.assertIn('<h2>문제지</h2><ul><li class="answer-row plain"><b>20번</b><span>④', panel)
         self.assertIn('<h2>답안지</h2><ul><li class="answer-row misplaced"><b>19번</b><span>④', panel)
         self.assertIn('<li class="answer-row empty"><b>20번</b><span></span>', panel)
+
+
+class NightMarketMapTest(unittest.TestCase):
+    def test_perspective_fits_each_paper_corner(self):
+        corners = [[15, 35], [74, 29], [87, 77], [9, 70]]
+        matrix = paper_transform(corners)
+        a, d, _, g, b, e, _, h, _, _, _, _, c, f, _, _ = map(float, matrix[9:-1].split(','))
+        for (x, y), (left, top) in zip(((0, 0), (640, 0), (640, 520), (0, 520)), corners):
+            w = 1 + g * x + h * y
+            self.assertAlmostEqual((a * x + b * y + c) / w, left * 10.8, places=2)
+            self.assertAlmostEqual((d * x + e * y + f) / w, top * 19.2, places=2)
+        with self.assertRaisesRegex(ValueError, '겹치지'):
+            paper_transform([corners[0], corners[2], corners[1], corners[3]])
+
+    def test_gray_and_dashed_editions_share_route_geometry_and_labels(self):
+        map_prop = {
+            'kind': 'night-market-map', 'corners': [[17, 35], [83, 35], [83, 68], [17, 68]],
+            'frames': [{'mode': 'gray', 'until': .4}, {'mode': 'dashed', 'at': .4, 'trace': .6}],
+        }
+        rendered = illustrated_prop(map_prop)
+        self.assertIn('night-market-map gray', rendered)
+        self.assertIn('night-market-map dashed', rendered)
+        self.assertEqual(rendered.count('class="market-walk" d="M122 340 L122 148 H507"'), 2)
+        self.assertEqual(rendered.count('>야시장</text>'), 2)
+        self.assertIn('stroke-dasharray="0.6 1"', rendered)
+        map_prop['frames'][1]['mode'] = 'gray'
+        with self.assertRaisesRegex(ValueError, '점선'):
+            illustrated_prop(map_prop)
