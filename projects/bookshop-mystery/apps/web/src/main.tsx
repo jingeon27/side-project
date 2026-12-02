@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import { playPath, receiptCaseTitle } from './case-file';
 import {
+  greenhouseShadowPath,
   lastProjectionPath,
   matchesPagePath,
   musicRollPath,
@@ -14,6 +15,8 @@ import {
 } from './case-routes';
 import { CaseApp } from './CaseApp';
 import { CaseLibrary } from './CaseLibrary';
+import { greenhouseShadow } from './greenhouse-shadow/greenhouse-shadow';
+import { GreenhouseApp } from './greenhouse-shadow/GreenhouseApp';
 import { lastProjection } from './last-projection/last-projection';
 import { ProjectionApp } from './last-projection/ProjectionApp';
 import { musicRoll } from './music-roll/music-roll';
@@ -29,6 +32,8 @@ const root = document.getElementById('root');
 if (!root) throw new Error('조사 화면을 열 수 없습니다.');
 
 function pageFor(pathname: string) {
+  if (matchesPagePath(pathname, greenhouseShadowPath))
+    return { View: GreenhouseApp, title: greenhouseShadow.title };
   if (matchesPagePath(pathname, lastProjectionPath))
     return { View: ProjectionApp, title: lastProjection.title };
   if (matchesPagePath(pathname, musicRollPath)) return { View: MusicRollApp, title: musicRoll.title };
