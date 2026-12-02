@@ -166,18 +166,20 @@ def night_market_map(prop):
 def lettered_prop(prop):
     kind = prop['kind']
     width, height = (640, 380) if kind == 'word-card' else (270, 540)
-    text = f'<strong>{escape(prop["value"])}</strong>'
-    if kind == 'phone-note':
-        text = f'<small>{escape(prop["label"])}</small>' + text
+    ink = ' marker' if prop.get('markerInk') else ''
     views = []
     for frame in prop['frames']:
         start, end = frame.get('at', 0), frame.get('until', 1)
-        if not 0 <= start < end <= 1:
-            raise ValueError('소품의 글자가 보이는 시간을 컷 안에 지정하세요.')
+        coverage = frame.get('inkCoverage', 1)
+        if not (0 <= start < end <= 1 and 0 < coverage <= 1):
+            raise ValueError('소품의 글자가 보이는 시간과 범위를 확인하세요.')
+        clip = f' style="clip-path:inset(0 {(1 - coverage) * 100:g}% 0 0)"' if coverage < 1 else ''
+        label = f'<small>{escape(prop["label"])}</small>' if kind == 'phone-note' else ''
+        text = label + f'<strong{clip}>{escape(prop["value"])}</strong>'
         reveal = f' data-from="{start:g}"' if start else ''
         hide = f' data-until="{end:g}"' if end < 1 else ''
         matrix = paper_transform(frame['corners'], width, height)
-        views.append(f'<div class="lettered-prop {kind}"{reveal}{hide} '
+        views.append(f'<div class="lettered-prop {kind}{ink}"{reveal}{hide} '
                      f'style="width:{width}px;height:{height}px;transform:{matrix}">{text}</div>')
     return ''.join(views)
 
@@ -244,6 +246,8 @@ def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=Non
     opening = ''
     if intro:
         heading = 'intro multiline' if '\n' in intro else 'intro'
+        if shot.get('introOnDark'):
+            heading += ' on-dark'
         hide_title = f' data-until="{float(shot["titleUntil"])}"' if 'titleUntil' in shot else ''
         opening = (f'<div class="series">덕담집 <span>창작 상황극</span></div>'
                    f'<h1 class="{heading}"{hide_title}>{escape(intro)}</h1>')
