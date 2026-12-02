@@ -1,0 +1,96 @@
+.shadow-evidence h1 {
+  margin: 0 0 0.65rem;
+  font-size: clamp(1.2rem, 4vw, 1.65rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  word-break: keep-all;
+}
+
+.shadow-evidence p,
+.shadow-evidence figcaption,
+.shadow-stand-list {
+  color: var(--color-muted);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.shadow-evidence strong {
+  color: var(--color-ink);
+}
+
+.shadow-figure {
+  margin: 0;
+}
+
+.shadow-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(43dvh, 23rem);
+  object-fit: contain;
+  border-radius: 0.55rem;
+  background: var(--color-surface);
+}
+
+.shadow-figure figcaption {
+  margin-top: 0.55rem;
+}
+
+.shadow-stand-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem 0.65rem;
+  margin-block: 0.55rem 0;
+  padding-inline-start: 1.4rem;
+  font-size: var(--text-label);
+}
+
+.shadow-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem;
+  margin-bottom: 0.55rem;
+}
+
+.shadow-choices button {
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+}
+
+.shadow-choices button[aria-pressed='true'] {
+  border-color: var(--color-accent-ink);
+  color: var(--color-accent-ink);
+}
+
+.shadow-result figcaption,
+.shadow-reference {
+  font-size: var(--text-label);
+}
+
+.shadow-result figcaption strong:not(:first-child) {
+  margin-inline-start: 0.45rem;
+}
+
+.shadow-reference {
+  margin: 0.35rem 0 0;
+}
+
+.shadow-verdict,
+.shadow-verdict label {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.shadow-verdict {
+  max-width: 26rem;
+}
+
+.shadow-verdict select {
+  min-height: 2.75rem;
+  padding-inline: 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.55rem;
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+}

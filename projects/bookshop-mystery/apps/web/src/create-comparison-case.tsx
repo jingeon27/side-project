@@ -7,6 +7,7 @@ import { visitSource } from './case-file';
 import { caseHref, catalogPath, followCaseLink } from './case-routes';
 import { evidenceProgress } from './evidence-progress';
 import { EvidenceCaseBriefing } from './EvidenceCaseBriefing';
+import type { TShadowClue } from './greenhouse-shadow/greenhouse-shadow';
 import { createInvestigationFunnel } from './investigation-funnel';
 import { InvestigationTimeline } from './InvestigationTimeline';
 import type { TProjectionClue } from './last-projection/last-projection';
@@ -15,7 +16,7 @@ import type { TWetMapClue } from './wet-map/wet-map';
 
 import './comparison-case.css';
 
-type TClue = TWetMapClue | TMusicClue | TProjectionClue;
+type TClue = TWetMapClue | TMusicClue | TProjectionClue | TShadowClue;
 type TStep = TClue | 'verdict';
 
 interface IComparisonCase {
