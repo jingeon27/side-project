@@ -627,5 +627,149 @@
         }
       }
     ]
+  },
+  {
+    "slug": "14-greenhouse-shadow-opening",
+    "casePath": "/cases/greenhouse-shadow/",
+    "coverImage": "greenhouse-shadow-cover.webp",
+    "title": "불 꺼진 온실에 그림자가 찍혔다",
+    "cover": "불이 꺼졌는데\n그림자가 남았다",
+    "description": "밤 11시 48분, 천장등이 꺼진 온실에서 두 그림자가 찍혔어요. 사진과 배치도를 보고 휴대용 점검등이 걸렸던 자리를 찾아보세요.",
+    "comment": "사진에서 제일 먼저 살펴본 그림자는 무엇인가요? 정답은 숨겨 주세요.",
+    "shots": [
+      {
+        "seconds": 6,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "밤 11시 48분",
+        "voice": "온실 천장등은 꺼져 있었어요. 그런데 그림자가 찍혔죠.",
+        "caption": "온실 천장등은 꺼져 있었어요.\n그런데 그림자가 찍혔죠.",
+        "evidence": "greenhouse-shadow-first.webp"
+      },
+      {
+        "seconds": 7,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "그때 켜진 등은 하나",
+        "voice": "온도를 볼 때 쓰는 작은 점검등에만 불이 들어와 있었어요.",
+        "caption": "온도를 볼 때 쓰는 작은 점검등에만\n불이 들어와 있었어요."
+      },
+      {
+        "seconds": 8,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "등불을 걸 수 있는 네 자리",
+        "voice": "등을 걸 수 있는 받침대는 네 군데. 높이는 전부 같았죠.",
+        "caption": "등을 걸 수 있는 받침대는 네 군데.\n높이는 전부 같았죠.",
+        "evidence": "greenhouse-shadow-floor.webp"
+      },
+      {
+        "seconds": 9,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "그림자를 만들었던 자리는?",
+        "voice": "사진 속 첫 그림자는 왼쪽으로 뻗었어요. 등을 어디에 걸었는지 맞춰 보세요.",
+        "caption": "사진 속 첫 그림자는 왼쪽으로 뻗었어요.\n등을 어디에 걸었는지 맞춰 보세요.",
+        "evidence": "greenhouse-shadow-first.webp",
+        "callout": { "text": "dawn.bambyul.com", "includeCasePath": true, "from": 0.28 }
+      }
+    ]
+  },
+  {
+    "slug": "15-greenhouse-shadow-evidence",
+    "casePath": "/cases/greenhouse-shadow/",
+    "coverImage": "greenhouse-shadow-cover.webp",
+    "title": "왼쪽으로 뻗은 그림자만 보면 놓치는 단서",
+    "cover": "같은 오른쪽\n다른 그림자",
+    "description": "출입구 오른편에 점검등을 걸면 A봉 그림자는 사진과 같습니다. 두 번째 그림자가 어디까지 닿는지도 배수선과 비교해 보세요.",
+    "comment": "출입구 쪽에서 비교해 본 단서는 무엇인가요? 조사가 끝날 때까지 정답은 숨겨 주세요.",
+    "shots": [
+      {
+        "seconds": 6,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "출입구 오른편에서 켜 보면",
+        "voice": "출입구 오른편에 등을 걸면 사진과 같은 그림자가 생길까요?",
+        "caption": "출입구 오른편에 등을 걸면\n사진과 같은 그림자가 생길까요?",
+        "evidence": "greenhouse-shadow-stand-4.webp"
+      },
+      {
+        "seconds": 7,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "A봉은 왼쪽, B봉은?",
+        "voice": "왼쪽 막대 그림자는 사진과 같아요. 다른 그림자는 배수선에 못 닿아요.",
+        "caption": "A봉 그림자는 사진과 같아요.\nB봉 그림자는 배수선에 못 닿아요.",
+        "evidence": "greenhouse-shadow-stand-4.webp"
+      },
+      {
+        "seconds": 8,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "사진 속 끝은 선에 닿았다",
+        "voice": "사진을 자세히 보면 둘째 그림자 끝이 배수선에 딱 닿아 있어요.",
+        "caption": "사진에선 B봉 그림자의 끝이\n배수선에 딱 닿아 있어요.",
+        "evidence": "greenhouse-shadow-photo.webp"
+      },
+      {
+        "seconds": 9,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "두 그림자가 모두 맞는 곳",
+        "voice": "두 그림자가 모두 맞는 자리는 어디일까요? 직접 등을 걸어 비교해 보세요.",
+        "caption": "두 그림자가 모두 맞는 자리는 어디일까요?\n직접 등을 걸어 비교해 보세요.",
+        "evidence": "greenhouse-shadow-floor.webp",
+        "callout": { "text": "dawn.bambyul.com", "includeCasePath": true, "from": 0.28 }
+      }
+    ]
+  },
+  {
+    "slug": "16-greenhouse-shadow-explained",
+    "casePath": "/cases/greenhouse-shadow/",
+    "coverImage": "greenhouse-shadow-cover.webp",
+    "title": "해설 | 온실에 두 그림자를 만든 등불의 자리",
+    "cover": "두 그림자를\n다시 맞추면",
+    "spoiler": true,
+    "description": "불 꺼진 온실의 두 그림자 사건 해설입니다. 직접 풀려면 위 주소에서 사진 속 그림자를 먼저 확인하세요.",
+    "comment": "어느 쪽 그림자를 먼저 비교했나요? 아직 조사 중인 분을 위해 정답은 숨겨 주세요.",
+    "shots": [
+      {
+        "seconds": 7,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "사진에 남은 두 그림자",
+        "voice": "왼쪽 막대 그림자는 왼쪽으로, 오른쪽 그림자는 배수선까지 뻗었어요.",
+        "caption": "사진에서 A봉은 왼쪽,\nB봉은 배수선까지 닿았어요.",
+        "evidence": "greenhouse-shadow-photo.webp"
+      },
+      {
+        "seconds": 7,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "안쪽 왼편은 하나만 맞는다",
+        "voice": "안쪽 왼편에 등을 걸면 둘째만 맞아요. 첫 그림자가 오른쪽으로 가요.",
+        "caption": "안쪽 왼편에서는 B봉만 맞아요.\nA봉 그림자가 오른쪽으로 가요.",
+        "evidence": "greenhouse-shadow-stand-1.webp"
+      },
+      {
+        "seconds": 8,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "안쪽 오른편에서 둘 다 맞았다",
+        "voice": "안쪽 오른편에 걸었을 때 둘 다 맞아요. 경비는 이 자리에서 온도를 쟀어요.",
+        "caption": "안쪽 오른편에 걸었을 때 둘 다 맞아요.\n경비는 이 자리에서 온도를 쟀어요.",
+        "evidence": "greenhouse-shadow-stand-2.webp"
+      },
+      {
+        "seconds": 8,
+        "image": "greenhouse-shadow",
+        "art": "greenhouse-shadow-cover.webp",
+        "heading": "한 등불에서 나온 두 단서",
+        "voice": "조명이 하나였으니까 두 그림자는 같은 자리를 가리켰어요.",
+        "caption": "조명이 하나였으니까 두 그림자는\n같은 자리를 가리켰어요.",
+        "evidence": "greenhouse-shadow-photo.webp",
+        "callout": { "text": "dawn.bambyul.com", "includeCasePath": true, "from": 0.28 }
+      }
+    ]
   }
 ]

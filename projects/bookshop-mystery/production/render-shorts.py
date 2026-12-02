@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -121,10 +122,12 @@ def make_board(directory, episode, shot, target, index, callout=None):
         text(draw, (76, title_top + row * (size + 6)), line, size, bold=True)
     if callout:
         callout_face = ImageFont.truetype(FONT, 48, index=6)
-        callout_lines = wrap(callout, callout_face, 574)
+        longest_word = max((callout_face.getlength(word) for word in callout.split()), default=0)
+        width = max(574, min(748, math.ceil(longest_word)))
+        callout_lines = wrap(callout, callout_face, width)
         if len(callout_lines) > 2:
             raise ValueError(f"화면 안내를 두 줄로 줄여 주세요. {callout}")
-        draw.rounded_rectangle((76, 1245, 700, 1338 + 54 * (len(callout_lines) - 1)), fill="#211d17", radius=12)
+        draw.rounded_rectangle((76, 1245, 126 + width, 1338 + 54 * (len(callout_lines) - 1)), fill="#211d17", radius=12)
         for row, line in enumerate(callout_lines):
             text(draw, (101, 1263 + 54 * row), line, 48, GOLD, bold=True)
     if index == 4 and not episode.get("spoiler") and not shot.get("callout"):
