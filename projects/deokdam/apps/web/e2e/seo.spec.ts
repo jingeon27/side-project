@@ -226,3 +226,27 @@ test('the umbrella story distinguishes borrowing and lending and shares its own 
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the film festival story shows both sides of the badge and shares its own image', async ({
+  page,
+  request,
+}) => {
+  const url = '/cards/jul-seosin-geoyeyo';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '여기 줄 서신 거예요?' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '여기 줄 서신 거예요?', level: 1 })).toBeVisible();
+  await expect(page.getByText(/명찰 뒷면에도 ‘안내’를 썼어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '행사 명찰 양쪽에 역할을 쓰고, 목에 걸어 읽히는지 확인하기' }),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    siteOrigin + '/images/cards/jul-seosin-geoyeyo.jpg',
+  );
+  const preview = await request.get('/images/cards/jul-seosin-geoyeyo.jpg');
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
