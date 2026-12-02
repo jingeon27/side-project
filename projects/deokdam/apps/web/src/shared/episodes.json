@@ -138,5 +138,16 @@
     "alternative": "함께 일하는 사람에게 명찰을 읽어 달라고 한 뒤 어느 각도에서 보이는지 확인하기",
     "image": "/images/jul-seosin-geoyeyo.webp",
     "youtubeVideoId": "2M9P5Oe1w9U"
+  },
+  {
+    "slug": "ajik-hwal-an-naeryeosseo",
+    "title": "엄마, 아직 활 안 내렸어",
+    "topic": "parent",
+    "hook": "음대 실기를 준비하는 지완이 연주하다 고개를 숙이자 엄마가 박수를 쳤어요. 지완의 활은 아직 현 위에 있었어요.",
+    "description": "지완은 악보의 한 마디 쉼을 가리켰어요. 두 사람은 활을 내리고 눈을 마주칠 때를 끝이라는 신호로 정했어요. 다시 조용해진 순간, 엄마는 손을 무릎에 두고 기다렸어요. 이번엔 맨 끝의 두 음까지 들었어요.",
+    "action": "연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기",
+    "message": "끝났다는 신호를 먼저 정하자. 네가 활을 내리고 나를 볼 때까지 듣고 있을게.",
+    "alternative": "연습을 들어주기 전에 ‘어떻게 하면 끝난 걸 알 수 있어?’라고 물어보기",
+    "image": "/images/ajik-hwal-an-naeryeosseo.webp"
   }
 ]
