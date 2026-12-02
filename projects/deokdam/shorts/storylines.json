@@ -3619,5 +3619,539 @@
         "note": "유나가 밖으로 나간다"
       }
     ]
+  },
+  "jul-seosin-geoyeyo": {
+    "durationSeconds": 60,
+    "cover": "여기 줄 서신 거예요?",
+    "intro": "여기 줄 서신\n거예요?",
+    "theme": "cobalt",
+    "tonic": 53,
+    "layout": "comic",
+    "shots": [
+      {
+        "seconds": 5,
+        "art": "01-rest",
+        "heading": "입구의 줄",
+        "visual": "해솔 뒤에 표를 쥔 손님이 줄처럼 서서 기다리느냐고 묻습니다.",
+        "voice": "저기, 여기 줄 서신 거예요?",
+        "caption": "저기, 여기 줄\n서신 거예요?",
+        "voiceLead": 1.3,
+        "balloon": {
+          "x": 46,
+          "y": 17,
+          "tail": "left",
+          "until": 0.75
+        },
+        "recording": "01-guest.flac",
+        "titleUntil": 0.255,
+        "introOnDark": true,
+        "actionFrames": [
+          {
+            "art": "01-speak",
+            "at": 0.268,
+            "cut": true
+          },
+          {
+            "art": "01-after",
+            "at": 0.665,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "02-rest",
+        "heading": "말 걸기",
+        "visual": "휴대폰에 나온 운세를 잠깐 보고 카운터에 폰을 내려놓습니다. 화면 밖에서 해솔이 실제 입구를 안내할 수 있다고 답합니다.",
+        "voice": "아니요, 저한테 물어보시면 돼요.",
+        "caption": "아니요, 저한테\n물어보시면 돼요.",
+        "voiceLead": 0.46,
+        "balloon": {
+          "x": 54,
+          "y": 11,
+          "tail": "offscreen-right",
+          "until": 0.558
+        },
+        "recording": "02-haesol.flac",
+        "actionFrames": [
+          {
+            "art": "02-speak",
+            "at": 0.27,
+            "cut": true
+          },
+          {
+            "art": "02-after",
+            "at": 0.68,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "phone-note",
+          "label": "오늘의 운세",
+          "value": "먼저 말을 걸어 봐요",
+          "frames": [
+            {
+              "corners": [
+                [30, 21],
+                [83.1, 21],
+                [83.1, 75.4],
+                [30, 75.4]
+              ],
+              "at": 0,
+              "until": 0.27
+            },
+            {
+              "corners": [
+                [33.4, 21],
+                [85.6, 21],
+                [85.6, 75.4],
+                [33.4, 75.4]
+              ],
+              "at": 0.27,
+              "until": 0.68
+            },
+            {
+              "corners": [
+                [31, 21],
+                [84.5, 21],
+                [84.5, 75.4],
+                [31, 75.4]
+              ],
+              "at": 0.68,
+              "until": 1
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 4,
+        "art": "03-rest",
+        "heading": "줄 선 줄",
+        "visual": "손님은 그녀도 관객인 줄 알고 기다렸다고 털어놓습니다.",
+        "voice": "아, 저처럼 기다리시는 줄 알았어요.",
+        "caption": "아, 저처럼 기다리시는\n줄 알았어요.",
+        "voiceLead": 0.38,
+        "balloon": {
+          "x": 54,
+          "y": 14,
+          "tail": "left",
+          "until": 0.8487
+        },
+        "recording": "03-guest.flac",
+        "actionFrames": [
+          {
+            "art": "03-speak",
+            "at": 0.1025,
+            "cut": true
+          },
+          {
+            "art": "03-after",
+            "at": 0.7637,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "04-rest",
+        "heading": "빨간 문",
+        "visual": "해솔이 관객을 붉은 문으로 안내하고, 후드 안쪽에 걸린 명찰 뒷면은 하얗습니다.",
+        "voice": "표 있으시면 바로 들어가세요. 곧 시작해요.",
+        "caption": "표 있으시면 바로 들어가세요.\n곧 시작해요.",
+        "voiceLead": 0.42,
+        "balloon": {
+          "x": 49,
+          "y": 14,
+          "tail": "right",
+          "until": 0.74
+        },
+        "recording": "04-haesol.flac",
+        "actionFrames": [
+          {
+            "art": "04-speak",
+            "at": 0.08,
+            "cut": true
+          },
+          {
+            "art": "04-after",
+            "at": 0.655,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "05-rest",
+        "heading": "아무 글씨 없는 명찰",
+        "visual": "입구로 가던 관객이 해솔의 하얀 명찰을 보고 원래 글이 없는지 묻습니다.",
+        "voice": "근데 그거, 원래 아무것도 안 써 있어요?",
+        "caption": "근데 그거, 원래\n아무것도 안 써 있어요?",
+        "voiceLead": 0.41,
+        "balloon": {
+          "x": 57,
+          "y": 14,
+          "tail": "left",
+          "until": 0.756
+        },
+        "recording": "05-guest.flac",
+        "actionFrames": [
+          {
+            "art": "05-speak",
+            "at": 0.088,
+            "cut": true
+          },
+          {
+            "art": "05-after",
+            "at": 0.671,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "06-rest",
+        "heading": "꼬인 목줄",
+        "visual": "한 번 꼬인 목줄, 하얀 면이 정면. 해솔이 손으로 플라스틱 소매를 약간 돌려 봅니다.",
+        "effects": [
+          {
+            "at": 1.32,
+            "file": "badge-sleeve.flac"
+          }
+        ],
+        "motion": {
+          "duration": 3,
+          "ratio": "9:16",
+          "seed": 2026120221,
+          "prompt": "Locked camera portrait, match the original warm Korean ink comic close-up without changing the blue-green coat and rust red lanyard. One rectangular blank pale paper badge in one clear plastic sleeve is attached to the same single lanyard clip. The existing right hand gently turns that badge once about its vertical axis, first presenting the thin edge on to the viewer and then the other broad blank paper face by about 1.4 seconds. The red strap can twist naturally above the metal clip, keeping the clip connected. The thumb and fingers already touching its bottom edge remain one anatomically natural hand. Then hold the rectangular pale card steady facing camera. We see the entire badge throughout, exactly one narrow strap, no extra limb, no writing or icon, no plates added, no extreme tilt, no camera movement, no zoom, no cut.",
+          "tiling": "auto",
+          "trimEnd": 2.44
+        },
+        "actionFrames": [
+          {
+            "art": "06-after",
+            "at": 0.66,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "07-rest",
+        "heading": "앞면의 안내",
+        "visual": "제대로 돌린 면에는 안내라고 인쇄돼 있습니다. 해솔은 왜 관객이 매표소까지 갔는지 깨닫습니다.",
+        "voice": "어쩐지. 다들 매표소까지 돌아가시더라.",
+        "caption": "어쩐지. 다들 매표소까지\n돌아가시더라.",
+        "voiceLead": 0.42,
+        "balloon": {
+          "x": 49,
+          "y": 14,
+          "tail": "right",
+          "until": 0.722
+        },
+        "recording": "07-haesol.flac",
+        "actionFrames": [
+          {
+            "art": "07-speak",
+            "at": 0.088,
+            "cut": true
+          },
+          {
+            "art": "07-after",
+            "at": 0.637,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "word-card",
+          "value": "안내",
+          "frames": [
+            {
+              "corners": [
+                [38.2, 78.1],
+                [82.2, 78],
+                [86.2, 91.6],
+                [34.6, 91.6]
+              ],
+              "at": 0,
+              "until": 1
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "08-rest",
+        "heading": "의자를 놓을 때",
+        "visual": "기울어진 의자를 바로 두자 명찰이 다시 뒤집혀 아무 글씨도 없는 면이 보입니다. 카운터의 마커를 향해 손을 뻗습니다.",
+        "voice": "앞으로 돌려 봐야 또 뒤집히겠지.",
+        "caption": "앞으로 돌려 봐야\n또 뒤집히겠지.",
+        "voiceLead": 0.37,
+        "balloon": {
+          "x": 49,
+          "y": 15,
+          "tail": "right",
+          "until": 0.796
+        },
+        "recording": "08-haesol.flac",
+        "effects": [
+          {
+            "at": 0.16,
+            "file": "chair-floor.flac"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "08-speak",
+            "at": 0.074,
+            "cut": true
+          },
+          {
+            "art": "08-after",
+            "at": 0.711,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "09-rest",
+        "heading": "뒷면에도 안내",
+        "visual": "마커 끝이 빈 면에 닿고 글씨가 생깁니다. 마커가 들리면 뒷면에 쓴 안내를 읽을 수 있습니다.",
+        "effects": [
+          {
+            "at": 0.85,
+            "file": "marker-ink.flac"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "09-speak",
+            "at": 0.25,
+            "cut": true
+          },
+          {
+            "art": "09-after",
+            "at": 0.64,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "word-card",
+          "value": "안내",
+          "markerInk": true,
+          "frames": [
+            {
+              "corners": [
+                [24.5, 41.9],
+                [79.0, 41.9],
+                [79.3, 60.0],
+                [24.1, 60.0]
+              ],
+              "inkCoverage": 0.5,
+              "at": 0.37,
+              "until": 0.55
+            },
+            {
+              "corners": [
+                [24.5, 41.9],
+                [79.0, 41.9],
+                [79.3, 60.0],
+                [24.1, 60.0]
+              ],
+              "inkCoverage": 0.76,
+              "at": 0.55,
+              "until": 0.64
+            },
+            {
+              "corners": [
+                [24.5, 41.9],
+                [79.0, 41.9],
+                [79.3, 60.0],
+                [24.1, 60.0]
+              ],
+              "at": 0.64
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 6,
+        "art": "10-rest",
+        "heading": "표 있으면 어디로",
+        "visual": "두 번째 관객은 뒤집힌 명찰의 글을 보고 먼저 다가와 관람 장소를 묻습니다.",
+        "voice": "저기요, 표 있으면 어디로 가요?",
+        "caption": "저기요, 표 있으면\n어디로 가요?",
+        "voiceLead": 0.42,
+        "balloon": {
+          "x": 51,
+          "y": 15,
+          "tail": "left",
+          "until": 0.5175
+        },
+        "recording": "10-visitor.flac",
+        "actionFrames": [
+          {
+            "art": "10-speak",
+            "at": 0.0817,
+            "cut": true
+          },
+          {
+            "art": "10-after",
+            "at": 0.4325,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "word-card",
+          "value": "안내",
+          "markerInk": true,
+          "frames": [
+            {
+              "corners": [
+                [69.2, 83.1],
+                [76.5, 83.7],
+                [75.2, 90.3],
+                [68.8, 89.9]
+              ],
+              "at": 0,
+              "until": 1
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "11-rest",
+        "heading": "빨간 문으로",
+        "visual": "해솔이 뒤쪽 붉은 문을 가리킵니다. 뒷면에 써 둔 글도 남아 있습니다.",
+        "voice": "제 뒤에 빨간 문이요. 아직 안 늦었어요.",
+        "caption": "제 뒤에 빨간 문이요.\n아직 안 늦었어요.",
+        "voiceLead": 0.38,
+        "balloon": {
+          "x": 50,
+          "y": 14,
+          "tail": "right",
+          "until": 0.738
+        },
+        "recording": "11-haesol.flac",
+        "actionFrames": [
+          {
+            "art": "11-speak",
+            "at": 0.076,
+            "cut": true
+          },
+          {
+            "art": "11-after",
+            "at": 0.653,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "word-card",
+          "value": "안내",
+          "markerInk": true,
+          "frames": [
+            {
+              "corners": [
+                [53.8, 86.1],
+                [66.8, 85.9],
+                [66.3, 91.6],
+                [53.5, 91.4]
+              ],
+              "at": 0,
+              "until": 0.076
+            },
+            {
+              "corners": [
+                [53.8, 86.1],
+                [66.8, 85.9],
+                [66.3, 91.6],
+                [53.5, 91.4]
+              ],
+              "at": 0.076,
+              "until": 0.653
+            },
+            {
+              "corners": [
+                [53.0, 85.7],
+                [63.6, 85.6],
+                [63.4, 91.1],
+                [52.9, 91.3]
+              ],
+              "at": 0.653,
+              "until": 1
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 7,
+        "art": "12-rest",
+        "heading": "첫 장면부터",
+        "visual": "관객이 어머니에게 손짓해 함께 들어가고, 해솔은 문을 잡아 줍니다.",
+        "voice": "엄마, 이쪽이야. 우리 처음부터 보겠다!",
+        "caption": "엄마, 이쪽이야.\n우리 처음부터 보겠다!",
+        "voiceLead": 0.47,
+        "balloon": {
+          "x": 51,
+          "y": 18,
+          "tail": "left",
+          "until": 0.51
+        },
+        "recording": "12-visitor.flac",
+        "effects": [
+          {
+            "at": 3.5,
+            "file": "theatre-door.flac"
+          }
+        ],
+        "endcard": 0.51,
+        "compactEndcard": true,
+        "largeEndcard": true,
+        "actionTop": 67,
+        "actionFrames": [
+          {
+            "art": "12-speak",
+            "at": 0.0714,
+            "cut": true
+          },
+          {
+            "art": "12-after",
+            "at": 0.4521,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "word-card",
+          "value": "안내",
+          "markerInk": true,
+          "frames": [
+            {
+              "corners": [
+                [82.5, 60.7],
+                [88.4, 60.8],
+                [88.1, 63.4],
+                [82.5, 63.2]
+              ],
+              "at": 0,
+              "until": 1
+            }
+          ]
+        }
+      }
+    ],
+    "credits": "덕담집 창작 대본과 ImageGen 원화. Story Studio 편집, 로컬 Wan2.2 명찰 동작, VoxCPM2 한국어 가상 화자, 직접 만든 효과음. 초반의 오늘의 운세는 전통 풀이를 이야기 소재로 썼어요.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "입구에 모인 사람들의 대화"
+      },
+      {
+        "at": 56.6,
+        "mode": "resolve",
+        "note": "함께 첫 장면을 본다"
+      }
+    ]
   }
 }
