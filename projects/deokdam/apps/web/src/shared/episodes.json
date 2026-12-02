@@ -124,6 +124,7 @@
     "action": "단어 카드를 섞고, 뽑은 한 장의 뜻을 소리 내 말하기",
     "message": "카드 한 번 섞어 볼래? 지금 뽑은 한 장의 뜻을 소리 내 말해 봐.",
     "alternative": "헷갈리는 두 단어를 써 두고 물건을 주고받는 장면에서 뜻을 말해 보기",
-    "image": "/images/appa-seokkeumyeon.webp"
+    "image": "/images/appa-seokkeumyeon.webp",
+    "youtubeVideoId": "RuX-0v0xLhM"
   }
 ]
