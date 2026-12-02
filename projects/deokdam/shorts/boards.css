@@ -753,3 +753,16 @@ body {
   letter-spacing: -0.025em;
   transform: rotate(-3deg) skewX(-5deg);
 }
+
+.lettered-prop.paper-note {
+  gap: 17px;
+  color: #374156;
+  font-size: 62px;
+  letter-spacing: -0.04em;
+}
+
+.lettered-prop.paper-note small {
+  color: #51657b;
+  font-size: 42px;
+  font-weight: 750;
+}
