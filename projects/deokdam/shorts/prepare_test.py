@@ -126,3 +126,27 @@ class PhonePanelTest(unittest.TestCase):
             'frames': [{'label': '오늘의 운세', 'value': '다른 사람 눈에는 어떻게 보일까요?'}],
         })
         self.assertIn('class="mic-panel" data-from="0.08" data-until="0.37"', markup)
+
+
+class LetteredPropTest(unittest.TestCase):
+    def test_card_pose_changes_use_the_same_word_without_empty_boundary_frames(self):
+        corners = [[16, 53], [82, 56], [81, 76], [15, 74]]
+        other = [[19, 57], [73, 55], [83, 69], [22, 76]]
+        markup = illustrated_prop({
+            'kind': 'word-card', 'value': 'BORROW',
+            'frames': [{'corners': corners, 'until': .4}, {'corners': other, 'at': .4}],
+        })
+        self.assertEqual(markup.count('<strong>BORROW</strong>'), 2)
+        self.assertIn('data-until="0.4"', markup)
+        self.assertIn('data-from="0.4"', markup)
+        self.assertNotIn('data-from="0"', markup)
+        self.assertNotIn('data-until="1"', markup)
+        self.assertIn(paper_transform(other, 640, 380), markup)
+
+    def test_phone_title_and_destination_are_text_inside_the_screen(self):
+        markup = illustrated_prop({
+            'kind': 'phone-note', 'label': '오늘의 운세', 'value': '순서를 바꿔 보는 날',
+            'frames': [{'corners': [[22, 48], [78, 48], [78, 72], [22, 72]], 'at': .14, 'until': .58}],
+        })
+        self.assertIn('class="lettered-prop phone-note" data-from="0.14" data-until="0.58"', markup)
+        self.assertIn('<small>오늘의 운세</small><strong>순서를 바꿔 보는 날</strong>', markup)

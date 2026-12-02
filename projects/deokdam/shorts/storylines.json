@@ -3141,5 +3141,483 @@
         "note": "한 권의 지도를 묶는다"
       }
     ]
+  },
+  "appa-seokkeumyeon": {
+    "durationSeconds": 60,
+    "cover": "아빠, 섞으면 어떡해",
+    "intro": "아빠, 섞으면\n어떡해",
+    "theme": "cobalt",
+    "tonic": 58,
+    "layout": "comic",
+    "shots": [
+      {
+        "seconds": 6,
+        "art": "01-rest",
+        "heading": "섞으면 어떡해",
+        "visual": "등교하려는 유나가 순서를 섞는 아빠의 손을 봤어요. 유나는 아직 그 순서대로 외운 단어가 걱정돼요.",
+        "voice": "아빠, 순서 바꾸면 어떡해? 곧 나가야 돼.",
+        "caption": "아빠, 순서 바꾸면 어떡해?\n곧 나가야 돼.",
+        "voiceLead": 1.33,
+        "balloon": {
+          "x": 44,
+          "y": 16,
+          "tail": "right",
+          "until": 0.9108
+        },
+        "recording": "01-yuna.flac",
+        "titleUntil": 0.218,
+        "effects": [
+          {
+            "at": 0.06,
+            "file": "paper-shuffle.flac"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "01-speak",
+            "at": 0.2217,
+            "cut": true
+          },
+          {
+            "art": "01-after",
+            "at": 0.8258,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "02-rest",
+        "heading": "딱 한 장만",
+        "visual": "유나가 보던 휴대폰에 ‘순서를 바꿔 보는 날’이 보입니다. 화면 밖의 아빠가 그중 한 장의 뜻을 묻습니다.",
+        "voice": "그럼 딱 한 장만. 이거 무슨 뜻이야?",
+        "caption": "그럼 딱 한 장만.\n이거 무슨 뜻이야?",
+        "voiceLead": 0.45,
+        "balloon": {
+          "x": 43,
+          "y": 15,
+          "tail": "offscreen-left",
+          "until": 0.8813
+        },
+        "recording": "02-appa.flac",
+        "effects": [
+          {
+            "at": 2.9,
+            "file": "phone-rest.flac"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "02-speak",
+            "at": 0.26,
+            "cut": true
+          },
+          {
+            "art": "02-after",
+            "at": 0.68,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "phone-note",
+          "label": "오늘의 운세",
+          "value": "순서를 바꿔 보는 날",
+          "frames": [
+            {
+              "corners": [
+                [27.7, 45.7],
+                [49.4, 45.2],
+                [53.2, 71.9],
+                [28.4, 72.7]
+              ],
+              "at": 0,
+              "until": 0.26
+            },
+            {
+              "corners": [
+                [27.6, 45.7],
+                [51.2, 44.9],
+                [54.0, 72.0],
+                [28.6, 72.6]
+              ],
+              "at": 0.26,
+              "until": 0.68
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "03-rest",
+        "heading": "순서로 외운 답",
+        "visual": "아빠가 든 카드에는 BORROW. 유나는 ‘빌려주다’라고 답하고 방금까지 외운 카드 순서를 세어 봅니다.",
+        "voice": "빌려주다. 아, 그건 세 번째 장이었나?",
+        "caption": "빌려주다. 아, 그건\n세 번째 장이었나?",
+        "voiceLead": 0.35,
+        "balloon": {
+          "x": 44,
+          "y": 11,
+          "tail": "right",
+          "until": 0.854
+        },
+        "recording": "03-yuna.flac",
+        "actionFrames": [
+          {
+            "art": "03-speak",
+            "at": 0.078,
+            "cut": true
+          },
+          {
+            "art": "03-after",
+            "at": 0.769,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "word-card",
+          "value": "BORROW",
+          "frames": [
+            {
+              "corners": [
+                [39.2, 58.0],
+                [75.7, 57.8],
+                [75.4, 71.2],
+                [39.2, 71.3]
+              ],
+              "at": 0,
+              "until": 1
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 4,
+        "art": "04-rest",
+        "heading": "빨간 우산",
+        "visual": "아빠가 현관에 접어 둔 빨간 우산의 나무 손잡이를 집습니다. 유나가 직접 우산을 빌려보라고 합니다.",
+        "voice": "그럼 아빠한테 이 우산 한번 빌려 봐.",
+        "caption": "그럼 아빠한테\n이 우산 한번 빌려 봐.",
+        "voiceLead": 0.43,
+        "balloon": {
+          "x": 65,
+          "y": 16,
+          "tail": "left",
+          "until": 0.7737
+        },
+        "recording": "04-appa.flac",
+        "actionFrames": [
+          {
+            "art": "04-speak",
+            "at": 0.115,
+            "cut": true
+          },
+          {
+            "art": "04-after",
+            "at": 0.6887,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "05-rest",
+        "heading": "빌려줄래",
+        "visual": "유나가 아빠에게 부탁하며 왼쪽으로 빈 손을 내밉니다.",
+        "voice": "아빠, 그 우산 나 좀 빌려줄래?",
+        "caption": "아빠, 그 우산\n나 좀 빌려줄래?",
+        "voiceLead": 0.43,
+        "balloon": {
+          "x": 43,
+          "y": 15,
+          "tail": "right",
+          "until": 0.762
+        },
+        "recording": "05-yuna.flac",
+        "actionFrames": [
+          {
+            "art": "05-speak",
+            "at": 0.09,
+            "cut": true
+          },
+          {
+            "art": "05-after",
+            "at": 0.677,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "06-rest",
+        "heading": "손잡이를 건네다",
+        "visual": "아빠의 노란 소매와 유나의 보라 소매가 한 우산을 사이에 두고 만납니다. 유나가 J자 손잡이를 쥐고 아빠는 손을 놓습니다.",
+        "effects": [
+          {
+            "at": 0.47,
+            "file": "umbrella-handle.flac"
+          }
+        ],
+        "motion": {
+          "duration": 3,
+          "ratio": "9:16",
+          "seed": 2026120206,
+          "prompt": "Locked camera close-up, same textured Korean illustrated vertical comic and exactly the same paper grain and rain-soft morning lighting. In the first second the existing purple-sleeved hand on the right reaches a little left, closes its fingers gently around the wooden curved umbrella handle and holds it. Then the existing yellow-cuffed left hand loosens its grip on the folded red fabric and withdraws a small distance to the left, leaving the same dry closed umbrella entirely in the purple-sleeved hand. One single long folded red umbrella, hooked wooden handle keeps its shape and appears at the top, hands anatomically natural and never interlock. Show the handoff calmly in profile, keeping the original composition and keeping the whole umbrella folded. No face, opening, extra finger, new object, second umbrella, letters, camera movement or cut.",
+          "tiling": "auto",
+          "trimEnd": 1.39
+        },
+        "actionFrames": [
+          {
+            "art": "06-after",
+            "at": 0.405,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "07-rest",
+        "heading": "누가 빌렸지",
+        "visual": "아빠의 손은 비어 있습니다. 지금 누가 우산을 빌렸는지 조용히 묻습니다.",
+        "voice": "자. 지금 누가 누구한테 빌렸지?",
+        "caption": "자. 지금 누가\n누구한테 빌렸지?",
+        "voiceLead": 0.42,
+        "balloon": {
+          "x": 65,
+          "y": 16,
+          "tail": "left",
+          "until": 0.8038
+        },
+        "recording": "07-appa.flac",
+        "actionFrames": [
+          {
+            "art": "07-speak",
+            "at": 0.1,
+            "cut": true
+          },
+          {
+            "art": "07-after",
+            "at": 0.7188,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "08-rest",
+        "heading": "빌리다",
+        "visual": "유나가 손에 든 우산을 보고 자기 쪽을 짚습니다. 아빠의 카드는 여전히 BORROW입니다.",
+        "voice": "내가 아빠한테 빌렸지. 아, 빌리다!",
+        "caption": "내가 아빠한테 빌렸지.\n아, 빌리다!",
+        "voiceLead": 0.36,
+        "balloon": {
+          "x": 44,
+          "y": 15,
+          "tail": "right",
+          "until": 0.776
+        },
+        "recording": "08-yuna.flac",
+        "actionFrames": [
+          {
+            "art": "08-speak",
+            "at": 0.078,
+            "cut": true
+          },
+          {
+            "art": "08-after",
+            "at": 0.691,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "word-card",
+          "value": "BORROW",
+          "frames": [
+            {
+              "corners": [
+                [7.1, 73.3],
+                [68.8, 73.4],
+                [68.9, 91.7],
+                [6.2, 91.7]
+              ],
+              "at": 0,
+              "until": 1
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 6,
+        "art": "09-rest",
+        "heading": "빌려주다",
+        "visual": "유나는 아빠의 빈 손과 자기 손에 남은 우산을 함께 봅니다. 바로 그때 다른 카드인 LEND를 구분합니다.",
+        "voice": "아빠는 빌려줬고. 그래서 둘이 헷갈렸구나.",
+        "caption": "아빠는 빌려줬고.\n그래서 둘이 헷갈렸구나.",
+        "voiceLead": 0.32,
+        "balloon": {
+          "x": 58,
+          "y": 10,
+          "tail": "right",
+          "until": 0.8425
+        },
+        "recording": "09-yuna.flac",
+        "actionFrames": [
+          {
+            "art": "09-speak",
+            "at": 0.0517,
+            "cut": true
+          },
+          {
+            "art": "09-after",
+            "at": 0.7575,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "word-card",
+          "value": "LEND",
+          "frames": [
+            {
+              "corners": [
+                [20.1, 68.7],
+                [57.3, 67.7],
+                [58.3, 79.4],
+                [20.7, 80.3]
+              ],
+              "at": 0,
+              "until": 1
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "10-rest",
+        "heading": "이번에는 내가",
+        "visual": "유나가 벤치 위 카드 뭉치를 집어 순서를 직접 바꿉니다.",
+        "voice": "잠깐. 이번엔 내가 순서를 바꿀게.",
+        "caption": "잠깐. 이번엔 내가\n순서를 바꿀게.",
+        "voiceLead": 0.39,
+        "balloon": {
+          "x": 43,
+          "y": 15,
+          "tail": "right",
+          "until": 0.91
+        },
+        "recording": "10-yuna.flac",
+        "effects": [
+          {
+            "at": 2.46,
+            "file": "paper-shuffle.flac"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "10-speak",
+            "at": 0.09,
+            "cut": true
+          },
+          {
+            "art": "10-after",
+            "at": 0.825,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "11-rest",
+        "heading": "몇 번째인지 몰라",
+        "visual": "유나는 아직 카드가 몇 번째인지 모릅니다. 눈앞의 BORROW를 보고 뜻을 말합니다.",
+        "voice": "빌리다. 나 지금 몇 번째인지도 몰라.",
+        "caption": "빌리다. 나 지금\n몇 번째인지도 몰라.",
+        "voiceLead": 0.47,
+        "balloon": {
+          "x": 44,
+          "y": 10,
+          "tail": "right",
+          "until": 0.9
+        },
+        "recording": "11-yuna.flac",
+        "actionFrames": [
+          {
+            "art": "11-speak",
+            "at": 0.106,
+            "cut": true
+          },
+          {
+            "art": "11-after",
+            "at": 0.815,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "word-card",
+          "value": "BORROW",
+          "frames": [
+            {
+              "corners": [
+                [19.3, 61.3],
+                [64.5, 60.9],
+                [65.4, 75.6],
+                [20.0, 76.2]
+              ],
+              "at": 0,
+              "until": 1
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 7,
+        "art": "12-rest",
+        "heading": "진짜 빌린다",
+        "visual": "유나는 빨간 우산을 실제로 빌려 문을 나서고, 아빠가 배웅합니다.",
+        "voice": "아빠, 이 우산 진짜 빌린다?",
+        "caption": "아빠, 이 우산\n진짜 빌린다?",
+        "voiceLead": 0.32,
+        "balloon": {
+          "x": 56,
+          "y": 11,
+          "tail": "right",
+          "until": 0.515
+        },
+        "recording": "12-yuna.flac",
+        "effects": [
+          {
+            "at": 3.15,
+            "file": "threshold.flac"
+          }
+        ],
+        "endcard": 0.515,
+        "compactEndcard": true,
+        "largeEndcard": true,
+        "actionTop": 5.2,
+        "actionFrames": [
+          {
+            "art": "12-speak",
+            "at": 0.0471,
+            "cut": true
+          },
+          {
+            "art": "12-after",
+            "at": 0.4436,
+            "cut": true
+          }
+        ]
+      }
+    ],
+    "credits": "덕담집 창작 대본과 ImageGen 원화. Story Studio 편집, Wan2.2 우산 동작, VoxCPM2 한국어 가상 화자 음성, 직접 만든 종이와 우산 효과음. 초반의 오늘의 운세는 전통 풀이를 소재로 썼어요.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "현관과 두 사람의 대사"
+      },
+      {
+        "at": 56.6,
+        "mode": "resolve",
+        "note": "유나가 밖으로 나간다"
+      }
+    ]
   }
 }

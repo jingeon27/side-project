@@ -702,3 +702,42 @@ body {
   stroke-width: 33px;
   stroke-linecap: round;
 }
+
+.lettered-prop {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #201b18;
+  transform-origin: top left;
+  line-height: 1.08;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.lettered-prop.word-card {
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 104px;
+  letter-spacing: 0.065em;
+  padding-bottom: 38px;
+}
+
+.lettered-prop.phone-note {
+  gap: 16px;
+  color: #1d2934;
+  font-size: 50px;
+  letter-spacing: -0.05em;
+}
+
+.lettered-prop.phone-note small {
+  color: #72411f;
+  font-size: 34px;
+  font-weight: 750;
+}
+
+.lettered-prop.phone-note strong {
+  width: 94%;
+  text-wrap: balance;
+}
