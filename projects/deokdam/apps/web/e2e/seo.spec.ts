@@ -250,3 +250,28 @@ test('the film festival story shows both sides of the badge and shares its own i
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the cello story keeps its own canonical and card before the video is published', async ({
+  page,
+  request,
+}) => {
+  const url = '/cards/ajik-hwal-an-naeryeosseo';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '엄마, 아직 활 안 내렸어' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '엄마, 아직 활 안 내렸어', level: 1 })).toBeVisible();
+  await expect(page.getByText(/맨 끝의 두 음까지 들었어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    siteOrigin + '/images/cards/ajik-hwal-an-naeryeosseo.jpg',
+  );
+  const preview = await request.get('/images/cards/ajik-hwal-an-naeryeosseo.jpg');
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
