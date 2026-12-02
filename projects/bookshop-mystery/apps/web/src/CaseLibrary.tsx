@@ -5,12 +5,18 @@ import { CASE_ID, receiptCaseTitle, visitSource } from './case-file';
 import {
   caseHref,
   followCaseLink,
+  greenhouseShadowPath,
   lastProjectionPath,
   musicRollPath,
   receiptLandingPath,
   returnedKeyPath,
   wetMapPath,
 } from './case-routes';
+import {
+  GREENHOUSE_SHADOW_ID,
+  greenhouseShadow,
+  greenhouseShadowCover,
+} from './greenhouse-shadow/greenhouse-shadow';
 import { LAST_PROJECTION_ID, lastProjection, lastProjectionCover } from './last-projection/last-projection';
 import { MUSIC_ROLL_ID, musicRoll, musicRollCover } from './music-roll/music-roll';
 import { envelopeImage, RETURNED_KEY_ID, returnedKeyTitle } from './returned-key/returned-key';
@@ -58,6 +64,14 @@ const cases = [
     minutes: lastProjection.minutes,
     illustration: lastProjectionCover,
     path: lastProjectionPath,
+  },
+  {
+    id: GREENHOUSE_SHADOW_ID,
+    title: greenhouseShadow.title,
+    premise: greenhouseShadow.premise,
+    minutes: greenhouseShadow.minutes,
+    illustration: greenhouseShadowCover,
+    path: greenhouseShadowPath,
   },
 ] as const;
 
