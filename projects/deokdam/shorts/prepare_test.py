@@ -150,3 +150,16 @@ class LetteredPropTest(unittest.TestCase):
         })
         self.assertIn('class="lettered-prop phone-note" data-from="0.14" data-until="0.58"', markup)
         self.assertIn('<small>오늘의 운세</small><strong>순서를 바꿔 보는 날</strong>', markup)
+
+
+    def test_a_handwritten_label_can_appear_in_order_as_the_marker_moves(self):
+        corners = [[14, 38], [80, 37], [82, 66], [13, 64]]
+        markup = illustrated_prop({
+            'kind': 'word-card', 'value': '안내', 'markerInk': True,
+            'frames': [{'corners': corners, 'inkCoverage': .5, 'at': .34, 'until': .62},
+                       {'corners': corners, 'at': .62}],
+        })
+        self.assertIn('lettered-prop word-card marker', markup)
+        self.assertIn('data-from="0.34" data-until="0.62"', markup)
+        self.assertIn('<strong style="clip-path:inset(0 50% 0 0)">안내</strong>', markup)
+        self.assertEqual(markup.count('>안내</strong>'), 2)
