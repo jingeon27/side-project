@@ -4153,5 +4153,436 @@
         "note": "함께 첫 장면을 본다"
       }
     ]
+  },
+  "ajik-hwal-an-naeryeosseo": {
+    "durationSeconds": 60,
+    "cover": "엄마, 아직 활 안 내렸어",
+    "intro": "엄마, 아직\n활 안 내렸어",
+    "theme": "cobalt",
+    "tonic": 50,
+    "layout": "comic",
+    "shots": [
+      {
+        "seconds": 5,
+        "art": "01-rest",
+        "heading": "너무 빠른 박수",
+        "visual": "첼로 앞에 앉은 지완을 엄마가 단 한 번의 성급한 박수로 끊어요. 활은 현 위에 있어요.",
+        "voice": "엄마, 아직 활 안 내렸어.",
+        "caption": "엄마, 아직 활 안 내렸어.",
+        "voiceLead": 1.38,
+        "balloon": {
+          "x": 35,
+          "y": 22,
+          "tail": "right",
+          "until": 0.726
+        },
+        "recording": "01-jiwan.flac",
+        "titleUntil": 0.255,
+        "introOnDark": true,
+        "effects": [
+          {
+            "at": 0.103,
+            "file": "clap-early.flac"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "01-speak",
+            "at": 0.274,
+            "cut": true
+          },
+          {
+            "art": "01-after",
+            "at": 0.641,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "02-rest",
+        "heading": "고개를 숙인 이유",
+        "visual": "엄마가 읽던 신문 한 칸의 운세를 내려둬요. 화면 밖의 엄마는 지완의 고개가 숙여지는 걸 보고 끝났다고 생각했다고 말해요.",
+        "voice": "어머. 난 네가 고개 숙이길래.",
+        "caption": "어머. 난 네가\n고개 숙이길래.",
+        "voiceLead": 0.47,
+        "balloon": {
+          "x": 43,
+          "y": 20,
+          "tail": "offscreen-left",
+          "until": 0.612
+        },
+        "recording": "02-mom.flac",
+        "actionFrames": [
+          {
+            "art": "02-speak",
+            "at": 0.096,
+            "cut": true
+          },
+          {
+            "art": "02-after",
+            "at": 0.527,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "paper-note",
+          "label": "오늘의 운세",
+          "value": "귀를 기울이는 날",
+          "frames": [
+            {
+              "corners": [
+                [14.3, 45.7],
+                [93.6, 38.7],
+                [98.6, 54.0],
+                [18.8, 61.1]
+              ],
+              "at": 0,
+              "until": 1
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 4,
+        "art": "03-rest",
+        "heading": "악보에 남은 쉼",
+        "visual": "지완의 손이 악보에 붙인 한 마디 쉼 메모를 짚어요.",
+        "voice": "악보를 본 거야. 여기 한 마디 쉬거든.",
+        "caption": "악보를 본 거야.\n여기 한 마디 쉬거든.",
+        "voiceLead": 0.4,
+        "balloon": {
+          "x": 41,
+          "y": 19,
+          "tail": "offscreen-right",
+          "until": 0.6663
+        },
+        "recording": "03-jiwan.flac",
+        "actionFrames": [
+          {
+            "art": "03-speak",
+            "at": 0.095,
+            "cut": true
+          },
+          {
+            "art": "03-after",
+            "at": 0.5813,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "word-card",
+          "value": "한 마디 쉼",
+          "frames": [
+            {
+              "corners": [
+                [7.0, 55.3],
+                [66.4, 47.1],
+                [74.2, 63.8],
+                [14.8, 71.8]
+              ],
+              "at": 0,
+              "until": 1
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "04-rest",
+        "heading": "다시 들을까",
+        "visual": "엄마가 마지막 부분을 다시 들려줄 수 있냐고 물어요.",
+        "voice": "그럼 뒤에만 다시 들려줄래?",
+        "caption": "그럼 뒤에만\n다시 들려줄래?",
+        "voiceLead": 0.45,
+        "balloon": {
+          "x": 67,
+          "y": 17,
+          "tail": "left",
+          "until": 0.488
+        },
+        "recording": "04-mom.flac",
+        "actionFrames": [
+          {
+            "art": "04-speak",
+            "at": 0.09,
+            "cut": true
+          },
+          {
+            "art": "04-after",
+            "at": 0.403,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "05-rest",
+        "heading": "처음부터",
+        "visual": "지완은 처음부터 끝날 때까지 끊지 않고 다시 연주하고 싶다고 말해요.",
+        "voice": "처음부터 할래. 안 끊고 해 보고 싶어.",
+        "caption": "처음부터 할래.\n안 끊고 해 보고 싶어.",
+        "voiceLead": 0.43,
+        "balloon": {
+          "x": 34,
+          "y": 15,
+          "tail": "right",
+          "until": 0.788
+        },
+        "recording": "05-jiwan.flac",
+        "actionFrames": [
+          {
+            "art": "05-speak",
+            "at": 0.096,
+            "cut": true
+          },
+          {
+            "art": "05-after",
+            "at": 0.703,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "06-rest",
+        "heading": "어떻게 알까",
+        "visual": "엄마가 기다렸다가 끝을 알아챌 수 있는 신호를 물어요.",
+        "voice": "그래. 엄마는 뭘 보면 돼?",
+        "caption": "그래. 엄마는\n뭘 보면 돼?",
+        "voiceLead": 0.45,
+        "balloon": {
+          "x": 71,
+          "y": 16,
+          "tail": "left",
+          "until": 0.8488
+        },
+        "recording": "06-mom.flac",
+        "actionFrames": [
+          {
+            "art": "06-speak",
+            "at": 0.11,
+            "cut": true
+          },
+          {
+            "art": "06-after",
+            "at": 0.7638,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "07-rest",
+        "heading": "활과 눈빛",
+        "visual": "지완은 활을 내린 다음 엄마를 보면 박수를 쳐 달라고 말해요.",
+        "voice": "내가 활 내리고 엄마 보면, 그때 쳐 줘.",
+        "caption": "내가 활 내리고\n엄마 보면, 그때 쳐 줘.",
+        "voiceLead": 0.39,
+        "balloon": {
+          "x": 36,
+          "y": 14,
+          "tail": "right",
+          "until": 0.696
+        },
+        "recording": "07-jiwan.flac",
+        "actionFrames": [
+          {
+            "art": "07-speak",
+            "at": 0.086,
+            "cut": true
+          },
+          {
+            "art": "07-after",
+            "at": 0.611,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "08-rest",
+        "heading": "다시 시작한 연주",
+        "visual": "한 번 더 시작한 연주에서 활이 현에 닿아요. 직접 만든 첼로의 D3, F3, E3 세 음이 들려요.",
+        "effects": [
+          {
+            "at": 0,
+            "file": "cello-reprise.flac"
+          }
+        ],
+        "motion": {
+          "duration": 3,
+          "ratio": "9:16",
+          "seed": 2026120308,
+          "prompt": "Portrait 9:16 locked camera in a modest Korean apartment. Preserve this exact colored pencil book illustration, warm amber cello body and cobalt blue cuff. Macro: the single wooden cello bow already held by the right hand makes one modest, very smooth stroke across the four fixed vertical strings, parallel to the pale bridge. The hair stays lightly touching the strings; the hand stays attached to the natural cobalt sleeve. Only the bow and the present hand travel laterally by a few centimeters from left to right with a little natural wrist motion. By the end the hand gently stops the bow with the bow level against the strings. The cello body, bridge, strings, light and camera stay fixed. Exactly one bow, no new hand or string, no flexing wooden cello, no cuts, no text, no zoom, no extra motion.",
+          "tiling": "auto",
+          "trimEnd": 1.74
+        },
+        "actionFrames": [
+          {
+            "art": "08-after",
+            "at": 0.618,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 3,
+        "art": "09-rest",
+        "heading": "손을 무릎에",
+        "visual": "4/4박자, 분당 80박의 한 마디 쉼이에요. 엄마는 박수를 치려다 손을 무릎에 내려놓아요. 손뼉과 음이 들리지 않아요.",
+        "actionFrames": [
+          {
+            "art": "09-speak",
+            "at": 0.25,
+            "cut": true
+          },
+          {
+            "art": "09-after",
+            "at": 0.66,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "art": "10-rest",
+        "heading": "마지막 두 음",
+        "visual": "마지막 두 음 F3와 D3가 완전히 끝나고 지완이 활을 내린 뒤 엄마를 봐요.",
+        "effects": [
+          {
+            "at": 0,
+            "file": "cello-ending.flac"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "10-speak",
+            "at": 0.25,
+            "cut": true
+          },
+          {
+            "art": "10-after",
+            "at": 0.52,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "art": "11-rest",
+        "heading": "눈이 마주친 뒤",
+        "visual": "엄마가 마지막 두 음을 들었다고 말해요. 서로 눈이 마주친 뒤 비로소 박수를 쳐요.",
+        "voice": "맨 끝에 두 음이 더 있었네.",
+        "caption": "맨 끝에 두 음이\n더 있었네.",
+        "voiceLead": 0.46,
+        "balloon": {
+          "x": 72,
+          "y": 15,
+          "tail": "left",
+          "until": 0.5392
+        },
+        "recording": "11-mom.flac",
+        "effects": [
+          {
+            "at": 3.3,
+            "file": "clap-first.flac"
+          }
+        ],
+        "actionFrames": [
+          {
+            "art": "11-speak",
+            "at": 0.0767,
+            "cut": true
+          },
+          {
+            "art": "11-after",
+            "at": 0.4542,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 7,
+        "art": "12-rest",
+        "heading": "조금 더 이어지는 박수",
+        "visual": "둘 다 자리에 앉아 있어요. 지완이 새로 들은 박수를 더 쳐도 된다고 웃으며 답해요.",
+        "voice": "엄마, 박수는 더 쳐도 돼.",
+        "caption": "엄마, 박수는\n더 쳐도 돼.",
+        "voiceLead": 0.51,
+        "balloon": {
+          "x": 41,
+          "y": 16,
+          "tail": "right",
+          "until": 0.35238
+        },
+        "recording": "12-jiwan.flac",
+        "effects": [
+          {
+            "at": 2.38,
+            "file": "clap-more.flac"
+          }
+        ],
+        "endcard": 0.56,
+        "compactEndcard": true,
+        "largeEndcard": true,
+        "actionTop": 72,
+        "actionFrames": [
+          {
+            "art": "12-speak",
+            "at": 0.0686,
+            "cut": true
+          },
+          {
+            "art": "12-after",
+            "at": 0.3379,
+            "cut": true
+          },
+          {
+            "art": "12-open",
+            "at": 0.34762,
+            "cut": true
+          },
+          {
+            "art": "12-touch",
+            "at": 0.35714,
+            "cut": true
+          },
+          {
+            "art": "12-release",
+            "at": 0.37619,
+            "cut": true
+          },
+          {
+            "art": "12-touch",
+            "at": 0.40952,
+            "cut": true
+          },
+          {
+            "art": "12-release",
+            "at": 0.42857,
+            "cut": true
+          },
+          {
+            "art": "12-touch",
+            "at": 0.45714,
+            "cut": true
+          },
+          {
+            "art": "12-release",
+            "at": 0.47619,
+            "cut": true
+          }
+        ]
+      }
+    ],
+    "credits": "덕담집 창작 대본, ImageGen 원화, Story Studio 편집, 로컬 Wan2.2 첼로 활 동작, VoxCPM2 한국어 가상 화자. 첼로 다섯 음과 손뼉 소리는 이 편을 위해 직접 합성했습니다. 초반 운세는 전통 풀이를 소재로 썼어요.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "집 안의 말과 첼로 소리"
+      }
+    ]
   }
 }

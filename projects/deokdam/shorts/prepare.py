@@ -165,7 +165,8 @@ def night_market_map(prop):
 
 def lettered_prop(prop):
     kind = prop['kind']
-    width, height = (640, 380) if kind == 'word-card' else (270, 540)
+    width, height = {'word-card': (640, 380), 'phone-note': (270, 540),
+                     'paper-note': (800, 300)}[kind]
     ink = ' marker' if prop.get('markerInk') else ''
     views = []
     for frame in prop['frames']:
@@ -174,7 +175,7 @@ def lettered_prop(prop):
         if not (0 <= start < end <= 1 and 0 < coverage <= 1):
             raise ValueError('소품의 글자가 보이는 시간과 범위를 확인하세요.')
         clip = f' style="clip-path:inset(0 {(1 - coverage) * 100:g}% 0 0)"' if coverage < 1 else ''
-        label = f'<small>{escape(prop["label"])}</small>' if kind == 'phone-note' else ''
+        label = f'<small>{escape(prop["label"])}</small>' if kind in ('phone-note', 'paper-note') else ''
         text = label + f'<strong{clip}>{escape(prop["value"])}</strong>'
         reveal = f' data-from="{start:g}"' if start else ''
         hide = f' data-until="{end:g}"' if end < 1 else ''
@@ -185,7 +186,7 @@ def lettered_prop(prop):
 
 
 def illustrated_prop(prop):
-    if prop['kind'] in ('word-card', 'phone-note'):
+    if prop['kind'] in ('word-card', 'phone-note', 'paper-note'):
         return lettered_prop(prop)
     if prop['kind'] == 'night-market-map':
         return night_market_map(prop)
