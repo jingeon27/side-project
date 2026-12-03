@@ -27,7 +27,7 @@ yarn workspace @side/deokdam dev
 
 | 회차 (편성 KST)  | 웹 카드                                                                               | 공개 영상                                             | 실제 공개 (KST)  | 오늘의 덕                                                         |
 | ---------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- | ----------------------------------------------------------------- |
-| 2026-12-03 09:00 | [엄마, 아직 활 안 내렸어](https://deokdam.bambyul.com/cards/ajik-hwal-an-naeryeosseo) | YouTube Studio 예약 (09:00)                           | 공개 확인 전     | 연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기               |
+| 2026-12-03 09:00 | [엄마, 아직 활 안 내렸어](https://deokdam.bambyul.com/cards/ajik-hwal-an-naeryeosseo) | [YouTube](https://www.youtube.com/shorts/6aAYKxKk-DI) | 2026-12-03 09:00 | 연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기               |
 | 2026-12-02 21:00 | [여기 줄 서신 거예요?](https://deokdam.bambyul.com/cards/jul-seosin-geoyeyo)          | [YouTube](https://www.youtube.com/shorts/2M9P5Oe1w9U) | 2026-12-02 21:23 | 행사 명찰 양쪽에 역할을 쓰고, 목에 걸어 읽히는지 확인하기         |
 | 2026-12-02 09:00 | [아빠, 섞으면 어떡해](https://deokdam.bambyul.com/cards/appa-seokkeumyeon)            | [YouTube](https://www.youtube.com/shorts/RuX-0v0xLhM) | 2026-12-02 09:00 | 단어 카드를 섞고, 뽑은 한 장의 뜻을 소리 내 말하기                |
 | 2026-12-01 21:00 | [어느 쪽이 걷는 길이야?](https://deokdam.bambyul.com/cards/geonneun-gil)              | [YouTube](https://www.youtube.com/shorts/KVjAKBp_fPw) | 2026-12-01 21:00 | 길을 색으로 구분한 지도는 흑백으로 뽑아 선 모양도 다르게 표시하기 |

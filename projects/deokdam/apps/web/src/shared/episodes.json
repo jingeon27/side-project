@@ -148,6 +148,7 @@
     "action": "연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기",
     "message": "끝났다는 신호를 먼저 정하자. 네가 활을 내리고 나를 볼 때까지 듣고 있을게.",
     "alternative": "연습을 들어주기 전에 ‘어떻게 하면 끝난 걸 알 수 있어?’라고 물어보기",
-    "image": "/images/ajik-hwal-an-naeryeosseo.webp"
+    "image": "/images/ajik-hwal-an-naeryeosseo.webp",
+    "youtubeVideoId": "6aAYKxKk-DI"
   }
 ]
