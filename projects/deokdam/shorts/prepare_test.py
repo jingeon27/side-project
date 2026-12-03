@@ -163,3 +163,16 @@ class LetteredPropTest(unittest.TestCase):
         self.assertIn('data-from="0.34" data-until="0.62"', markup)
         self.assertIn('<strong style="clip-path:inset(0 50% 0 0)">안내</strong>', markup)
         self.assertEqual(markup.count('>안내</strong>'), 2)
+
+
+class NewspaperLetteringTest(unittest.TestCase):
+    def test_printed_column_keeps_both_lines_at_the_paper_angle(self):
+        markup = illustrated_prop({
+            'kind': 'paper-note',
+            'label': '오늘의 운세',
+            'value': '귀를 기울이는 날',
+            'frames': [{'corners': [[14, 46], [94, 39], [99, 54], [19, 61]]}],
+        })
+        self.assertIn('lettered-prop paper-note', markup)
+        self.assertIn('width:800px;height:300px;transform:matrix3d(', markup)
+        self.assertIn('<small>오늘의 운세</small><strong>귀를 기울이는 날</strong>', markup)
