@@ -27,7 +27,7 @@ yarn workspace @side/deokdam dev
 
 | 회차 (편성 KST)  | 웹 카드                                                                               | 공개 영상                                             | 실제 공개 (KST)     | 오늘의 덕                                                             |
 | ---------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------- | --------------------------------------------------------------------- |
-| 2026-12-07 09:00 | [김만 쏙 벗겼어?](https://deokdam.bambyul.com/cards/gimman-ssok-beotgyeosseo)         | 공개 준비 중                                          | 공개 확인 전        | 마른 김을 작은 통에 따로 담고, 먹기 직전에 주먹밥을 감싸기            |
+| 2026-12-07 09:00 | [김만 쏙 벗겼어?](https://deokdam.bambyul.com/cards/gimman-ssok-beotgyeosseo)         | YouTube Studio 예약 (09:00)                           | 공개 확인 전        | 마른 김을 작은 통에 따로 담고, 먹기 직전에 주먹밥을 감싸기            |
 | 2026-12-06 21:00 | [첫 장에 고래가 나와](https://deokdam.bambyul.com/cards/cheot-jange-gorae)            | [YouTube](https://www.youtube.com/shorts/yPPXH0cpWrE) | 2026-12-06 21:00:14 | 빈 종이를 먼저 접어 쪽번호를 쓰고, 펼친 모양대로 그림을 놓기          |
 | 2026-12-03 21:00 | [누나, 상자에서 소리 나](https://deokdam.bambyul.com/cards/sangjaeseo-sori-na)        | [YouTube](https://www.youtube.com/shorts/-dcpUwNIOM8) | 2026-12-06 14:00    | 택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기 |
 | 2026-12-03 09:00 | [엄마, 아직 활 안 내렸어](https://deokdam.bambyul.com/cards/ajik-hwal-an-naeryeosseo) | [YouTube](https://www.youtube.com/shorts/6aAYKxKk-DI) | 2026-12-03 09:00    | 연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기                   |
