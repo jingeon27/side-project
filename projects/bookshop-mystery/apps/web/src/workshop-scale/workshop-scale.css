@@ -1,0 +1,186 @@
+.scale-evidence h1 {
+  margin: 0 0 0.65rem;
+  font-size: clamp(1.2rem, 4vw, 1.65rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  word-break: keep-all;
+}
+
+.scale-evidence p,
+.scale-evidence figcaption {
+  color: var(--color-muted);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.scale-evidence strong {
+  color: var(--color-ink);
+}
+
+.scale-document,
+.scale-result {
+  margin: 0;
+}
+
+.scale-document img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(43dvh, 23rem);
+  object-fit: contain;
+  border-radius: 0.55rem;
+  background: var(--color-surface);
+}
+
+.scale-document figcaption {
+  margin-top: 0.55rem;
+}
+
+.scale-notes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.scale-notes th,
+.scale-notes td {
+  padding: 0.55rem 0.28rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+}
+
+.scale-notes thead {
+  color: var(--color-muted);
+}
+
+.scale-options {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.45rem;
+}
+
+.scale-record-options {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.scale-phase-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.scale-options button {
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+}
+
+.scale-options button[aria-pressed='true'] {
+  border-color: var(--color-accent-ink);
+  color: var(--color-accent-ink);
+}
+
+.scale-diagram {
+  --tilt: 0deg;
+  position: relative;
+  height: clamp(7.5rem, 27dvh, 12rem);
+  border: 1px solid var(--color-line);
+  border-radius: 0.55rem;
+  background: var(--color-surface);
+}
+
+.scale-diagram[data-tilt='box'] {
+  --tilt: -11deg;
+}
+
+.scale-diagram[data-tilt='reference'] {
+  --tilt: 11deg;
+}
+
+.scale-fulcrum {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 2.9rem;
+  height: 3.55rem;
+  transform: translateX(-50%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--color-line);
+}
+
+.scale-beam {
+  position: absolute;
+  inset-inline: 0.8rem;
+  top: 40%;
+  height: 0.4rem;
+  border-radius: 0.3rem;
+  background: var(--color-accent-ink);
+  transform: rotate(var(--tilt));
+  transition: transform 240ms ease-out;
+}
+
+.scale-beam i {
+  position: absolute;
+  top: -0.22rem;
+  width: 0.28rem;
+  height: 0.7rem;
+  transform: translateX(-50%);
+  border-radius: 0.16rem;
+  background: var(--color-accent-ink);
+}
+
+.scale-beam span {
+  position: absolute;
+  top: 0.65rem;
+  padding: 0.13rem 0.3rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.26rem;
+  background: var(--color-canvas);
+  transform: translateX(-50%) rotate(calc(-1 * var(--tilt)));
+  transition:
+    left 240ms ease-out,
+    transform 240ms ease-out;
+  font-size: var(--text-label);
+  white-space: nowrap;
+}
+
+.scale-box-tag {
+  color: var(--color-accent-ink);
+}
+
+.scale-result figcaption {
+  display: grid;
+  gap: 0.15rem;
+  padding-top: 0.48rem;
+  font-size: var(--text-label);
+}
+
+.scale-observation {
+  margin: 0.35rem 0 0;
+  font-size: var(--text-label);
+}
+
+.scale-verdict,
+.scale-verdict label {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.scale-verdict {
+  max-width: 26rem;
+}
+
+.scale-verdict select {
+  min-height: 2.75rem;
+  padding-inline: 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.55rem;
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scale-beam,
+  .scale-beam span {
+    transition: none;
+  }
+}

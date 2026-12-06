@@ -11,6 +11,7 @@ import {
   receiptLandingPath,
   returnedKeyPath,
   wetMapPath,
+  workshopScalePath,
 } from './case-routes';
 import {
   GREENHOUSE_SHADOW_ID,
@@ -21,6 +22,7 @@ import { LAST_PROJECTION_ID, lastProjection, lastProjectionCover } from './last-
 import { MUSIC_ROLL_ID, musicRoll, musicRollCover } from './music-roll/music-roll';
 import { envelopeImage, RETURNED_KEY_ID, returnedKeyTitle } from './returned-key/returned-key';
 import { WET_MAP_ID, wetMap, wetMapCover } from './wet-map/wet-map';
+import { WORKSHOP_SCALE_ID, workshopScale, workshopScaleCover } from './workshop-scale/workshop-scale';
 
 import './case-library.css';
 
@@ -72,6 +74,14 @@ const cases = [
     minutes: greenhouseShadow.minutes,
     illustration: greenhouseShadowCover,
     path: greenhouseShadowPath,
+  },
+  {
+    id: WORKSHOP_SCALE_ID,
+    title: workshopScale.title,
+    premise: workshopScale.premise,
+    minutes: workshopScale.minutes,
+    illustration: workshopScaleCover,
+    path: workshopScalePath,
   },
 ] as const;
 

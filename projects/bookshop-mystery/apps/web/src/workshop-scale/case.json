@@ -1,0 +1,15 @@
+{
+  "title": "문 닫은 공방의 마지막 저울",
+  "premise": "같은 상자와 추를 걸었는데, 수평이던 저울이 한쪽으로 기울었어요.",
+  "briefing": "폐점한 저울 수리 공방에서 한 번의 시험을 찍은 사진 두 장이 발견됐어요. 섞여 버린 작업 메모 네 장 중 어느 것이 사진과 맞을까요?",
+  "minutes": 4,
+  "reference": { "grams": 20, "slot": 3 },
+  "shift": 1,
+  "observed": { "first": "level", "moved": "box" },
+  "records": {
+    "1": { "grams": 30, "slot": 2 },
+    "2": { "grams": 30, "slot": 3 },
+    "3": { "grams": 15, "slot": 4 },
+    "4": { "grams": 25, "slot": 2 }
+  }
+}

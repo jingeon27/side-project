@@ -12,6 +12,7 @@ import {
   returnedKeyPath,
   subscribeToCaseNavigation,
   wetMapPath,
+  workshopScalePath,
 } from './case-routes';
 import { CaseApp } from './CaseApp';
 import { CaseLibrary } from './CaseLibrary';
@@ -25,6 +26,8 @@ import { returnedKeyTitle } from './returned-key/returned-key';
 import { ReturnedKeyApp } from './returned-key/ReturnedKeyApp';
 import { wetMap } from './wet-map/wet-map';
 import { WetMapApp } from './wet-map/WetMapApp';
+import { workshopScale } from './workshop-scale/workshop-scale';
+import { WorkshopScaleApp } from './workshop-scale/WorkshopScaleApp';
 
 import './style.css';
 
@@ -32,6 +35,8 @@ const root = document.getElementById('root');
 if (!root) throw new Error('조사 화면을 열 수 없습니다.');
 
 function pageFor(pathname: string) {
+  if (matchesPagePath(pathname, workshopScalePath))
+    return { View: WorkshopScaleApp, title: workshopScale.title };
   if (matchesPagePath(pathname, greenhouseShadowPath))
     return { View: GreenhouseApp, title: greenhouseShadow.title };
   if (matchesPagePath(pathname, lastProjectionPath))
