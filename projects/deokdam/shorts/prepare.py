@@ -185,7 +185,31 @@ def lettered_prop(prop):
     return ''.join(views)
 
 
+def voice_note(prop):
+    width, height = 270, 540
+    bars = (21, 37, 54, 32, 65, 81, 43, 70, 51, 27, 46, 24)
+    waveform = ''.join(f'<i style="--level:{value}px"></i>' for value in bars)
+    labels = {'recording': '녹음 중', 'sent': '음성 메시지 보냄',
+              'playing': '음성 메시지', 'reply': '답장 보냄'}
+    views = []
+    for item in prop['frames']:
+        start, end = item['at'], item['until']
+        if not 0 <= start < end <= 1:
+            raise ValueError('음성 메시지 화면이 보이는 시간을 컷 안에 지정하세요.')
+        state = item['state']
+        if state not in labels:
+            raise ValueError('음성 메시지 상태를 지정하세요.')
+        transform = paper_transform(item['corners'], width, height)
+        views.append(f'<div class="lettered-prop voice-note {escape(state)}" '
+                     f'data-from="{start:g}" data-until="{end:g}" '
+                     f'style="width:{width}px;height:{height}px;transform:{transform}">'
+                     f'<small>{labels[state]}</small><div aria-hidden="true">{waveform}</div></div>')
+    return ''.join(views)
+
+
 def illustrated_prop(prop):
+    if prop['kind'] == 'voice-note':
+        return voice_note(prop)
     if prop['kind'] in ('word-card', 'phone-note', 'paper-note'):
         return lettered_prop(prop)
     if prop['kind'] == 'night-market-map':
