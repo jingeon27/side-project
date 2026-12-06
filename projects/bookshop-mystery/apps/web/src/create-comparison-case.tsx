@@ -13,10 +13,11 @@ import { InvestigationTimeline } from './InvestigationTimeline';
 import type { TProjectionClue } from './last-projection/last-projection';
 import type { TMusicClue } from './music-roll/music-roll';
 import type { TWetMapClue } from './wet-map/wet-map';
+import type { TScaleClue } from './workshop-scale/workshop-scale';
 
 import './comparison-case.css';
 
-type TClue = TWetMapClue | TMusicClue | TProjectionClue | TShadowClue;
+type TClue = TWetMapClue | TMusicClue | TProjectionClue | TShadowClue | TScaleClue;
 type TStep = TClue | 'verdict';
 
 interface IComparisonCase {

@@ -120,7 +120,7 @@ OAuth 앱의 게시 상태가 **테스트 중**이면 갱신 토큰은 7일 후 
 
 ## 유입과 조사 결과
 
-Amplitude 프로젝트는 `[prod] dawn-records`(914703)다. 키가 설정된 빌드는 자동 수집을 끈 상태에서 아래 이벤트를 보낸다. 모든 이벤트에 `stage`를 붙이고 사건 관련 이벤트에는 `case_id`에 `last-receipt`, `returned-key`, `wet-map`, `music-roll`, `last-projection`, `greenhouse-shadow` 중 해당 값을 보낸다. 비공개 프리뷰와 테스트 플레이는 `VITE_AMPLITUDE_STAGE=preview`로 빌드한다. 운영 집계는 `stage=production`을 사용한다. 키가 비어 있으면 Amplitude 요청이 발생하지 않는다.
+Amplitude 프로젝트는 `[prod] dawn-records`(914703)다. 키가 설정된 빌드는 자동 수집을 끈 상태에서 아래 이벤트를 보낸다. 모든 이벤트에 `stage`를 붙이고 사건 관련 이벤트에는 각 사건 경로의 마지막 조각을 `case_id`로 보낸다. 비공개 프리뷰와 테스트 플레이는 `VITE_AMPLITUDE_STAGE=preview`로 빌드한다. 운영 집계는 `stage=production`을 사용한다. 키가 비어 있으면 Amplitude 요청이 발생하지 않는다.
 
 | 이벤트                         | 속성 또는 시점                                                                                              |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
@@ -138,6 +138,8 @@ Amplitude 프로젝트는 `[prod] dawn-records`(914703)다. 키가 설정된 빌
 | `case_printer_bottom_viewed`   | `printer_id`, 첫 열람이면 `first_view=true`, `entry_point`는 `primary` 또는 `toolbar`                       |
 | `case_film_selection_changed`  | 필름 비교 화면에서 필름을 고르거나 해제한 시점과 `film_id`, `selected`, `selected_count`                    |
 | `case_lamp_position_selected`  | 그림자 비교 화면에서 받침대를 바꾼 시점과 `stand_id`                                                        |
+| `case_scale_record_selected`   | 저울 재현에 사용하는 메모를 바꾼 시점과 `record_id`                                                         |
+| `case_scale_trial_changed`     | 저울의 두 위치를 바꾼 시점과 `phase` (`first` 또는 `moved`)                                                 |
 | `case_record_viewed`           | `document_id`, `entry_point`는 `step`, `document`, `primary`. 현재 조사에서 처음 열었으면 `first_view=true` |
 | `case_recording_played`        | 오르골 조사 화면의 녹음이 재생되기 시작한 시점                                                              |
 | `case_roll_direction_selected` | 오르골 조사에서 투입 방향을 바꾼 시점과 `direction`(`left` 또는 `right`)                                    |

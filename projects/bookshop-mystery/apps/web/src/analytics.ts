@@ -16,6 +16,12 @@ import { LAST_PROJECTION_ID, type TFilmId, type TProjectionClue } from './last-p
 import { MUSIC_ROLL_ID, type TMusicClue, type TRollDirection } from './music-roll/music-roll';
 import { RETURNED_KEY_ID, type TReturnedKeyClue, type TReturnedKeyStep } from './returned-key/returned-key';
 import { WET_MAP_ID, type TWetMapClue } from './wet-map/wet-map';
+import {
+  WORKSHOP_SCALE_ID,
+  type TScaleClue,
+  type TScalePhase,
+  type TScaleRecord,
+} from './workshop-scale/workshop-scale';
 
 export type TCaseEntryPoint = 'start' | 'primary' | 'previous' | 'timeline' | 'history' | 'resume' | 'replay';
 export type TRecordEntryPoint = 'step' | 'document' | 'primary';
@@ -28,9 +34,11 @@ export type TCaseId =
   | typeof WET_MAP_ID
   | typeof MUSIC_ROLL_ID
   | typeof LAST_PROJECTION_ID
-  | typeof GREENHOUSE_SHADOW_ID;
+  | typeof GREENHOUSE_SHADOW_ID
+  | typeof WORKSHOP_SCALE_ID;
 type TObservedStep = TCaseStep | TReturnedKeyStep | TObservedClue;
-type TObservedClue = TEvidence | TReturnedKeyClue | TWetMapClue | TMusicClue | TProjectionClue | TShadowClue;
+type TObservedClue =
+  TEvidence | TReturnedKeyClue | TWetMapClue | TMusicClue | TProjectionClue | TShadowClue | TScaleClue;
 
 interface ICaseEvents {
   case_catalog_viewed: { source: TSource };
@@ -53,6 +61,8 @@ interface ICaseEvents {
   case_roll_direction_selected: { direction: TRollDirection };
   case_film_selection_changed: { film_id: TFilmId; selected: boolean; selected_count: number };
   case_lamp_position_selected: { stand_id: TLampStand };
+  case_scale_record_selected: { record_id: TScaleRecord };
+  case_scale_trial_changed: { phase: TScalePhase };
   case_record_viewed: { document_id: TRecordDocument; entry_point: TRecordEntryPoint; first_view: boolean };
   case_notebook_opened: { from_step: TCaseStep; item_count: number };
   case_notebook_item_opened: { item_id: 'receipt' | 'printers' | TRecordDocument };
