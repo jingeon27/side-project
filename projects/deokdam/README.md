@@ -25,23 +25,24 @@ yarn workspace @side/deokdam dev
 
 매일 다른 60초 쇼츠툰을 한국시간 09:00과 21:00에 공개하는 것이 목표다. 저녁 회차의 공개를 확인한 뒤 다음 날 오전 편을 미리 만들어 YouTube Studio에 예약한다. 오전 회차의 공개를 확인한 뒤 같은 날 저녁 편도 미리 예약한다. 06:00과 18:00에는 해당 회차의 예약 상태를 확인하고 준비가 빠진 편을 제작한다. 09:00과 21:00에는 실제 공개를 확인하고 공개 시각을 회차의 편성과 따로 기록한다. 새 회차는 1080×1920 세로 화면과 30fps를 사용한다. 대사와 표정, 한국어 말풍선·SRT, 이야기에서 제안하는 행동과 실제 웹 카드가 이어지는지 확인한다. [집필과 검수 절차](.agents/skills/deokdam-shorts/SKILL.md)
 
-| 회차 (편성 KST)  | 웹 카드                                                                               | 공개 영상                                             | 실제 공개 (KST)  | 오늘의 덕                                                             |
-| ---------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- | --------------------------------------------------------------------- |
-| 2026-12-06 21:00 | [첫 장에 고래가 나와](https://deokdam.bambyul.com/cards/cheot-jange-gorae)            | YouTube Studio 예약 (21:00)                           | 공개 확인 전     | 빈 종이를 먼저 접어 쪽번호를 쓰고, 펼친 모양대로 그림을 놓기          |
-| 2026-12-03 21:00 | [누나, 상자에서 소리 나](https://deokdam.bambyul.com/cards/sangjaeseo-sori-na)        | [YouTube](https://www.youtube.com/shorts/-dcpUwNIOM8) | 2026-12-06 14:00 | 택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기 |
-| 2026-12-03 09:00 | [엄마, 아직 활 안 내렸어](https://deokdam.bambyul.com/cards/ajik-hwal-an-naeryeosseo) | [YouTube](https://www.youtube.com/shorts/6aAYKxKk-DI) | 2026-12-03 09:00 | 연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기                   |
-| 2026-12-02 21:00 | [여기 줄 서신 거예요?](https://deokdam.bambyul.com/cards/jul-seosin-geoyeyo)          | [YouTube](https://www.youtube.com/shorts/2M9P5Oe1w9U) | 2026-12-02 21:23 | 행사 명찰 양쪽에 역할을 쓰고, 목에 걸어 읽히는지 확인하기             |
-| 2026-12-02 09:00 | [아빠, 섞으면 어떡해](https://deokdam.bambyul.com/cards/appa-seokkeumyeon)            | [YouTube](https://www.youtube.com/shorts/RuX-0v0xLhM) | 2026-12-02 09:00 | 단어 카드를 섞고, 뽑은 한 장의 뜻을 소리 내 말하기                    |
-| 2026-12-01 21:00 | [어느 쪽이 걷는 길이야?](https://deokdam.bambyul.com/cards/geonneun-gil)              | [YouTube](https://www.youtube.com/shorts/KVjAKBp_fPw) | 2026-12-01 21:00 | 길을 색으로 구분한 지도는 흑백으로 뽑아 선 모양도 다르게 표시하기     |
-| 2026-12-01 09:00 | [엄마 코트는 자르지 마](https://deokdam.bambyul.com/cards/eomma-koteu)                | [YouTube](https://www.youtube.com/shorts/RABA6s0mywI) | 2026-12-01 17:10 | 단추가 떨어지면 옷 안쪽 라벨에 여분 단추가 있는지 확인하기            |
-| 2026-11-30 21:00 | [맨 끝 한 칸이 비었다](https://deokdam.bambyul.com/cards/maen-kkeut-han-kan)          | [YouTube](https://www.youtube.com/shorts/bP10p0sih8Q) | 2026-11-30 21:35 | 답을 옮기기 전, 문제 번호와 답안 칸 번호를 함께 짚기                  |
-| 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)             | [YouTube](https://www.youtube.com/shorts/utqPGBX2NFY) | 2026-11-30 20:48 | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기              |
-| 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun)           | [YouTube](https://www.youtube.com/shorts/hvN_Th7sUt4) | 2026-11-29       | 수험표에 나온 입구를 지도에 도착점으로 저장하기                       |
-| 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)                   | [YouTube](https://www.youtube.com/shorts/3qv8l5sMaEI) | 2026-11-29       | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기             |
+| 회차 (편성 KST)  | 웹 카드                                                                               | 공개 영상                                             | 실제 공개 (KST)     | 오늘의 덕                                                             |
+| ---------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------- | --------------------------------------------------------------------- |
+| 2026-12-07 09:00 | [김만 쏙 벗겼어?](https://deokdam.bambyul.com/cards/gimman-ssok-beotgyeosseo)         | YouTube Studio 예약 (09:00)                           | 공개 확인 전        | 마른 김을 작은 통에 따로 담고, 먹기 직전에 주먹밥을 감싸기            |
+| 2026-12-06 21:00 | [첫 장에 고래가 나와](https://deokdam.bambyul.com/cards/cheot-jange-gorae)            | [YouTube](https://www.youtube.com/shorts/yPPXH0cpWrE) | 2026-12-06 21:00:14 | 빈 종이를 먼저 접어 쪽번호를 쓰고, 펼친 모양대로 그림을 놓기          |
+| 2026-12-03 21:00 | [누나, 상자에서 소리 나](https://deokdam.bambyul.com/cards/sangjaeseo-sori-na)        | [YouTube](https://www.youtube.com/shorts/-dcpUwNIOM8) | 2026-12-06 14:00    | 택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기 |
+| 2026-12-03 09:00 | [엄마, 아직 활 안 내렸어](https://deokdam.bambyul.com/cards/ajik-hwal-an-naeryeosseo) | [YouTube](https://www.youtube.com/shorts/6aAYKxKk-DI) | 2026-12-03 09:00    | 연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기                   |
+| 2026-12-02 21:00 | [여기 줄 서신 거예요?](https://deokdam.bambyul.com/cards/jul-seosin-geoyeyo)          | [YouTube](https://www.youtube.com/shorts/2M9P5Oe1w9U) | 2026-12-02 21:23    | 행사 명찰 양쪽에 역할을 쓰고, 목에 걸어 읽히는지 확인하기             |
+| 2026-12-02 09:00 | [아빠, 섞으면 어떡해](https://deokdam.bambyul.com/cards/appa-seokkeumyeon)            | [YouTube](https://www.youtube.com/shorts/RuX-0v0xLhM) | 2026-12-02 09:00    | 단어 카드를 섞고, 뽑은 한 장의 뜻을 소리 내 말하기                    |
+| 2026-12-01 21:00 | [어느 쪽이 걷는 길이야?](https://deokdam.bambyul.com/cards/geonneun-gil)              | [YouTube](https://www.youtube.com/shorts/KVjAKBp_fPw) | 2026-12-01 21:00    | 길을 색으로 구분한 지도는 흑백으로 뽑아 선 모양도 다르게 표시하기     |
+| 2026-12-01 09:00 | [엄마 코트는 자르지 마](https://deokdam.bambyul.com/cards/eomma-koteu)                | [YouTube](https://www.youtube.com/shorts/RABA6s0mywI) | 2026-12-01 17:10    | 단추가 떨어지면 옷 안쪽 라벨에 여분 단추가 있는지 확인하기            |
+| 2026-11-30 21:00 | [맨 끝 한 칸이 비었다](https://deokdam.bambyul.com/cards/maen-kkeut-han-kan)          | [YouTube](https://www.youtube.com/shorts/bP10p0sih8Q) | 2026-11-30 21:35    | 답을 옮기기 전, 문제 번호와 답안 칸 번호를 함께 짚기                  |
+| 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)             | [YouTube](https://www.youtube.com/shorts/utqPGBX2NFY) | 2026-11-30 20:48    | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기              |
+| 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun)           | [YouTube](https://www.youtube.com/shorts/hvN_Th7sUt4) | 2026-11-29          | 수험표에 나온 입구를 지도에 도착점으로 저장하기                       |
+| 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)                   | [YouTube](https://www.youtube.com/shorts/3qv8l5sMaEI) | 2026-11-29          | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기             |
 
 <!-- shorts-live-status:start -->
 
-12월 6일 저녁과 12월 3일 저녁 웹 카드는 운영 서버 반영 대기입니다. 12월 3일 오전 카드는 열리며 회차 플레이어는 반영 대기입니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
+12월 7일 오전, 12월 6일 저녁, 12월 3일 저녁 웹 카드는 운영 서버 반영 대기입니다. 12월 3일 오전 카드는 열리며 회차 플레이어는 반영 대기입니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
 
 <!-- shorts-live-status:end -->
 
@@ -60,16 +61,12 @@ yarn workspace @side/deokdam dev
 코드, 원화와 컷 편집표가 준비되면 저장소 루트에서 웹을 실행하고 아래 순서로 다시 제작할 수 있다. `PYTHON`은 [Story Studio 로컬 영상 환경](../story-studio/apps/engine/README.md)의 가상환경 Python을 가리킨다. 기존 모델 폴더는 `STORY_STUDIO_DATA_DIR`로 지정한다.
 
 ```sh
-episode=cheot-jange-gorae
+episode=gimman-ssok-beotgyeosseo
 export STORY_STUDIO_DATA_DIR="$PWD/projects/deokdam/.data/studio-runtime"
 export SHORTS_HOME="$PWD/projects/deokdam/.data/shorts"
 mkdir -p "$SHORTS_HOME"
 take=$(mktemp -d "$SHORTS_HOME/render.XXXXXXXX")
-motion="$SHORTS_HOME/daily/2026-12-06/source-2100/movement"
-if [ ! -s "$motion/08.mp4" ]; then
-  motion="$take/motion"
-  "$PYTHON" projects/deokdam/shorts/animate.py "$episode" --output "$motion"
-fi
+motion="$PWD/projects/deokdam/shorts/motion/$episode"
 "$PYTHON" projects/deokdam/shorts/prepare.py "$episode" --site http://127.0.0.1:3460 \
   --motion-dir "$motion" --output "$take/input"
 projects/story-studio/shorts render-story "$take/input" "$take/export"
@@ -80,7 +77,9 @@ if [ -f "$captions" ]; then { cat "$captions"; printf '\n'; } > "$take/export/ca
 projects/story-studio/shorts verify "$take/export/short.mp4" --seconds 60
 ```
 
-〈첫 장에 고래가 나와〉는 8번 컷에서 검수한 종이 접기 모션을 사용한다. [게시용 한국어 자막](shorts/captions/cheot-jange-gorae.srt)과 전용 표지도 보관한다.
+〈김만 쏙 벗겼어?〉는 Git에 넣은 7번·10번 동작 클립, 11번에서 김을 베어 무는 원화 세 장, 대사와 효과음을 그대로 사용한다. 같은 Story Studio 환경에서 렌더하고 [검증 해시](shorts/motion/gimman-ssok-beotgyeosseo/manifest.json)의 `masterSha256`와 대조할 수 있다. [게시용 한국어 자막](shorts/captions/gimman-ssok-beotgyeosseo.srt)과 전용 표지도 보관한다.
+
+〈첫 장에 고래가 나와〉는 `daily/2026-12-06/source-2100/movement`에 보관한 8번 컷의 종이 접기 모션을 `--motion-dir`로 전달한다. [게시용 한국어 자막](shorts/captions/cheot-jange-gorae.srt)과 전용 표지도 보관한다.
 
 〈누나, 상자에서 소리 나〉는 컵과 종이가 움직이는 원화를 순서대로 보여준다. 발화 길이에 맞춰 나눈 [게시용 한국어 자막](shorts/captions/sangjaeseo-sori-na.srt)과 전용 표지를 함께 보관한다. 〈엄마, 아직 활 안 내렸어〉처럼 Wan으로 만든 동작 영상이 있는 회차는 `animate.py "$episode" --output "$take/motion"`을 실행한 뒤 `prepare.py`에 `--motion-dir "$take/motion"`을 추가한다. 검수한 모션을 보관했다면 그 폴더를 사용한다.
 
