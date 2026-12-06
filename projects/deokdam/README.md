@@ -27,6 +27,7 @@ yarn workspace @side/deokdam dev
 
 | 회차 (편성 KST)  | 웹 카드                                                                               | 공개 영상                                             | 실제 공개 (KST)  | 오늘의 덕                                                             |
 | ---------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- | --------------------------------------------------------------------- |
+| 2026-12-06 21:00 | [첫 장에 고래가 나와](https://deokdam.bambyul.com/cards/cheot-jange-gorae)            | YouTube Studio 예약 (21:00)                           | 공개 확인 전     | 빈 종이를 먼저 접어 쪽번호를 쓰고, 펼친 모양대로 그림을 놓기          |
 | 2026-12-03 21:00 | [누나, 상자에서 소리 나](https://deokdam.bambyul.com/cards/sangjaeseo-sori-na)        | [YouTube](https://www.youtube.com/shorts/-dcpUwNIOM8) | 2026-12-06 14:00 | 택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기 |
 | 2026-12-03 09:00 | [엄마, 아직 활 안 내렸어](https://deokdam.bambyul.com/cards/ajik-hwal-an-naeryeosseo) | [YouTube](https://www.youtube.com/shorts/6aAYKxKk-DI) | 2026-12-03 09:00 | 연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기                   |
 | 2026-12-02 21:00 | [여기 줄 서신 거예요?](https://deokdam.bambyul.com/cards/jul-seosin-geoyeyo)          | [YouTube](https://www.youtube.com/shorts/2M9P5Oe1w9U) | 2026-12-02 21:23 | 행사 명찰 양쪽에 역할을 쓰고, 목에 걸어 읽히는지 확인하기             |
