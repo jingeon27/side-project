@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from .edition import archive, read_episode, run_day
+from .timing import plan_cuts
 from .voice import PRESENTER, SPEAKER, narrate, speaker_for
 
 
@@ -78,6 +79,31 @@ class DailyEditionTest(unittest.TestCase):
             entry.mkdir(parents=True)
             finished(folder, data, entry)
             self.assertEqual(archive(root), [])
+
+    def test_original_accepts_fractional_cuts_on_video_frame_boundaries(self):
+        with TemporaryDirectory() as directory:
+            folder = candidate(Path(directory), 'frame-aligned-story', 221)
+            manifest = folder / 'episode.json'
+            data = json.loads(manifest.read_text())
+            shot = data['shots'][0]
+            data['shots'] = [dict(shot, seconds=4.5), dict(shot, seconds=25.5)]
+            manifest.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, 'seconds'):
+                read_episode(folder)
+
+            del data['lead']
+            data.update(kind='original', cardPath='/cards/frame-aligned-story', sources=[], durationSeconds=60)
+            data['shots'][1]['seconds'] = 55.5
+            manifest.write_text(json.dumps(data))
+            episode = read_episode(folder, original=True)
+            cuts = plan_cuts(episode['shots'], [1.0, 1.0], seconds=60)
+            self.assertEqual([(cut.first, cut.frames) for cut in cuts], [(0, 135), (135, 1665)])
+
+            data['shots'][0]['seconds'] = 4.51
+            data['shots'][1]['seconds'] = 55.49
+            manifest.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, '프레임 경계'):
+                read_episode(folder, original=True)
 
     def test_directed_host_keeps_individual_readers_and_existing_recordings(self):
         self.assertEqual(speaker_for({}, {}), SPEAKER)
