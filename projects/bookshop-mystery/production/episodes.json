@@ -771,5 +771,148 @@
         "callout": { "text": "dawn.bambyul.com", "includeCasePath": true, "from": 0.28 }
       }
     ]
+  },
+  {
+    "slug": "17-workshop-scale-opening",
+    "casePath": "/cases/workshop-scale/",
+    "coverImage": "workshop-scale-cover.webp",
+    "title": "같은 상자와 추인데, 저울은 왜 기울었을까?",
+    "cover": "같은 상자와 추\n저울만 기울었다",
+    "description": "문 닫은 수리 공방에서 같은 상자와 추를 걸어 둔 저울 사진 두 장이 발견됐어요. 사진과 맞는 작업 메모가 무엇인지 재현해 보세요.",
+    "comment": "사진 중 어느 쪽을 먼저 확인했나요? 정답은 숨겨 주세요.",
+    "shots": [
+      {
+        "seconds": 6,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "공방의 마지막 저울",
+        "voice": "상자도 저울추도 그대로였어요. 왜 두 번째 사진에서만 기울었을까요?",
+        "caption": "상자도 저울추도 그대로였어요.\n왜 두 번째 사진에서만 기울었을까요?",
+        "evidence": "workshop-scale-first.webp"
+      },
+      {
+        "seconds": 7,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "막대만 찍힌 두 사진",
+        "voice": "문을 닫은 공방에서 시험 사진이 나왔어요. 사진엔 저울 막대만 보였죠.",
+        "caption": "문을 닫은 공방에서 시험 사진이 나왔어요.\n사진엔 저울 막대만 보였죠."
+      },
+      {
+        "seconds": 8,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "둘 다 중심으로 한 칸",
+        "voice": "두 번째 사진을 찍기 전에 상자와 오른쪽 추를 중심 쪽으로 한 칸씩 옮겼어요.",
+        "caption": "두 번째 사진을 찍기 전\n둘 다 중심 쪽으로 한 칸씩 옮겼어요.",
+        "evidence": "workshop-scale-notes.webp"
+      },
+      {
+        "seconds": 9,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "어느 메모가 맞을까?",
+        "voice": "상자의 무게와 위치를 적은 메모 네 장. 사진과 같은 기록을 골라 보세요.",
+        "caption": "상자의 무게와 위치를 적은 메모 네 장.\n사진과 같은 기록을 골라 보세요.",
+        "evidence": "workshop-scale-notes.webp",
+        "callout": { "text": "dawn.bambyul.com", "includeCasePath": true, "from": 0.28 }
+      }
+    ]
+  },
+  {
+    "slug": "18-workshop-scale-evidence",
+    "casePath": "/cases/workshop-scale/",
+    "coverImage": "workshop-scale-cover.webp",
+    "title": "처음엔 수평이었다. 한 칸 옮기면?",
+    "cover": "처음엔 수평\n한 칸 옮기면?",
+    "description": "1번 메모대로 저울에 걸면 처음에는 수평이 됩니다. 상자와 기준추를 중심 쪽으로 한 칸씩 옮긴 결과도 사진과 같은지 확인해 보세요.",
+    "comment": "처음과 한 칸 뒤 중 무엇이 더 구별하기 쉬웠나요?",
+    "shots": [
+      {
+        "seconds": 6,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "1번 메모로 시험",
+        "voice": "삼십 그램 상자를 중심에서 두 칸에 걸면 수평이 돼요.",
+        "caption": "30g 상자를 중심에서 두 칸에 걸면\n수평이 돼요.",
+        "evidence": "workshop-scale-trial-1-first.webp"
+      },
+      {
+        "seconds": 7,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "상자도 추도 한 칸씩",
+        "voice": "상자와 오른쪽 추를 한 칸씩 안으로 옮겨 볼게요. 어느 쪽이 내려갈까요?",
+        "caption": "상자와 오른쪽 추를 한 칸씩 안으로.\n어느 쪽이 내려갈까요?"
+      },
+      {
+        "seconds": 8,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "두 번째 사진은 상자 쪽",
+        "voice": "시험에선 오른쪽이 내려갔어요. 사진에선 왼쪽, 상자 쪽이 낮았죠.",
+        "caption": "시험에선 오른쪽이 내려갔어요.\n사진에선 왼쪽, 상자 쪽이 낮았죠.",
+        "evidence": "workshop-scale-trial-1.webp"
+      },
+      {
+        "seconds": 9,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "두 사진이 모두 맞는 메모",
+        "voice": "처음 위치와 옮긴 뒤까지 두 사진이 모두 맞는 메모를 찾아보세요.",
+        "caption": "처음 위치와 옮긴 뒤까지\n두 사진이 모두 맞는 메모를 찾아보세요.",
+        "evidence": "workshop-scale-notes.webp",
+        "callout": { "text": "dawn.bambyul.com", "includeCasePath": true, "from": 0.28 }
+      }
+    ]
+  },
+  {
+    "slug": "19-workshop-scale-explained",
+    "casePath": "/cases/workshop-scale/",
+    "coverImage": "workshop-scale-cover.webp",
+    "title": "해설 | 마지막 저울 사진과 맞는 메모",
+    "cover": "수평에서\n상자 쪽으로",
+    "spoiler": true,
+    "description": "문 닫은 공방의 마지막 저울 사건 해설입니다. 먼저 직접 풀려면 위 주소에서 두 사진과 작업 메모를 확인하세요.",
+    "comment": "어떤 사진부터 비교했나요? 조사 중인 분을 위해 정답은 숨겨 주세요.",
+    "shots": [
+      {
+        "seconds": 7,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "두 사진에 남은 변화",
+        "voice": "처음엔 수평이었어요. 한 칸씩 옮긴 뒤에는 상자 쪽이 내려갔죠.",
+        "caption": "처음엔 수평이었어요.\n한 칸씩 옮긴 뒤에는 상자 쪽이 내려갔죠.",
+        "evidence": "workshop-scale-photos.webp"
+      },
+      {
+        "seconds": 7,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "15g을 네 칸에 걸면",
+        "voice": "삼 번 메모대로 열다섯 그램 상자를 네 칸에 걸어 볼게요. 처음은 수평이에요.",
+        "caption": "3번 메모는 15g 상자를 네 칸에 걸어요.\n처음은 수평이에요.",
+        "evidence": "workshop-scale-solution.webp"
+      },
+      {
+        "seconds": 8,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "기준추 쪽이 더 많이 줄었다",
+        "voice": "한 칸 옮기자 오른쪽 추의 영향이 더 많이 줄어서, 상자 쪽이 내려갔어요.",
+        "caption": "오른쪽 추의 영향이 더 많이 줄어서\n상자 쪽이 내려갔어요.",
+        "evidence": "workshop-scale-solution.webp"
+      },
+      {
+        "seconds": 8,
+        "image": "workshop-scale",
+        "art": "workshop-scale-cover.webp",
+        "heading": "공방의 마지막 시험",
+        "voice": "삼 번 메모로 두 사진을 재현했어요. 무게와 함께 중심까지의 거리도 중요했죠.",
+        "caption": "3번 메모로 두 사진을 재현했어요.\n무게와 함께 중심까지의 거리도 중요했죠.",
+        "evidence": "workshop-scale-photos.webp",
+        "callout": { "text": "dawn.bambyul.com", "includeCasePath": true, "from": 0.28 }
+      }
+    ]
   }
 ]
