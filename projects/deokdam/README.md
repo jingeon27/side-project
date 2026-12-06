@@ -53,12 +53,18 @@ yarn workspace @side/deokdam dev
 코드, 원화와 컷 편집표가 준비되면 저장소 루트에서 웹을 실행하고 아래 순서로 다시 제작할 수 있다. `PYTHON`은 [Story Studio 로컬 영상 환경](../story-studio/apps/engine/README.md)의 가상환경 Python을 가리킨다. 기존 모델 폴더는 `STORY_STUDIO_DATA_DIR`로 지정한다.
 
 ```sh
-episode=sangjaeseo-sori-na
+episode=cheot-jange-gorae
 export STORY_STUDIO_DATA_DIR="$PWD/projects/deokdam/.data/studio-runtime"
 export SHORTS_HOME="$PWD/projects/deokdam/.data/shorts"
 mkdir -p "$SHORTS_HOME"
 take=$(mktemp -d "$SHORTS_HOME/render.XXXXXXXX")
-"$PYTHON" projects/deokdam/shorts/prepare.py "$episode" --site http://127.0.0.1:3460 --output "$take/input"
+motion="$SHORTS_HOME/daily/2026-12-06/source-2100/movement"
+if [ ! -s "$motion/08.mp4" ]; then
+  motion="$take/motion"
+  "$PYTHON" projects/deokdam/shorts/animate.py "$episode" --output "$motion"
+fi
+"$PYTHON" projects/deokdam/shorts/prepare.py "$episode" --site http://127.0.0.1:3460 \
+  --motion-dir "$motion" --output "$take/input"
 projects/story-studio/shorts render-story "$take/input" "$take/export"
 cover="projects/deokdam/shorts/art/${episode}-cover.jpg"
 captions="projects/deokdam/shorts/captions/${episode}.srt"
@@ -66,6 +72,8 @@ if [ -f "$cover" ]; then cp "$cover" "$take/export/cover.jpg"; fi
 if [ -f "$captions" ]; then { cat "$captions"; printf '\n'; } > "$take/export/captions.srt"; fi
 projects/story-studio/shorts verify "$take/export/short.mp4" --seconds 60
 ```
+
+〈첫 장에 고래가 나와〉는 8번 컷에서 검수한 종이 접기 모션을 사용한다. [게시용 한국어 자막](shorts/captions/cheot-jange-gorae.srt)과 전용 표지도 보관한다.
 
 〈누나, 상자에서 소리 나〉는 컵과 종이가 움직이는 원화를 순서대로 보여준다. 발화 길이에 맞춰 나눈 [게시용 한국어 자막](shorts/captions/sangjaeseo-sori-na.srt)과 전용 표지를 함께 보관한다. 〈엄마, 아직 활 안 내렸어〉처럼 Wan으로 만든 동작 영상이 있는 회차는 `animate.py "$episode" --output "$take/motion"`을 실행한 뒤 `prepare.py`에 `--motion-dir "$take/motion"`을 추가한다. 검수한 모션을 보관했다면 그 폴더를 사용한다.
 
