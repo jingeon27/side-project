@@ -4584,5 +4584,473 @@
         "note": "집 안의 말과 첼로 소리"
       }
     ]
+  },
+  "sangjaeseo-sori-na": {
+    "durationSeconds": 60,
+    "cover": "누나, 상자에서 소리 나",
+    "intro": "누나, 상자에서\n소리 나",
+    "theme": "cobalt",
+    "tonic": 50,
+    "layout": "comic",
+    "shots": [
+      {
+        "seconds": 5,
+        "art": "01-rest",
+        "heading": "테이프를 붙이려던 순간",
+        "visual": "준 왼쪽. 종이 완충포에 감싼 컵이 든 상자, 주황 테이프를 붙이려는 누나를 멈춤. 처음 0.3초 작게 툭.",
+        "voice": "누나, 방금 상자에서 소리 났어.",
+        "caption": "누나, 방금 상자에서\n소리 났어.",
+        "recording": "01-jun.flac",
+        "voiceLead": 0.68,
+        "balloon": {
+          "tail": "left",
+          "from": 0.151,
+          "until": 0.648,
+          "x": 66,
+          "y": 18,
+          "width": 580
+        },
+        "speaker": "M2",
+        "actionFrames": [
+          {
+            "art": "01-speak",
+            "at": 0.151,
+            "cut": true
+          },
+          {
+            "art": "01-after",
+            "at": 0.576,
+            "cut": true
+          }
+        ],
+        "titleUntil": 0.145,
+        "introOnDark": true,
+        "effects": [
+          {
+            "file": "box-tap.flac",
+            "at": 0.27
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "02-rest",
+        "heading": "할머니가 떠오른 운세",
+        "visual": "탁자 위 폰에 오늘의 운세 / 생각난 사람에게 안부를. 서진 화면 밖 오른쪽. 이후 운세 언급 끝.",
+        "voice": "오늘 운세 보니까 할머니 생각나더라.",
+        "caption": "오늘 운세 보니까\n할머니 생각나더라.",
+        "recording": "02-seojin.flac",
+        "voiceLead": 0.6,
+        "balloon": {
+          "tail": "offscreen-right",
+          "from": 0.155,
+          "until": 0.61,
+          "x": 57,
+          "y": 18,
+          "width": 530
+        },
+        "speaker": "F2",
+        "actionFrames": [
+          {
+            "art": "02-speak",
+            "at": 0.24,
+            "cut": true
+          },
+          {
+            "art": "02-after",
+            "at": 0.65,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "phone-note",
+          "label": "오늘의 운세",
+          "value": "생각난 사람에게 안부를",
+          "frames": [
+            {
+              "corners": [
+                [22.6, 36.6],
+                [62.2, 36.5],
+                [62.2, 79.8],
+                [22.6, 79.8]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "03-rest",
+        "heading": "세 번 만에 붙인 손잡이",
+        "visual": "서진 오른쪽, 컵 꺼내며 붙인 손잡이를 살핌. 남동생 보이지 않음.",
+        "voice": "손잡이 세 번 만에 붙인 건데.",
+        "caption": "손잡이 세 번 만에\n붙인 건데.",
+        "recording": "03-seojin.flac",
+        "voiceLead": 0.65,
+        "balloon": {
+          "tail": "right",
+          "from": 0.145,
+          "until": 0.708,
+          "x": 23,
+          "y": 37,
+          "width": 438
+        },
+        "speaker": "F2",
+        "actionFrames": [
+          {
+            "art": "03-speak",
+            "at": 0.145,
+            "cut": true
+          },
+          {
+            "art": "03-after",
+            "at": 0.636,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "art": "04-rest",
+        "heading": "준의 질문",
+        "visual": "왼쪽 준의 얼굴, 누나 손을 보며 대답 기다림.",
+        "voice": "깨졌어?",
+        "caption": "깨졌어?",
+        "recording": "04-jun.flac",
+        "voiceLead": 0.52,
+        "balloon": {
+          "tail": "left",
+          "from": 0.17625,
+          "until": 0.37,
+          "x": 61,
+          "y": 11,
+          "width": 510
+        },
+        "speaker": "M2",
+        "actionFrames": [
+          {
+            "art": "04-speak",
+            "at": 0.17625,
+            "cut": true
+          },
+          {
+            "art": "04-after",
+            "at": 0.28,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "05-rest",
+        "heading": "멀쩡한 손잡이",
+        "visual": "오른쪽 서진. 자기 손 위 멀쩡한 손잡이를 돌려 확인한 뒤 상자를 내려다봄.",
+        "voice": "아직 멀쩡해. 뭐에 부딪힌 거지?",
+        "caption": "아직 멀쩡해.\n뭐에 부딪힌 거지?",
+        "recording": "05-seojin.flac",
+        "voiceLead": 0.67,
+        "balloon": {
+          "tail": "right",
+          "from": 0.141,
+          "until": 0.634,
+          "x": 22.5,
+          "y": 33,
+          "width": 440,
+          "beats": [
+            {
+              "text": "아직 멀쩡해.",
+              "from": 0.141,
+              "until": 0.364
+            },
+            {
+              "text": "뭐에 부딪힌 거지?",
+              "from": 0.364,
+              "until": 0.634
+            }
+          ]
+        },
+        "speaker": "F2",
+        "actionFrames": [
+          {
+            "art": "05-speak",
+            "at": 0.141,
+            "cut": true
+          },
+          {
+            "art": "05-after",
+            "at": 0.562,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "06-rest",
+        "heading": "오른쪽 빈틈",
+        "visual": "오버헤드. 포장지로 다시 감싼 컵과 바닥 완충지, 위에 걷어낸 구김종이, 오른쪽 큰 빈 자리. 준 화면 밖 왼쪽.",
+        "voice": "위에는 꽉 찼는데. 여길 봐.",
+        "caption": "위에는 꽉 찼는데.\n여길 봐.",
+        "recording": "06-jun.flac",
+        "voiceLead": 0.75,
+        "balloon": {
+          "tail": "offscreen-left",
+          "from": 0.161,
+          "until": 0.644,
+          "x": 45,
+          "y": 16,
+          "width": 655
+        },
+        "speaker": "M2",
+        "actionFrames": [
+          {
+            "art": "06-speak",
+            "at": 0.3,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "07-rest",
+        "heading": "기울여 보니",
+        "visual": "무언 오버헤드 옆틈 실험. 상자를 오른쪽이 아주 조금 낮게 기울이자 감싼 컵이 오른쪽 빈 곳으로 미끄러져 옆 벽에 닿아 툭. 오른쪽이 내려감.",
+        "actionFrames": [
+          {
+            "art": "07-speak",
+            "at": 0.24,
+            "cut": true
+          },
+          {
+            "art": "07-slide-1",
+            "at": 0.256,
+            "cut": true
+          },
+          {
+            "art": "07-slide-2",
+            "at": 0.276,
+            "cut": true
+          },
+          {
+            "art": "07-slide-3",
+            "at": 0.3,
+            "cut": true
+          },
+          {
+            "art": "07-slide-4",
+            "at": 0.329,
+            "cut": true
+          },
+          {
+            "art": "07-after",
+            "at": 0.36,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "box-slide-tap.flac",
+            "at": 1.18
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "08-rest",
+        "heading": "위에 있던 종이",
+        "visual": "서진 오른쪽. 위에서 걷었던 종이를 손으로 구기는 행동. 다른 물건 추가 없음.",
+        "voice": "위에 얹었던 거, 옆으로 옮겨 볼게.",
+        "caption": "위에 얹었던 거,\n옆으로 옮겨 볼게.",
+        "recording": "08-seojin.flac",
+        "voiceLead": 0.6,
+        "balloon": {
+          "tail": "right",
+          "from": 0.123,
+          "until": 0.65,
+          "x": 24,
+          "y": 33,
+          "width": 468,
+          "beats": [
+            {
+              "text": "위에 얹었던 거,",
+              "from": 0.123,
+              "until": 0.36
+            },
+            {
+              "text": "옆으로 옮겨 볼게.",
+              "from": 0.36,
+              "until": 0.65
+            }
+          ]
+        },
+        "speaker": "F2",
+        "actionFrames": [
+          {
+            "art": "08-speak",
+            "at": 0.123,
+            "cut": true
+          },
+          {
+            "art": "08-after",
+            "at": 0.578,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "paper-crumple.flac",
+            "at": 0.65
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "09-rest",
+        "heading": "옆에 채운 종이",
+        "visual": "무언 클로즈업, 상자를 평평하게 하고 컵을 가운데 놓은 다음 구긴 종이를 컵과 오른쪽 벽 사이 빈 홈에 끼움. 손이 떠나고 채워진 옆 홈 확인.",
+        "actionFrames": [
+          {
+            "art": "09-speak",
+            "at": 0.36,
+            "cut": true
+          },
+          {
+            "art": "09-after",
+            "at": 0.68,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "paper-pack.flac",
+            "at": 1.15
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "10-rest",
+        "heading": "두 번째 기울이기",
+        "visual": "준 왼쪽, 같은 방향으로 가볍게 기울여도 완충포 속 컵이 제자리에 있음. 상자 안에서 툭 소리 없음. 이야기에서 보내기 전 마지막 행동.",
+        "voice": "이번엔 조용하네.",
+        "caption": "이번엔 조용하네.",
+        "recording": "10-jun.flac",
+        "voiceLead": 2.17,
+        "balloon": {
+          "tail": "left",
+          "from": 0.475,
+          "until": 0.764,
+          "x": 63,
+          "y": 10,
+          "width": 565
+        },
+        "speaker": "M2",
+        "actionFrames": [
+          {
+            "art": "10-retest-flat",
+            "at": 0.18,
+            "cut": true
+          },
+          {
+            "art": "10-retest-tilted",
+            "at": 0.26,
+            "cut": true
+          },
+          {
+            "art": "10-speak",
+            "at": 0.475,
+            "cut": true
+          },
+          {
+            "art": "10-after",
+            "at": 0.692,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "box-tilt-quiet.flac",
+            "at": 1.18
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "11-rest",
+        "heading": "이틀 뒤에 도착한 사진",
+        "visual": "이틀 뒤. 할머니 손이 온전한 파란 손잡이를 잡은 채 유자차가 담긴 컵을 보여 주는 사진, 준 화면 밖 왼쪽. 자막은 별도, 폰 전체 사진과 이틀 뒤 표시를 편집.",
+        "voice": "할머니가 벌써 써 보셨네.",
+        "caption": "할머니가 벌써 써 보셨네.",
+        "recording": "11-jun.flac",
+        "voiceLead": 1.1,
+        "balloon": {
+          "tail": "left",
+          "from": 0.227,
+          "until": 0.616,
+          "x": 56,
+          "y": 44,
+          "width": 725
+        },
+        "speaker": "M2",
+        "actionFrames": [
+          {
+            "art": "11-speak",
+            "at": 0.227,
+            "cut": true
+          },
+          {
+            "art": "11-after",
+            "at": 0.64,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "phone-alert.flac",
+            "at": 0.52
+          }
+        ],
+        "timeLabel": "이틀 뒤"
+      },
+      {
+        "seconds": 6,
+        "art": "12-rest",
+        "heading": "손잡이부터",
+        "visual": "서진 오른쪽이 사진을 확대하고 휴대폰 너머 동생에게 웃는다. 듣는 왼쪽 준 입 닫힘. 마지막 웹 카드.",
+        "voice": "난 손잡이부터 확대했어.",
+        "caption": "난 손잡이부터\n확대했어.",
+        "recording": "12-seojin.flac",
+        "voiceLead": 0.72,
+        "balloon": {
+          "tail": "right",
+          "from": 0.1375,
+          "until": 0.41667,
+          "x": 58,
+          "y": 13,
+          "width": 595
+        },
+        "speaker": "F2",
+        "actionFrames": [
+          {
+            "art": "12-speak",
+            "at": 0.1375,
+            "cut": true
+          },
+          {
+            "art": "12-after",
+            "at": 0.35667,
+            "cut": true
+          }
+        ],
+        "endcard": 0.54
+      }
+    ],
+    "credits": "덕담집 창작 대본, ImageGen 원화, Story Studio 편집, VoxCPM2 한국어 가상 화자, 직접 합성한 상자와 종이 효과음.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "집 안의 대화, 포장 소리와 잠깐의 침묵"
+      }
+    ]
   }
 }

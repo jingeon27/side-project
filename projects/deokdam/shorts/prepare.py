@@ -267,12 +267,16 @@ def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=Non
     )
     dialogue = ''
     if balloon := shot.get('balloon'):
-        start = shot.get('voiceLead', .12) / shot['seconds']
+        start = balloon.get('from', shot.get('voiceLead', .12) / shot['seconds'])
         after = balloon.get('until', shot.get('endcard'))
-        end = f' data-until="{float(after):g}"' if after is not None else ''
-        dialogue = (f'<div class="comic-dialogue {escape(balloon.get("tail", "down"))}" '
-                    f'data-from="{start:.4f}"{end} '
-                    f'style="{positioned(balloon)}">{escape(shot["caption"])}</div>')
+        parts = balloon.get('beats', [{'text': shot['caption'], 'from': start, 'until': after}])
+        width = f';--dialogue-max:{int(balloon["width"])}px' if 'width' in balloon else ''
+        timing = '.5f' if 'from' in balloon or 'beats' in balloon else '.4f'
+        for part in parts:
+            end = f' data-until="{float(part["until"]):g}"' if part['until'] is not None else ''
+            dialogue += (f'<div class="comic-dialogue {escape(balloon.get("tail", "down"))}" '
+                         f'data-from="{part["from"]:{timing}}"{end} '
+                         f'style="{positioned(balloon)}{width}">{escape(part["text"])}</div>')
     card = ''
     if 'endcard' in shot:
         if shot.get('compactEndcard'):
@@ -377,7 +381,7 @@ def prepare(slug, site_url, output, motion_dir=None):
             shots.append(planned)
         shutil.copyfile(SHORTS / 'boards.css', assets / 'boards.css')
         markup = ('<!doctype html><html lang="ko"><meta charset="utf-8">'
-                  '<link rel="stylesheet" href="assets/boards.css"><body>'
+                  f'<link rel="stylesheet" href="assets/boards.css"><body data-episode="{escape(slug)}">'
                   + '\n'.join(panels) + '</body></html>')
         (folder / 'boards.html').write_text(markup, encoding='utf8')
         episode = {

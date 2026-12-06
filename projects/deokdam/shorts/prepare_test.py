@@ -1,7 +1,7 @@
 from html.parser import HTMLParser
 import unittest
 
-from prepare import action_layers, expression_layers, illustrated_prop, paper_transform
+from prepare import action_layers, board, expression_layers, illustrated_prop, paper_transform
 
 
 class ExpressionFrames(HTMLParser):
@@ -176,3 +176,26 @@ class NewspaperLetteringTest(unittest.TestCase):
         self.assertIn('lettered-prop paper-note', markup)
         self.assertIn('width:800px;height:300px;transform:matrix3d(', markup)
         self.assertIn('<small>오늘의 운세</small><strong>귀를 기울이는 날</strong>', markup)
+
+
+class DialogueBeatsTest(unittest.TestCase):
+    def test_two_phrases_use_the_recording_windows_and_preserve_the_speaker_tail(self):
+        shot = {
+            'seconds': 5,
+            'voiceLead': .45,
+            'caption': '아직 멀쩡해. 뭐에 부딪힌 거지?',
+            'balloon': {
+                'x': 38, 'y': 19, 'tail': 'right', 'width': 400,
+                'beats': [
+                    {'text': '아직 멀쩡해.', 'from': .146, 'until': .358},
+                    {'text': '뭐에 부딪힌 거지?', 'from': .358, 'until': .58},
+                ],
+            },
+        }
+        still = board(shot, 'still.webp', {'title': '첫 컵'}, None, None, comic=True)
+        self.assertEqual(still.count('class="comic-dialogue right"'), 2)
+        self.assertIn('data-from="0.14600" data-until="0.358"', still)
+        self.assertIn('data-from="0.35800" data-until="0.58"', still)
+        self.assertEqual(still.count('--dialogue-max:400px'), 2)
+        self.assertIn('>아직 멀쩡해.</div>', still)
+        self.assertIn('>뭐에 부딪힌 거지?</div>', still)
