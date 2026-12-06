@@ -273,10 +273,7 @@ test('the published cello story keeps its own canonical and share image', async 
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
 
-test('the pottery parcel story has its own card and share preview before video publication', async ({
-  page,
-  request,
-}) => {
+test('the published pottery parcel story has its own card and share preview', async ({ page, request }) => {
   const url = '/cards/sangjaeseo-sori-na';
   await page.goto('/stories');
   await page.getByRole('link', { name: '누나, 상자에서 소리 나' }).click();
@@ -288,7 +285,7 @@ test('the pottery parcel story has its own card and share preview before video p
       name: '택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기',
     }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(

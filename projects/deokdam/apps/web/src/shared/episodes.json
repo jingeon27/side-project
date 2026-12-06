@@ -160,6 +160,7 @@
     "action": "택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기",
     "message": "테이프 붙이기 전에 상자를 살짝 기울여 봐. 물건이 움직인 곳에 종이를 채워 줘.",
     "alternative": "테이프를 붙이기 전에 감싼 물건이 상자 벽에서 떨어져 있는지 한 번 확인하기",
-    "image": "/images/sangjaeseo-sori-na.webp"
+    "image": "/images/sangjaeseo-sori-na.webp",
+    "youtubeVideoId": "-dcpUwNIOM8"
   }
 ]
