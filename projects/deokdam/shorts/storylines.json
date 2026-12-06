@@ -5531,5 +5531,489 @@
         "note": "해원과 단우의 대화, 종이 접는 소리와 연필 소리"
       }
     ]
+  },
+  "gimman-ssok-beotgyeosseo": {
+    "durationSeconds": 60,
+    "cover": "김만 쏙 벗겼어?",
+    "intro": "김만 쏙\n벗겼어?",
+    "theme": "cobalt",
+    "tonic": 50,
+    "layout": "comic",
+    "shots": [
+      {
+        "seconds": 5,
+        "art": "01-fortune",
+        "heading": "김만 붙어 돌아온 통",
+        "visual": "현주는 휴대폰의 오늘의 운세를 읽다가 전화기를 내려놓는다. 실기 연습을 마친 민재에게 파란 통 뚜껑에 붙은 김을 보고 묻는다.",
+        "voice": "민재야, 김만 쏙 벗겼어?",
+        "caption": "민재야, 김만 쏙 벗겼어?",
+        "voiceLead": 0.78,
+        "speaker": "F2",
+        "balloon": {
+          "x": 36,
+          "y": 17,
+          "width": 650,
+          "tail": "left",
+          "from": 0.174,
+          "until": 0.598
+        },
+        "recording": "01-hyunju.flac",
+        "actionFrames": [
+          {
+            "art": "01-rest",
+            "at": 0.16,
+            "cut": true
+          },
+          {
+            "art": "01-speak",
+            "at": 0.174,
+            "cut": true
+          },
+          {
+            "art": "01-after",
+            "at": 0.541,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "lunch-box-click.flac",
+            "at": 0.32
+          }
+        ],
+        "titleUntil": 0.151,
+        "prop": {
+          "kind": "phone-note",
+          "label": "오늘의 운세",
+          "value": "",
+          "frames": [
+            {
+              "at": 0,
+              "until": 0.16,
+              "corners": [
+                [31, 29.5],
+                [56, 30],
+                [46.5, 49.8],
+                [21.5, 49.5]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "02-rest",
+        "heading": "파란 뚜껑 안쪽",
+        "visual": "민재가 파란 도시락 통을 열어 눅눅한 김과 그 위의 흰 밥풀을 보여 준다.",
+        "voice": "뚜껑 열었더니, 김이 따라왔어.",
+        "caption": "뚜껑 열었더니,\n김이 따라왔어.",
+        "voiceLead": 0.57,
+        "speaker": "M2",
+        "balloon": {
+          "x": 27,
+          "y": 84,
+          "width": 510,
+          "tail": "offscreen-right",
+          "from": 0.112,
+          "until": 0.47
+        },
+        "recording": "02-minjae.flac",
+        "actionFrames": [
+          {
+            "art": "02-speak",
+            "at": 0.12,
+            "cut": true
+          },
+          {
+            "art": "02-after",
+            "at": 0.53,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "03-rest",
+        "heading": "실기 연습 뒤",
+        "visual": "현주는 연습이 끝날 때까지 맨밥만 먹었는지 걱정스럽게 묻는다.",
+        "voice": "실기 연습 끝날 때까지 맨밥만 먹었어?",
+        "caption": "실기 연습 끝날 때까지\n맨밥만 먹었어?",
+        "voiceLead": 0.6,
+        "speaker": "F2",
+        "balloon": {
+          "x": 41,
+          "y": 12,
+          "width": 605,
+          "tail": "left",
+          "from": 0.138,
+          "until": 0.58
+        },
+        "recording": "03-hyunju.flac",
+        "actionFrames": [
+          {
+            "art": "03-speak",
+            "at": 0.138,
+            "cut": true
+          },
+          {
+            "art": "03-after",
+            "at": 0.523,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "04-rest",
+        "heading": "집에서 먹던 한입",
+        "visual": "민재는 집에서 막 감싼 주먹밥을 깨물었을 때 나던 바삭 소리를 떠올린다.",
+        "voice": "집에선 한입 베면 바삭 소리 났잖아.",
+        "caption": "집에선 한입 베면\n바삭 소리 났잖아.",
+        "voiceLead": 0.56,
+        "speaker": "M2",
+        "balloon": {
+          "x": 70,
+          "y": 51,
+          "width": 565,
+          "tail": "up",
+          "from": 0.158,
+          "until": 0.568
+        },
+        "recording": "04-minjae.flac",
+        "actionFrames": [
+          {
+            "art": "04-speak",
+            "at": 0.158,
+            "cut": true
+          },
+          {
+            "art": "04-after",
+            "at": 0.511,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "05-rest",
+        "heading": "김 두 장",
+        "visual": "엄마가 새로 빚은 동그란 주먹밥 옆에 마른 김을 들고 내일은 두 장을 감아 주겠다고 제안한다.",
+        "voice": "그럼 내일은 두 장 감아 줄까?",
+        "caption": "그럼 내일은\n두 장 감아 줄까?",
+        "voiceLead": 0.65,
+        "speaker": "F2",
+        "balloon": {
+          "x": 44,
+          "y": 12,
+          "width": 610,
+          "tail": "left",
+          "from": 0.138,
+          "until": 0.614
+        },
+        "recording": "05-hyunju.flac",
+        "actionFrames": [
+          {
+            "art": "05-speak",
+            "at": 0.138,
+            "cut": true
+          },
+          {
+            "art": "05-after",
+            "at": 0.557,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "06-rest",
+        "heading": "한 장만",
+        "visual": "민재는 현주의 손을 멈추고 마른 김 한 장을 건네 달라고 한다.",
+        "voice": "잠깐. 한 장만 나 줘 봐.",
+        "caption": "잠깐. 한 장만 나 줘 봐.",
+        "voiceLead": 0.55,
+        "speaker": "M2",
+        "balloon": {
+          "x": 59,
+          "y": 13,
+          "width": 645,
+          "tail": "right",
+          "from": 0.138,
+          "until": 0.496,
+          "beats": [
+            {
+              "text": "잠깐.",
+              "from": 0.138,
+              "until": 0.218
+            },
+            {
+              "text": "한 장만 나 줘 봐.",
+              "from": 0.218,
+              "until": 0.496
+            }
+          ]
+        },
+        "recording": "06-minjae.flac",
+        "actionFrames": [
+          {
+            "art": "06-speak",
+            "at": 0.138,
+            "cut": true
+          },
+          {
+            "art": "06-after",
+            "at": 0.439,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "07-rest",
+        "heading": "처지는 김과 똑 갈라지는 김",
+        "visual": "한 차례 젖은 김을 들어 보이자 아래로 축 늘어진다. 마른 김은 양쪽을 잡고 가볍게 꺾자 똑 갈라진다.",
+        "actionFrames": [],
+        "effects": [
+          {
+            "file": "seaweed-wet-fold.flac",
+            "at": 0.7
+          },
+          {
+            "file": "seaweed-dry-snap.flac",
+            "at": 2.37
+          }
+        ],
+        "motion": {
+          "trimEnd": 5,
+          "duration": 5,
+          "ratio": "9:16",
+          "seed": 120710,
+          "tiling": false,
+          "prompt": "젖은 김이 축 처진 뒤 마른 김이 똑 하고 갈라진다."
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "08-rest",
+        "heading": "작은 노란 통",
+        "visual": "현주는 실기장에 가서 민재가 직접 감쌀 수 있도록 노란 작은 통을 건넨다.",
+        "voice": "아, 감는 건 네가 해야겠다.",
+        "caption": "아, 감는 건\n네가 해야겠다.",
+        "voiceLead": 0.62,
+        "speaker": "F2",
+        "balloon": {
+          "x": 46,
+          "y": 13,
+          "width": 650,
+          "tail": "left",
+          "from": 0.124,
+          "until": 0.632
+        },
+        "recording": "08-hyunju.flac",
+        "actionFrames": [
+          {
+            "art": "08-speak",
+            "at": 0.124,
+            "cut": true
+          },
+          {
+            "art": "08-after",
+            "at": 0.575,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "09-rest",
+        "heading": "두 통에 따로",
+        "visual": "민재는 마른 김을 작은 노란 정사각 통에 담고 맨 주먹밥은 긴 파란 통에 담는다.",
+        "voice": "김은 여기. 밥은 원래 통.",
+        "caption": "김은 여기. 밥은 원래 통.",
+        "voiceLead": 0.67,
+        "speaker": "M2",
+        "balloon": {
+          "x": 69,
+          "y": 13,
+          "width": 600,
+          "tail": "right",
+          "from": 0.152,
+          "until": 0.662,
+          "beats": [
+            {
+              "text": "김은 여기.",
+              "from": 0.152,
+              "until": 0.316
+            },
+            {
+              "text": "밥은 원래 통.",
+              "from": 0.316,
+              "until": 0.662
+            }
+          ]
+        },
+        "recording": "09-minjae.flac",
+        "actionFrames": [
+          {
+            "art": "09-yellow-talk",
+            "at": 0.152,
+            "cut": true
+          },
+          {
+            "art": "09-speak",
+            "at": 0.316,
+            "cut": true
+          },
+          {
+            "art": "09-after",
+            "at": 0.605,
+            "cut": true
+          },
+          {
+            "art": "09-tin-proof",
+            "at": 0.646,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "10-rest",
+        "heading": "다음 날, 쉬는 시간",
+        "visual": "실기장 휴게실에서 민재가 두 통을 열어 마른 김 한 장을 꺼내고, 먹기 직전에 둥근 주먹밥 아랫반을 감싼다.",
+        "actionFrames": [],
+        "effects": [
+          {
+            "file": "seaweed-wrap.flac",
+            "at": 2.03
+          }
+        ],
+        "timeLabel": "다음 날, 쉬는 시간",
+        "motion": {
+          "trimEnd": 5,
+          "duration": 5,
+          "ratio": "9:16",
+          "seed": 120710,
+          "tiling": false,
+          "prompt": "노란 통에서 꺼낸 마른 김 한 장을 흰 주먹밥 아래쪽에 감싼다."
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "11-rest",
+        "heading": "엄마에게 보낸 한입",
+        "visual": "민재는 휴대폰에 대고 말한 뒤 주먹밥을 한입 조용히 베어 문다. 바삭 소리가 나고 음성 메시지가 전송된다.",
+        "voice": "엄마, 소리 들어 봐.",
+        "caption": "엄마, 소리 들어 봐.",
+        "voiceLead": 0.58,
+        "speaker": "M2",
+        "balloon": {
+          "x": 52,
+          "y": 11,
+          "width": 560,
+          "tail": "down",
+          "from": 0.118,
+          "until": 0.486
+        },
+        "recording": "11-minjae.flac",
+        "actionFrames": [
+          {
+            "art": "11-speak",
+            "at": 0.118,
+            "cut": true
+          },
+          {
+            "art": "11-after",
+            "at": 0.429,
+            "cut": true
+          },
+          {
+            "art": "11-contact-rest",
+            "at": 0.434,
+            "cut": true
+          },
+          {
+            "art": "11-contact-speak",
+            "at": 0.478,
+            "cut": true
+          },
+          {
+            "art": "11-contact-after",
+            "at": 0.548,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "seaweed-bite.flac",
+            "at": 2.335
+          }
+        ],
+        "insert": {
+          "kind": "sent-note",
+          "text": "음성 메시지 보냄",
+          "from": 0.76
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "12-rest",
+        "heading": "집에서도 들리는 소리",
+        "visual": "현주는 집에서 휴대폰으로 같은 바삭 소리를 듣고 웃으며 답장한다. 끝에 웹 카드의 행동과 쇼츠 모아보기 안내가 뜬다.",
+        "voice": "아이고. 우리 집까지 들린다.",
+        "caption": "아이고. 우리 집까지 들린다.",
+        "voiceLead": 0.88,
+        "speaker": "F2",
+        "balloon": {
+          "x": 56,
+          "y": 12,
+          "width": 570,
+          "tail": "left",
+          "from": 0.18,
+          "until": 0.6,
+          "beats": [
+            {
+              "text": "아이고.",
+              "from": 0.18,
+              "until": 0.304
+            },
+            {
+              "text": "우리 집까지 들린다.",
+              "from": 0.304,
+              "until": 0.6
+            }
+          ]
+        },
+        "recording": "12-hyunju.flac",
+        "actionFrames": [
+          {
+            "art": "12-speak",
+            "at": 0.18,
+            "cut": true
+          },
+          {
+            "art": "12-after",
+            "at": 0.571,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "phone-seaweed-bite.flac",
+            "at": 0.3
+          }
+        ],
+        "endcard": 0.6,
+        "endcardLabel": "덕담집 · 쇼츠 모아보기"
+      }
+    ],
+    "credits": "덕담집 창작 대본, ImageGen 원화, Story Studio 편집, VoxCPM2 한국어 가상 화자, 직접 합성한 통과 김, 한입 효과음.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "현주와 민재의 대화, 김이 갈라지는 소리와 바삭한 한입"
+      }
+    ]
   }
 }

@@ -1,0 +1,16 @@
+{
+  "slug": "gimman-ssok-beotgyeosseo",
+  "durationSeconds": 60,
+  "fps": 30,
+  "masterSha256": "60312c2624bd3148021959687847c3352cbef85ab72c49256a08d8644ee0894c",
+  "motionSha256": {
+    "07.mp4": "88ed22b71d17ddb8f019e91530f5bdc59ee00147b8ee9a56066276465e093234",
+    "10.mp4": "8fdabbca107affff477416521790c1f57e36001ab3e42cca9bf323e2d084a552"
+  },
+  "contactArtSha256": {
+    "gimman-ssok-beotgyeosseo-11-contact-after.webp": "237e4ea72eef666be8e7f430358b11f7a09be9ebe32e0d7cd2543441953d5722",
+    "gimman-ssok-beotgyeosseo-11-contact-rest.webp": "8ac0ecffaceb1964cde6bd2db9d2794bff98cbbfca327d22fae1b3ac685e9d3d",
+    "gimman-ssok-beotgyeosseo-11-contact-speak.webp": "7a525ffd5a97c502cbf9aa3e79bc6495bbb31b433fbf89afb2d2c7e46d53ed72"
+  },
+  "contactCut": 11
+}

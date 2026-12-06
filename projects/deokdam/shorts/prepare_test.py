@@ -120,6 +120,21 @@ class NightMarketMapTest(unittest.TestCase):
 
 
 class PhonePanelTest(unittest.TestCase):
+    def test_voice_note_transitions_keep_the_phone_position_and_sound_state(self):
+        corners = [[25, 31], [75, 32], [74, 72], [26, 71]]
+        state = {'kind': 'voice-note', 'frames': [
+            {'state': 'recording', 'corners': corners, 'at': .08, 'until': .42},
+            {'state': 'sent', 'corners': corners, 'at': .42, 'until': .85},
+        ]}
+        markup = illustrated_prop(state)
+        self.assertIn('voice-note recording" data-from="0.08" data-until="0.42"', markup)
+        self.assertIn('voice-note sent" data-from="0.42" data-until="0.85"', markup)
+        self.assertIn('<small>음성 메시지 보냄</small>', markup)
+        self.assertEqual(markup.count(paper_transform(corners, 270, 540)), 2)
+        state['frames'][0]['until'] = .03
+        with self.assertRaisesRegex(ValueError, '컷 안에 지정'):
+            illustrated_prop(state)
+
     def test_the_panel_background_follows_its_own_timing(self):
         markup = illustrated_prop({
             'kind': 'microphone', 'x': 50, 'y': 68, 'width': 60, 'at': .08, 'until': .37,
