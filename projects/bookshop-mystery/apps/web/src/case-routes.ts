@@ -6,6 +6,7 @@ export const returnedKeyPath = '/cases/returned-key/';
 export const musicRollPath = '/cases/music-roll/';
 export const lastProjectionPath = '/cases/last-projection/';
 export const greenhouseShadowPath = '/cases/greenhouse-shadow/';
+export const workshopScalePath = '/cases/workshop-scale/';
 export const wetMapPath = '/cases/wet-map/';
 
 const navigationEvent = 'dawn:case-navigation';
