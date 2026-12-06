@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
-from .timing import DEFAULT_SECONDS
+from .timing import DEFAULT_SECONDS, FPS
 from .voice import CONVERSATION_VOICES, SPEAKERS, speaker_for
 
 DAILY_TARGET = 2
@@ -88,14 +88,21 @@ def read_episode(folder, *, original=False):
         raise ValueError('등록된 진행자 음성을 선택하세요.')
     if not isinstance(shots, list) or not 1 <= len(shots) <= 12:
         raise ValueError('1~12개의 컷을 지정하세요.')
+    cut_frames = []
     for shot in shots:
         require_text(shot, ['head', 'visual'])
         if not original or 'credit' in shot:
             require_text(shot, ['credit'])
         if not original or {'voice', 'caption', 'recording', 'speaker', 'voiceTake', 'voiceLead'} & shot.keys():
             require_text(shot, ['voice', 'caption'])
-        if type(shot.get('seconds')) is not int or shot['seconds'] < 1:
-            raise ValueError('컷의 seconds는 양의 정수입니다.')
+        length = shot.get('seconds')
+        valid_types = (int, float) if original else (int,)
+        if type(length) not in valid_types or not 1 <= length <= seconds:
+            raise ValueError('컷의 seconds는 1초 이상이며 영상 전체 길이를 넘을 수 없습니다.')
+        frames = round(length * FPS)
+        if not math.isclose(length * FPS, frames, rel_tol=0, abs_tol=1e-8):
+            raise ValueError(f'컷의 seconds는 {FPS}fps의 프레임 경계에 맞아야 합니다.')
+        cut_frames.append(frames)
         if 'voiceLead' in shot and not (type(shot['voiceLead']) in (int, float)
                                         and 0 <= shot['voiceLead'] < shot['seconds']):
             raise ValueError('voiceLead는 컷 안에서 대사를 시작하는 초입니다.')
@@ -153,7 +160,7 @@ def read_episode(folder, *, original=False):
                     raise ValueError('cover 영상의 focus에는 0~1 사이 가로와 세로 위치를 적으세요.')
             if 'trimEnd' in media and not (type(media['trimEnd']) in (int, float) and 0 < media['trimEnd'] <= 30):
                 raise ValueError('trimEnd는 0초보다 크고 30초 이하여야 합니다.')
-    if sum(shot['seconds'] for shot in shots) != seconds:
+    if sum(cut_frames) != seconds * FPS:
         raise ValueError(f'컷 길이의 합이 {seconds}초여야 합니다.')
     if type(episode.get('tonic')) is not int or not 36 <= episode['tonic'] <= 72:
         raise ValueError('tonic은 36~72 사이의 MIDI 음 번호입니다.')

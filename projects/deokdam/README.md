@@ -27,6 +27,7 @@ yarn workspace @side/deokdam dev
 
 | 회차 (편성 KST)  | 웹 카드                                                                               | 공개 영상                                             | 실제 공개 (KST)  | 오늘의 덕                                                             |
 | ---------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- | --------------------------------------------------------------------- |
+| 2026-12-06 21:00 | [첫 장에 고래가 나와](https://deokdam.bambyul.com/cards/cheot-jange-gorae)            | YouTube Studio 예약 (21:00)                           | 공개 확인 전     | 빈 종이를 먼저 접어 쪽번호를 쓰고, 펼친 모양대로 그림을 놓기          |
 | 2026-12-03 21:00 | [누나, 상자에서 소리 나](https://deokdam.bambyul.com/cards/sangjaeseo-sori-na)        | [YouTube](https://www.youtube.com/shorts/-dcpUwNIOM8) | 2026-12-06 14:00 | 택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기 |
 | 2026-12-03 09:00 | [엄마, 아직 활 안 내렸어](https://deokdam.bambyul.com/cards/ajik-hwal-an-naeryeosseo) | [YouTube](https://www.youtube.com/shorts/6aAYKxKk-DI) | 2026-12-03 09:00 | 연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기                   |
 | 2026-12-02 21:00 | [여기 줄 서신 거예요?](https://deokdam.bambyul.com/cards/jul-seosin-geoyeyo)          | [YouTube](https://www.youtube.com/shorts/2M9P5Oe1w9U) | 2026-12-02 21:23 | 행사 명찰 양쪽에 역할을 쓰고, 목에 걸어 읽히는지 확인하기             |
@@ -37,6 +38,12 @@ yarn workspace @side/deokdam dev
 | 2026-11-30 09:00 | [녹음에 아빠만 나왔다](https://deokdam.bambyul.com/cards/nogeume-appaman)             | [YouTube](https://www.youtube.com/shorts/utqPGBX2NFY) | 2026-11-30 20:48 | 화상 면접 전, 사용할 마이크로 내 이름을 녹음해 다시 듣기              |
 | 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun)           | [YouTube](https://www.youtube.com/shorts/hvN_Th7sUt4) | 2026-11-29       | 수험표에 나온 입구를 지도에 도착점으로 저장하기                       |
 | 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)                   | [YouTube](https://www.youtube.com/shorts/3qv8l5sMaEI) | 2026-11-29       | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기             |
+
+<!-- shorts-live-status:start -->
+
+12월 6일 저녁과 12월 3일 저녁 웹 카드는 운영 서버 반영 대기입니다. 12월 3일 오전 카드는 열리며 회차 플레이어는 반영 대기입니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
+
+<!-- shorts-live-status:end -->
 
 검수가 끝난 `short.mp4`, `cover.jpg`, `captions.srt`, `publish.md`는 `projects/deokdam/.data/shorts/daily/YYYY-MM-DD/0900/`나 같은 날짜의 `2100/`에 저장한다. 네 파일이 준비되면 `complete.json`에 날짜, 시간대, 회차 시각, 회차, 파일 경로, 검증용 해시, 형식(`webtoon`), 길이(`60`)를 기록한다. 같은 날짜의 오전과 저녁은 독립적으로 관리하고, 해당 시각의 완료본이 있으면 재사용한다.
 
@@ -53,12 +60,18 @@ yarn workspace @side/deokdam dev
 코드, 원화와 컷 편집표가 준비되면 저장소 루트에서 웹을 실행하고 아래 순서로 다시 제작할 수 있다. `PYTHON`은 [Story Studio 로컬 영상 환경](../story-studio/apps/engine/README.md)의 가상환경 Python을 가리킨다. 기존 모델 폴더는 `STORY_STUDIO_DATA_DIR`로 지정한다.
 
 ```sh
-episode=sangjaeseo-sori-na
+episode=cheot-jange-gorae
 export STORY_STUDIO_DATA_DIR="$PWD/projects/deokdam/.data/studio-runtime"
 export SHORTS_HOME="$PWD/projects/deokdam/.data/shorts"
 mkdir -p "$SHORTS_HOME"
 take=$(mktemp -d "$SHORTS_HOME/render.XXXXXXXX")
-"$PYTHON" projects/deokdam/shorts/prepare.py "$episode" --site http://127.0.0.1:3460 --output "$take/input"
+motion="$SHORTS_HOME/daily/2026-12-06/source-2100/movement"
+if [ ! -s "$motion/08.mp4" ]; then
+  motion="$take/motion"
+  "$PYTHON" projects/deokdam/shorts/animate.py "$episode" --output "$motion"
+fi
+"$PYTHON" projects/deokdam/shorts/prepare.py "$episode" --site http://127.0.0.1:3460 \
+  --motion-dir "$motion" --output "$take/input"
 projects/story-studio/shorts render-story "$take/input" "$take/export"
 cover="projects/deokdam/shorts/art/${episode}-cover.jpg"
 captions="projects/deokdam/shorts/captions/${episode}.srt"
@@ -66,6 +79,8 @@ if [ -f "$cover" ]; then cp "$cover" "$take/export/cover.jpg"; fi
 if [ -f "$captions" ]; then { cat "$captions"; printf '\n'; } > "$take/export/captions.srt"; fi
 projects/story-studio/shorts verify "$take/export/short.mp4" --seconds 60
 ```
+
+〈첫 장에 고래가 나와〉는 8번 컷에서 검수한 종이 접기 모션을 사용한다. [게시용 한국어 자막](shorts/captions/cheot-jange-gorae.srt)과 전용 표지도 보관한다.
 
 〈누나, 상자에서 소리 나〉는 컵과 종이가 움직이는 원화를 순서대로 보여준다. 발화 길이에 맞춰 나눈 [게시용 한국어 자막](shorts/captions/sangjaeseo-sori-na.srt)과 전용 표지를 함께 보관한다. 〈엄마, 아직 활 안 내렸어〉처럼 Wan으로 만든 동작 영상이 있는 회차는 `animate.py "$episode" --output "$take/motion"`을 실행한 뒤 `prepare.py`에 `--motion-dir "$take/motion"`을 추가한다. 검수한 모션을 보관했다면 그 폴더를 사용한다.
 

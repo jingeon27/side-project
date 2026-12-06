@@ -286,9 +286,11 @@ def board(shot, artwork, card_data, intro, clip, comic=False, expression_art=Non
                     '<strong>오늘의 덕</strong>'
                     f'<div>{escape(card_data["action"])}</div><small>프로필에서 회차 카드 열기</small></aside>')
         else:
+            destination = (f'<span>{escape(shot["endcardLabel"])}</span>' if 'endcardLabel' in shot else
+                           f'〈{escape(title)}〉 <span>프로필에서 열기</span>')
             card = (f'<aside class="card-link" data-from="{float(shot["endcard"])}">'
                     '<img class="card-image" src="assets/web-card.png" alt="">'
-                    f'<div class="card-destination">〈{escape(title)}〉 <span>프로필에서 열기</span></div></aside>')
+                    f'<div class="card-destination">{destination}</div></aside>')
     layout = ' comic' if comic else ''
     return f'''<section class="shot{layout}" data-shot{transparent}{appearance}>
 {picture}{action}{expressions}<div class="shade"></div>

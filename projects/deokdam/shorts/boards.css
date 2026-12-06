@@ -800,3 +800,37 @@ body[data-episode='sangjaeseo-sori-na'] .card-destination span {
   font-size: 27px;
   margin-top: 8px;
 }
+
+body[data-episode='cheot-jange-gorae'] .comic .intro {
+  top: 191px;
+  left: 71px;
+  right: 98px;
+  font-size: 102px;
+}
+body[data-episode='cheot-jange-gorae'] .comic-dialogue,
+body[data-episode='cheot-jange-gorae'] .comic:first-child .comic-dialogue {
+  max-width: var(--dialogue-max, 556px);
+  font-size: 52px;
+}
+body[data-episode='cheot-jange-gorae'] .card-link {
+  right: 146px;
+  left: 64px;
+  bottom: 294px;
+  border: 4px solid #17283b;
+  box-shadow: 9px 10px #121a2b36;
+}
+body[data-episode='cheot-jange-gorae'] .card-image {
+  height: auto;
+  max-height: 580px;
+  object-fit: contain;
+}
+body[data-episode='cheot-jange-gorae'] .card-destination {
+  display: block;
+  padding: 16px 19px;
+  font-size: 31px;
+}
+body[data-episode='cheot-jange-gorae'] .card-destination span {
+  display: block;
+  font-size: 38px;
+  margin-top: 0;
+}

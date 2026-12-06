@@ -296,3 +296,29 @@ test('the published pottery parcel story has its own card and share preview', as
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the folded whale story shows the correct outside pages and independent share image', async ({
+  page,
+  request,
+}) => {
+  const url = '/cards/cheot-jange-gorae';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '첫 장에 고래가 나와' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '첫 장에 고래가 나와', level: 1 })).toBeVisible();
+  await expect(page.getByText(/바깥면 왼쪽이 4쪽, 오른쪽이 1쪽/)).toBeVisible();
+  await expect(page.getByText(/아까 지나친 물결을 짚었어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '빈 종이를 먼저 접어 쪽번호를 쓰고, 펼친 모양대로 그림을 놓기' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    siteOrigin + '/images/cards/cheot-jange-gorae.jpg',
+  );
+  const preview = await request.get('/images/cards/cheot-jange-gorae.jpg');
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
