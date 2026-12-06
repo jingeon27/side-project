@@ -5052,5 +5052,484 @@
         "note": "집 안의 대화, 포장 소리와 잠깐의 침묵"
       }
     ]
+  },
+  "cheot-jange-gorae": {
+    "durationSeconds": 60,
+    "cover": "첫 장에 고래가 나와",
+    "intro": "첫 장에\n고래가 나와",
+    "theme": "cobalt",
+    "tonic": 50,
+    "layout": "comic",
+    "shots": [
+      {
+        "seconds": 5,
+        "art": "01-rest",
+        "heading": "고래가 찍힌 첫 장",
+        "visual": "노란 후드의 단우가 잘못 접힌 그림책에서 고래 등 위의 노란 배를 보고 해원 이모에게 말을 건다.",
+        "voice": "이모, 나 벌써 고래 봤어.",
+        "caption": "이모, 나 벌써\n고래 봤어.",
+        "voiceLead": 0.58,
+        "speaker": "M2",
+        "balloon": {
+          "x": 65,
+          "y": 27,
+          "width": 615,
+          "tail": "left",
+          "from": 0.12,
+          "until": 0.608
+        },
+        "recording": "01-danu.flac",
+        "actionFrames": [
+          {
+            "art": "01-speak",
+            "at": 0.12,
+            "cut": true
+          },
+          {
+            "art": "01-after",
+            "at": 0.551,
+            "cut": true
+          }
+        ],
+        "titleUntil": 0.147
+      },
+      {
+        "seconds": 5,
+        "art": "02-rest",
+        "heading": "10분 전",
+        "visual": "해원은 오늘 운세를 잠깐 떠올리고 찾아온 단우를 반긴다.",
+        "voice": "오늘 운세엔 손님 온다더니. 너였네?",
+        "caption": "오늘 운세엔 손님\n온다더니. 너였네?",
+        "voiceLead": 0.65,
+        "speaker": "F2",
+        "balloon": {
+          "x": 62,
+          "y": 12,
+          "width": 590,
+          "tail": "right",
+          "from": 0.134,
+          "until": 0.772,
+          "beats": [
+            {
+              "text": "오늘 운세엔 손님\n온다더니.",
+              "from": 0.134,
+              "until": 0.566
+            },
+            {
+              "text": "너였네?",
+              "from": 0.566,
+              "until": 0.772
+            }
+          ]
+        },
+        "recording": "02-haewon.flac",
+        "actionFrames": [
+          {
+            "art": "02-speak",
+            "at": 0.134,
+            "cut": true
+          },
+          {
+            "art": "02-after",
+            "at": 0.715,
+            "cut": true
+          }
+        ],
+        "timeLabel": "10분 전"
+      },
+      {
+        "seconds": 5,
+        "art": "03-rest",
+        "heading": "첫 독자",
+        "visual": "내일 출판사에 가져갈 그림책을 해원이 단우에게 먼저 읽어 달라고 건넨다.",
+        "voice": "내일 출판사에 가져갈 건데, 네가 먼저 봐 줄래?",
+        "caption": "내일 출판사에 가져갈 건데,\n네가 먼저 봐 줄래?",
+        "voiceLead": 0.64,
+        "speaker": "F2",
+        "balloon": {
+          "x": 62,
+          "y": 14,
+          "width": 600,
+          "tail": "right",
+          "from": 0.13,
+          "until": 0.896,
+          "beats": [
+            {
+              "text": "내일 출판사에\n가져갈 건데,",
+              "from": 0.13,
+              "until": 0.576
+            },
+            {
+              "text": "네가 먼저 봐 줄래?",
+              "from": 0.576,
+              "until": 0.896
+            }
+          ]
+        },
+        "recording": "03-haewon.flac",
+        "actionFrames": [
+          {
+            "art": "03-speak",
+            "at": 0.13,
+            "cut": true
+          },
+          {
+            "art": "03-after",
+            "at": 0.839,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 4.5,
+        "art": "04-rest",
+        "heading": "등 위의 배",
+        "visual": "단우가 잘못된 앞표지에서 노란 배와 고래의 등을 가리킨다.",
+        "voice": "노란 배가 고래 등에 있잖아.",
+        "caption": "노란 배가\n고래 등에 있잖아.",
+        "voiceLead": 0.55,
+        "speaker": "M2",
+        "balloon": {
+          "x": 56,
+          "y": 17,
+          "width": 600,
+          "tail": "offscreen-left",
+          "from": 0.12444,
+          "until": 0.51333
+        },
+        "recording": "04-danu.flac",
+        "actionFrames": [
+          {
+            "art": "04-speak",
+            "at": 0.12444,
+            "cut": true
+          },
+          {
+            "art": "04-after",
+            "at": 0.45,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "05-rest",
+        "heading": "끝에서 알려 주려고",
+        "visual": "해원은 마지막 장의 그림이 앞표지에 와 있는 것을 알아차린다.",
+        "voice": "그건 맨 끝에서 알게 하고 싶었는데.",
+        "caption": "그건 맨 끝에서\n알게 하고 싶었는데.",
+        "voiceLead": 0.68,
+        "speaker": "F2",
+        "balloon": {
+          "x": 53,
+          "y": 8.7,
+          "width": 590,
+          "tail": "right",
+          "from": 0.152,
+          "until": 0.704
+        },
+        "recording": "05-haewon.flac",
+        "actionFrames": [
+          {
+            "art": "05-speak",
+            "at": 0.152,
+            "cut": true
+          },
+          {
+            "art": "05-after",
+            "at": 0.647,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5.5,
+        "art": "06-rest",
+        "heading": "왼쪽에 배",
+        "visual": "잘못된 펼침에서 왼쪽은 노란 배, 오른쪽은 고래다. 펼친 종이를 다시 접으면 오른쪽이 앞으로 돌아온다.",
+        "voice": "펴 놓으면 배가 먼저네?",
+        "caption": "펴 놓으면 배가 먼저네?",
+        "voiceLead": 1.26,
+        "speaker": "M2",
+        "balloon": {
+          "x": 55,
+          "y": 26,
+          "width": 590,
+          "tail": "offscreen-left",
+          "from": 0.23273,
+          "until": 0.64182
+        },
+        "recording": "06-danu.flac",
+        "actionFrames": [
+          {
+            "art": "06-speak",
+            "at": 0.1,
+            "cut": true
+          },
+          {
+            "art": "06-after",
+            "at": 0.22,
+            "cut": true
+          },
+          {
+            "art": "06-speak",
+            "at": 0.82,
+            "cut": true
+          },
+          {
+            "art": "06-rest",
+            "at": 0.93,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "paper-open.flac",
+            "at": 0.36
+          },
+          {
+            "file": "paper-fold.flac",
+            "at": 4.51
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "07-rest",
+        "heading": "빈 종이로 먼저 접기",
+        "visual": "해원이 인쇄물이 없는 종이를 반으로 접어 단우와 함께 첫 장을 찾는다.",
+        "voice": "빈 종이부터 접자. 지금 보는 쪽이 첫 장.",
+        "caption": "빈 종이부터 접자.\n지금 보는 쪽이 첫 장.",
+        "voiceLead": 0.64,
+        "speaker": "F2",
+        "balloon": {
+          "x": 56,
+          "y": 10,
+          "width": 590,
+          "tail": "right",
+          "from": 0.136,
+          "until": 0.816,
+          "beats": [
+            {
+              "text": "빈 종이부터 접자.",
+              "from": 0.136,
+              "until": 0.444
+            },
+            {
+              "text": "지금 보는 쪽이 첫 장.",
+              "from": 0.444,
+              "until": 0.816
+            }
+          ]
+        },
+        "recording": "07-haewon.flac",
+        "actionFrames": [
+          {
+            "art": "07-speak",
+            "at": 0.136,
+            "cut": true
+          },
+          {
+            "art": "07-fold-talk",
+            "at": 0.444,
+            "cut": true
+          },
+          {
+            "art": "07-after",
+            "at": 0.759,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "paper-fold.flac",
+            "at": 2.04
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "08-rest",
+        "heading": "접고, 쓰고, 넘기기",
+        "visual": "빈 종이를 접은 견본에 1부터 4까지 차례로 쓴다. 1을 쓰고 펼치면 2와 3이 나온다. 다시 넘기면 4가 보인다.",
+        "actionFrames": [],
+        "effects": [
+          {
+            "file": "paper-turn.flac",
+            "at": 1.24
+          },
+          {
+            "file": "pencil-number.flac",
+            "at": 0.55
+          }
+        ],
+        "motion": {
+          "trimEnd": 5,
+          "duration": 5,
+          "ratio": "9:16",
+          "seed": 120608,
+          "tiling": false,
+          "prompt": "접은 빈 종이에 1을 쓰고, 펼쳐 2와 3을 쓴 뒤, 넘겨 뒷면 4를 쓴다."
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "09-rest",
+        "heading": "4와 1이 나란히",
+        "visual": "숫자를 적은 빈 견본의 바깥 펼침에서 왼쪽 4와 오른쪽 1, 가운데 접는 선을 확인한다.",
+        "voice": "어? 넷 옆에 하나가 있네.",
+        "caption": "어? 넷 옆에\n하나가 있네.",
+        "voiceLead": 0.56,
+        "speaker": "M2",
+        "balloon": {
+          "x": 60,
+          "y": 40,
+          "width": 630,
+          "tail": "offscreen-left",
+          "from": 0.132,
+          "until": 0.534
+        },
+        "recording": "09-danu.flac",
+        "actionFrames": [
+          {
+            "art": "09-speak",
+            "at": 0.18,
+            "cut": true
+          },
+          {
+            "art": "09-after",
+            "at": 0.67,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "10-rest",
+        "heading": "배는 오른쪽",
+        "visual": "해원은 바깥 펼침의 왼쪽에 고래를 놓고 오른쪽에 노란 배를 놓는다.",
+        "voice": "그럼 배는 여기. 고래는 맨 뒤로.",
+        "caption": "그럼 배는 여기.\n고래는 맨 뒤로.",
+        "voiceLead": 0.58,
+        "speaker": "F2",
+        "balloon": {
+          "x": 59,
+          "y": 24,
+          "width": 600,
+          "tail": "offscreen-right",
+          "from": 0.124,
+          "until": 0.69,
+          "beats": [
+            {
+              "text": "그럼 배는 여기.",
+              "from": 0.124,
+              "until": 0.376
+            },
+            {
+              "text": "고래는 맨 뒤로.",
+              "from": 0.376,
+              "until": 0.69
+            }
+          ]
+        },
+        "recording": "10-haewon.flac",
+        "actionFrames": [
+          {
+            "art": "10-speak",
+            "at": 0.15,
+            "cut": true
+          },
+          {
+            "art": "10-after",
+            "at": 0.65,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "paper-move.flac",
+            "at": 0.61
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "11-rest",
+        "heading": "그냥 넘겼던 물결",
+        "visual": "바로잡은 책에서 노란 배 아래 물결이 일렁인다. 단우는 조금 전에는 그 물결을 그냥 넘겼다고 말한다.",
+        "voice": "아깐 이 물결, 그냥 넘겼어.",
+        "caption": "아깐 이 물결,\n그냥 넘겼어.",
+        "voiceLead": 0.57,
+        "speaker": "M2",
+        "balloon": {
+          "x": 56,
+          "y": 15,
+          "width": 590,
+          "tail": "left",
+          "from": 0.108,
+          "until": 0.56
+        },
+        "recording": "11-danu.flac",
+        "actionFrames": [
+          {
+            "art": "11-speak",
+            "at": 0.108,
+            "cut": true
+          },
+          {
+            "art": "11-after",
+            "at": 0.503,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "page-lift.flac",
+            "at": 0.27
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "12-rest",
+        "heading": "배가 흔들린 이유",
+        "visual": "단우가 마지막 장을 펼친다. 남색 고래 등에 노란 배가 있는 걸 보고 왜 배가 흔들렸는지 알아차린다. 대사가 끝난 뒤 실제 회차 카드가 나타난다.",
+        "voice": "아, 그래서 배가 흔들렸구나!",
+        "caption": "아, 그래서 배가\n흔들렸구나!",
+        "voiceLead": 0.54,
+        "speaker": "M2",
+        "balloon": {
+          "x": 34,
+          "y": 12,
+          "width": 610,
+          "tail": "left",
+          "from": 0.118,
+          "until": 0.61
+        },
+        "recording": "12-danu.flac",
+        "actionFrames": [
+          {
+            "art": "12-speak",
+            "at": 0.118,
+            "cut": true
+          },
+          {
+            "art": "12-after",
+            "at": 0.579,
+            "cut": true
+          }
+        ],
+        "endcard": 0.61,
+        "endcardLabel": "덕담집 · 쇼츠 모아보기"
+      }
+    ],
+    "credits": "덕담집 창작 대본, ImageGen 원화, Story Studio 편집, VoxCPM2 한국어 가상 화자, 직접 합성한 종이와 연필 효과음.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "해원과 단우의 대화, 종이 접는 소리와 연필 소리"
+      }
+    ]
   }
 }
