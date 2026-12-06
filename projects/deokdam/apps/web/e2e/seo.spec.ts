@@ -307,6 +307,7 @@ test('the folded whale story shows the correct outside pages and independent sha
   await expect(page).toHaveURL(url);
   await expect(page.getByRole('heading', { name: '첫 장에 고래가 나와', level: 1 })).toBeVisible();
   await expect(page.getByText(/바깥면 왼쪽이 4쪽, 오른쪽이 1쪽/)).toBeVisible();
+  await expect(page.getByText(/아까 지나친 물결을 짚었어요/)).toBeVisible();
   await expect(
     page.getByRole('heading', { name: '빈 종이를 먼저 접어 쪽번호를 쓰고, 펼친 모양대로 그림을 놓기' }),
   ).toBeVisible();
