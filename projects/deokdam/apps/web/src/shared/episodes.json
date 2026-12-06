@@ -172,6 +172,18 @@
     "action": "빈 종이를 먼저 접어 쪽번호를 쓰고, 펼친 모양대로 그림을 놓기",
     "message": "빈 종이부터 접어서 쪽번호를 써 봐. 펼친 종이의 쪽번호를 따라 그림을 놓으면 돼.",
     "alternative": "접은 견본을 한 장씩 넘기며 마지막 장면이 처음에 보이지 않는지 확인하기",
-    "image": "/images/cheot-jange-gorae.webp"
+    "image": "/images/cheot-jange-gorae.webp",
+    "youtubeVideoId": "yPPXH0cpWrE"
+  },
+  {
+    "slug": "gimman-ssok-beotgyeosseo",
+    "title": "김만 쏙 벗겼어?",
+    "topic": "parent",
+    "hook": "실기 연습을 마친 민재가 가져온 파란 도시락 뚜껑에 눅눅한 김과 밥풀이 붙어 있었어요.",
+    "description": "민재는 집에서 먹을 때 나던 바삭한 소리가 그립다고 했어요. 현주는 구운 김을 작은 노란 통에, 맨 주먹밥은 파란 통에 따로 쌌어요. 실기장 휴게실에서 민재는 김으로 주먹밥을 감싸 한입 베어 물고, 그 소리를 엄마에게 음성 메시지로 보냈어요.",
+    "action": "마른 김을 작은 통에 따로 담고, 먹기 직전에 주먹밥을 감싸기",
+    "message": "김은 노란 통에 따로 넣었어. 한입 먹을 때 바삭하면 그 소리만 들려줘.",
+    "alternative": "바삭한 재료는 따로 챙겨 먹기 직전에 곁들이기",
+    "image": "/images/gimman-ssok-beotgyeosseo.webp"
   }
 ]
