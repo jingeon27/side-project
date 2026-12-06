@@ -272,3 +272,30 @@ test('the published cello story keeps its own canonical and share image', async 
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the pottery parcel story has its own card and share preview before video publication', async ({
+  page,
+  request,
+}) => {
+  const url = '/cards/sangjaeseo-sori-na';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '누나, 상자에서 소리 나' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '누나, 상자에서 소리 나', level: 1 })).toBeVisible();
+  await expect(page.getByText(/멀쩡한 손잡이부터 확대했어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: '택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기',
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    siteOrigin + '/images/cards/sangjaeseo-sori-na.jpg',
+  );
+  const preview = await request.get('/images/cards/sangjaeseo-sori-na.jpg');
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
