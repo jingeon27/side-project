@@ -150,5 +150,17 @@
     "alternative": "연습을 들어주기 전에 ‘어떻게 하면 끝난 걸 알 수 있어?’라고 물어보기",
     "image": "/images/ajik-hwal-an-naeryeosseo.webp",
     "youtubeVideoId": "6aAYKxKk-DI"
+  },
+  {
+    "slug": "sangjaeseo-sori-na",
+    "title": "누나, 상자에서 소리 나",
+    "topic": "admission",
+    "hook": "할머니에게 처음 빚은 컵을 보내려던 서진이 테이프를 붙이려는 순간, 상자에서 툭 소리가 났어요. 세 번 만에 붙인 컵 손잡이가 깨진 줄 알았어요.",
+    "description": "상자를 살짝 기울이자 완충지에 감싼 컵이 비어 있는 옆으로 밀렸어요. 서진은 위에 얹었던 종이를 구겨 옆 틈에 끼웠어요. 이틀 뒤 할머니가 보낸 유자차 사진에서 서진은 멀쩡한 손잡이부터 확대했어요.",
+    "action": "택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기",
+    "message": "테이프 붙이기 전에 상자를 살짝 기울여 봐. 물건이 움직인 곳에 종이를 채워 줘.",
+    "alternative": "테이프를 붙이기 전에 감싼 물건이 상자 벽에서 떨어져 있는지 한 번 확인하기",
+    "image": "/images/sangjaeseo-sori-na.webp",
+    "youtubeVideoId": "-dcpUwNIOM8"
   }
 ]
