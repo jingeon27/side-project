@@ -39,6 +39,12 @@ yarn workspace @side/deokdam dev
 | 2026-11-29 21:00 | [도착했는데 문이 잠겼다](https://deokdam.bambyul.com/cards/jamgin-jeongmun)           | [YouTube](https://www.youtube.com/shorts/hvN_Th7sUt4) | 2026-11-29       | 수험표에 나온 입구를 지도에 도착점으로 저장하기                       |
 | 2026-11-29 09:00 | [38번, 또 만들었어?](https://deokdam.bambyul.com/cards/jumunpyo-38)                   | [YouTube](https://www.youtube.com/shorts/3qv8l5sMaEI) | 2026-11-29       | 자소서에서 성격을 쓴 한 줄을 내가 바꾼 행동으로 고쳐 쓰기             |
 
+<!-- shorts-live-status:start -->
+
+12월 6일 저녁과 12월 3일 저녁 웹 카드는 운영 서버 반영 대기입니다. 12월 3일 오전 카드는 열리며 회차 플레이어는 반영 대기입니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
+
+<!-- shorts-live-status:end -->
+
 검수가 끝난 `short.mp4`, `cover.jpg`, `captions.srt`, `publish.md`는 `projects/deokdam/.data/shorts/daily/YYYY-MM-DD/0900/`나 같은 날짜의 `2100/`에 저장한다. 네 파일이 준비되면 `complete.json`에 날짜, 시간대, 회차 시각, 회차, 파일 경로, 검증용 해시, 형식(`webtoon`), 길이(`60`)를 기록한다. 같은 날짜의 오전과 저녁은 독립적으로 관리하고, 해당 시각의 완료본이 있으면 재사용한다.
 
 ### 채널 공개와 웹 연결
