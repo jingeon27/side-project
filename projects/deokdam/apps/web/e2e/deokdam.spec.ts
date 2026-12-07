@@ -189,6 +189,7 @@ test('the published daily comics open only the selected episode video', async ({
     { slug: 'ajik-hwal-an-naeryeosseo', id: '6aAYKxKk-DI' },
     { slug: 'sangjaeseo-sori-na', id: '-dcpUwNIOM8' },
     { slug: 'cheot-jange-gorae', id: 'yPPXH0cpWrE' },
+    { slug: 'gimman-ssok-beotgyeosseo', id: 'ipDLQmarWk8' },
   ];
   for (const { slug, id } of published) {
     await page.goto('/cards/' + slug + '?utm_source=youtube');
