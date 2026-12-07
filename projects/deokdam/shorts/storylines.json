@@ -6015,5 +6015,476 @@
         "note": "현주와 민재의 대화, 김이 갈라지는 소리와 바삭한 한입"
       }
     ]
+  },
+  "muni-banbakke-an-yeollyeo": {
+    "durationSeconds": 60,
+    "cover": "문이 반밖에 안 열려",
+    "intro": "문이 반밖에\n안 열려",
+    "theme": "cobalt",
+    "tonic": 50,
+    "layout": "comic",
+    "shots": [
+      {
+        "seconds": 5,
+        "art": "01-fortune",
+        "heading": "반쯤 열린 문",
+        "visual": "나경이 휴대폰의 오늘의 운세를 읽다가 모형 문을 보니, 문이 안으로 반쯤 열리다 멈춘다. 승호가 이를 알린다.",
+        "voice": "누나, 문이 반밖에 안 열려.",
+        "caption": "누나, 문이 반밖에\n안 열려.",
+        "voiceLead": 0.68,
+        "speaker": "M2",
+        "balloon": {
+          "x": 66,
+          "y": 18,
+          "width": 620,
+          "tail": "right",
+          "from": 0.138,
+          "until": 0.522
+        },
+        "recording": "01-seungho.flac",
+        "actionFrames": [
+          {
+            "art": "01-rest",
+            "at": 0.126,
+            "cut": true
+          },
+          {
+            "art": "01-speak",
+            "at": 0.138,
+            "cut": true
+          },
+          {
+            "art": "01-after",
+            "at": 0.465,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "door-blocked.flac",
+            "at": 0.2
+          }
+        ],
+        "titleUntil": 0.137,
+        "prop": {
+          "kind": "phone-note",
+          "label": "오늘의 운세",
+          "value": "",
+          "frames": [
+            {
+              "at": 0,
+              "until": 0.126,
+              "corners": [
+                [35, 31.4],
+                [65.3, 34],
+                [52.4, 73],
+                [21.3, 69.2]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "02-rest",
+        "heading": "어제는 활짝",
+        "visual": "나경은 전날에는 민트색 문이 끝까지 열렸던 일을 기억한다.",
+        "voice": "어? 어제는 활짝 열렸는데.",
+        "caption": "어? 어제는 활짝\n열렸는데.",
+        "voiceLead": 0.62,
+        "speaker": "F2",
+        "balloon": {
+          "x": 53,
+          "y": 86,
+          "width": 620,
+          "tail": "up",
+          "from": 0.132,
+          "until": 0.522
+        },
+        "recording": "02-nagyeong.flac",
+        "actionFrames": [
+          {
+            "art": "02-speak",
+            "at": 0.132,
+            "cut": true
+          },
+          {
+            "art": "02-after",
+            "at": 0.465,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "03-rest",
+        "heading": "받침대 모서리",
+        "visual": "민트 문 끝과 짙은 파란 정육면체 받침대의 문턱 쪽 모서리가 닿는다.",
+        "voice": "여기 봐. 이 받침대에 딱 걸려.",
+        "caption": "여기 봐. 이 받침대에\n딱 걸려.",
+        "voiceLead": 0.56,
+        "speaker": "M2",
+        "balloon": {
+          "x": 55,
+          "y": 14,
+          "width": 605,
+          "tail": "offscreen-right",
+          "from": 0.154,
+          "until": 0.614,
+          "beats": [
+            {
+              "text": "여기 봐.",
+              "from": 0.154,
+              "until": 0.306
+            },
+            {
+              "text": "이 받침대에 딱 걸려.",
+              "from": 0.306,
+              "until": 0.614
+            }
+          ]
+        },
+        "recording": "03-seungho.flac",
+        "actionFrames": [
+          {
+            "art": "03-speak",
+            "at": 0.15,
+            "cut": true
+          },
+          {
+            "art": "03-after",
+            "at": 0.39,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "04-rest",
+        "heading": "빨간 행성을 먼저",
+        "visual": "나경은 들어오는 관람객이 빨간 행성부터 보길 원했다.",
+        "voice": "들어오면 저 빨간 행성부터 보였으면 했어.",
+        "caption": "들어오면 저 빨간 행성부터\n보였으면 했어.",
+        "voiceLead": 0.63,
+        "speaker": "F2",
+        "balloon": {
+          "x": 65,
+          "y": 11,
+          "width": 660,
+          "tail": "right",
+          "from": 0.14,
+          "until": 0.644
+        },
+        "recording": "04-nagyeong.flac",
+        "actionFrames": [
+          {
+            "art": "04-speak",
+            "at": 0.14,
+            "cut": true
+          },
+          {
+            "art": "04-after",
+            "at": 0.587,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "05-rest",
+        "heading": "바닥에 종이 한 장",
+        "visual": "승호가 받침대를 잠깐 치우고 문 안쪽 바닥에 종이 한 장을 깐다.",
+        "voice": "잠깐. 바닥에 종이 한 장만 깔자.",
+        "caption": "잠깐. 바닥에 종이\n한 장만 깔자.",
+        "voiceLead": 0.58,
+        "speaker": "M2",
+        "balloon": {
+          "x": 28,
+          "y": 12,
+          "width": 575,
+          "tail": "right",
+          "from": 0.134,
+          "until": 0.586,
+          "beats": [
+            {
+              "text": "잠깐.",
+              "from": 0.134,
+              "until": 0.258
+            },
+            {
+              "text": "바닥에 종이 한 장만 깔자.",
+              "from": 0.258,
+              "until": 0.586
+            }
+          ]
+        },
+        "recording": "05-seungho.flac",
+        "actionFrames": [
+          {
+            "art": "05-speak",
+            "at": 0.134,
+            "cut": true
+          },
+          {
+            "art": "05-after",
+            "at": 0.529,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "sheet-down.flac",
+            "at": 2.97
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "06-rest",
+        "heading": "문 끝이 지난 자리",
+        "visual": "하나의 민트 종이문을 고정 경첩을 중심으로 90도 열고, 문 자유단이 지나가는 점을 연필로 표시해 곡선으로 잇는다.",
+        "actionFrames": [],
+        "effects": [
+          {
+            "file": "model-door-test.flac",
+            "at": 0.6
+          },
+          {
+            "file": "pencil-first.flac",
+            "at": 1.7
+          },
+          {
+            "file": "pencil-second.flac",
+            "at": 2.28
+          },
+          {
+            "file": "pencil-third-line.flac",
+            "at": 2.89
+          }
+        ],
+        "motion": {
+          "trimEnd": 5,
+          "duration": 5,
+          "ratio": "9:16",
+          "seed": 120706,
+          "tiling": false,
+          "prompt": "고정 경첩에서 문을 열고 끝이 지나는 원호를 연필로 표시한다."
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "07-rest",
+        "heading": "비워야 할 자리",
+        "visual": "나경은 점을 이은 선 안쪽이 문이 지나가는 자리라는 것을 알아본다.",
+        "voice": "아, 여기까지 비워야 되네.",
+        "caption": "아, 여기까지\n비워야 되네.",
+        "voiceLead": 0.62,
+        "speaker": "F2",
+        "balloon": {
+          "x": 26,
+          "y": 15,
+          "width": 530,
+          "tail": "right",
+          "from": 0.136,
+          "until": 0.528
+        },
+        "recording": "07-nagyeong.flac",
+        "actionFrames": [
+          {
+            "art": "07-speak",
+            "at": 0.136,
+            "cut": true
+          },
+          {
+            "art": "07-after",
+            "at": 0.471,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "08-rest",
+        "heading": "창가 쪽",
+        "visual": "승호가 선 밖인 창가의 빈 자리를 가리킨다.",
+        "voice": "창가 쪽은 어때? 거긴 선 밖이야.",
+        "caption": "창가 쪽은 어때?\n거긴 선 밖이야.",
+        "voiceLead": 0.58,
+        "speaker": "M2",
+        "balloon": {
+          "x": 31,
+          "y": 12,
+          "width": 555,
+          "tail": "right",
+          "from": 0.172,
+          "until": 0.556,
+          "beats": [
+            {
+              "text": "창가 쪽은 어때?",
+              "from": 0.172,
+              "until": 0.342
+            },
+            {
+              "text": "거긴 선 밖이야.",
+              "from": 0.342,
+              "until": 0.556
+            }
+          ]
+        },
+        "recording": "08-seungho.flac",
+        "actionFrames": [
+          {
+            "art": "08-speak",
+            "at": 0.172,
+            "cut": true
+          },
+          {
+            "art": "08-after",
+            "at": 0.499,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "09-rest",
+        "heading": "받침대 옮기기",
+        "visual": "나경이 빨간 행성 받침대를 창가에 놓는다. 문이 지나는 자리에 받침대가 없다.",
+        "voice": "여기면 입구에서도 보이겠다.",
+        "caption": "여기면 입구에서도\n보이겠다.",
+        "voiceLead": 0.65,
+        "speaker": "F2",
+        "balloon": {
+          "x": 60,
+          "y": 12,
+          "width": 620,
+          "tail": "right",
+          "from": 0.158,
+          "until": 0.468
+        },
+        "recording": "09-nagyeong.flac",
+        "actionFrames": [
+          {
+            "art": "09-speak",
+            "at": 0.158,
+            "cut": true
+          },
+          {
+            "art": "09-after",
+            "at": 0.411,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "pedestal-slide.flac",
+            "at": 0.19
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "10-rest",
+        "heading": "끝까지 열기",
+        "visual": "민트색 문이 받침대에 닿지 않고 90도 안쪽으로 열린다. 작은 노란 관람객이 문턱을 넘는다.",
+        "actionFrames": [],
+        "effects": [
+          {
+            "file": "door-opens.flac",
+            "at": 0.53
+          },
+          {
+            "file": "small-model-foot.flac",
+            "at": 2.55
+          }
+        ],
+        "motion": {
+          "trimEnd": 5,
+          "duration": 5,
+          "ratio": "9:16",
+          "seed": 120706,
+          "tiling": false,
+          "prompt": "받침대 바깥에서 문이 활짝 열리고 노란 관람객이 통과한다."
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "11-rest",
+        "heading": "관람객 눈높이",
+        "visual": "문을 지난 노란 관람객의 눈높이에서 짙은 파랑 받침대 위 빨간 행성이 보인다.",
+        "voice": "들어오니까 행성이 바로 보이네.",
+        "caption": "들어오니까 행성이\n바로 보이네.",
+        "voiceLead": 0.64,
+        "speaker": "M2",
+        "balloon": {
+          "x": 65,
+          "y": 13,
+          "width": 565,
+          "tail": "left",
+          "from": 0.142,
+          "until": 0.526
+        },
+        "recording": "11-seungho.flac",
+        "actionFrames": [
+          {
+            "art": "11-speak",
+            "at": 0.142,
+            "cut": true
+          },
+          {
+            "art": "11-after",
+            "at": 0.469,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "12-rest",
+        "heading": "첫 사진",
+        "visual": "나경이 관람객 눈높이에 휴대폰을 맞춰 사진을 찍는다. 셔터 뒤 웹 카드의 오늘의 덕이 표시된다.",
+        "voice": "첫 사진, 여기서 찍자.",
+        "caption": "첫 사진, 여기서 찍자.",
+        "voiceLead": 0.57,
+        "speaker": "F2",
+        "balloon": {
+          "x": 24,
+          "y": 17,
+          "width": 450,
+          "tail": "right",
+          "from": 0.128,
+          "until": 0.444
+        },
+        "recording": "12-nagyeong.flac",
+        "actionFrames": [
+          {
+            "art": "12-speak",
+            "at": 0.128,
+            "cut": true
+          },
+          {
+            "art": "12-after",
+            "at": 0.387,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "shutter.flac",
+            "at": 2.65
+          }
+        ],
+        "endcard": 0.6,
+        "endcardLabel": "덕담집 · 쇼츠 모아보기"
+      }
+    ],
+    "credits": "덕담집 창작 대본, ImageGen 원화, Story Studio 편집, VoxCPM2 한국어 가상 화자, 직접 합성한 종이, 경첩과 셔터 효과음.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "나경과 승호의 대화, 종이문과 연필 소리"
+      }
+    ]
   }
 }

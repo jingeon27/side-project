@@ -184,6 +184,18 @@
     "action": "마른 김을 작은 통에 따로 담고, 먹기 직전에 주먹밥을 감싸기",
     "message": "김은 노란 통에 따로 넣었어. 한입 먹을 때 바삭하면 그 소리만 들려줘.",
     "alternative": "바삭한 재료는 따로 챙겨 먹기 직전에 곁들이기",
-    "image": "/images/gimman-ssok-beotgyeosseo.webp"
+    "image": "/images/gimman-ssok-beotgyeosseo.webp",
+    "youtubeVideoId": "ipDLQmarWk8"
+  },
+  {
+    "slug": "muni-banbakke-an-yeollyeo",
+    "title": "문이 반밖에 안 열려",
+    "topic": "job",
+    "hook": "전시 디자이너를 준비하는 나경이 만든 모형에서 민트색 문이 반쯤 열리다 멈췄어요.",
+    "description": "동생 승호가 문을 여니 문 끝이 빨간 행성을 얹은 파란 받침대에 걸렸어요. 나경은 문이 지나는 자리를 종이에 연필로 그려 보고, 선 밖으로 받침대를 옮겼어요. 이제 문을 끝까지 연 채 작은 관람객의 눈높이에서 모형 사진을 찍을 수 있었어요.",
+    "action": "모형 문을 끝까지 열어 보고, 문이 지나는 자리 밖으로 받침대 옮기기",
+    "message": "문 끝이 어디를 지나는지 먼저 그려 봐. 받침대를 선 밖으로 옮기면 문을 끝까지 열 수 있어.",
+    "alternative": "모형을 찍기 전, 작은 관람객이 들어가는 높이에서 입구를 들여다보기",
+    "image": "/images/muni-banbakke-an-yeollyeo.webp"
   }
 ]
