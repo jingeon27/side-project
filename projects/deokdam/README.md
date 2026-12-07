@@ -44,7 +44,7 @@ yarn workspace @side/deokdam dev
 
 <!-- shorts-live-status:start -->
 
-12월 8일 오전, 12월 7일 두 회차와 12월 6일·3일 저녁 웹 카드는 운영 서버 반영 대기입니다. 12월 3일 오전 카드는 열리며 회차 플레이어는 반영 대기입니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
+12월 8일 오전 웹 카드는 운영 서버 반영 대기입니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
 
 <!-- shorts-live-status:end -->
 
