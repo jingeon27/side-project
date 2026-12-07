@@ -25,10 +25,10 @@ yarn workspace @side/deokdam dev
 
 매일 다른 60초 쇼츠툰을 한국시간 09:00과 21:00에 공개하는 것이 목표다. 저녁 회차의 공개를 확인한 뒤 다음 날 오전 편을 미리 만들어 YouTube Studio에 예약한다. 오전 회차의 공개를 확인한 뒤 같은 날 저녁 편도 미리 예약한다. 06:00과 18:00에는 해당 회차의 예약 상태를 확인하고 준비가 빠진 편을 제작한다. 09:00과 21:00에는 실제 공개를 확인하고 공개 시각을 회차의 편성과 따로 기록한다. 새 회차는 1080×1920 세로 화면과 30fps를 사용한다. 대사와 표정, 한국어 말풍선·SRT, 이야기에서 제안하는 행동과 실제 웹 카드가 이어지는지 확인한다. [집필과 검수 절차](.agents/skills/deokdam-shorts/SKILL.md)
 
-| 회차 (편성 KST)  | 웹 카드                                                                                       | 공개 영상                                             | 실제 공개 (KST)     | 오늘의 덕                                                               |
+| 회차 (편성 KST)  | 웹 카드                                                                                       | 영상 상태                                             | 실제 공개 (KST)     | 오늘의 덕                                                               |
 | ---------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------- | ----------------------------------------------------------------------- |
-| 2026-12-08 09:00 | [불 켰는데 왜 더 안 보여?](https://deokdam.bambyul.com/cards/bul-kyeonneunde-wae-deo-an-boyo) | 공개 준비 중                                          | 공개 확인 전        | 연필을 쥔 손으로 써 보고, 손 그림자가 가리면 스탠드를 반대편으로 옮기기 |
-| 2026-12-07 21:00 | [문이 반밖에 안 열려](https://deokdam.bambyul.com/cards/muni-banbakke-an-yeollyeo)            | 공개 준비 중                                          | 공개 확인 전        | 모형 문을 끝까지 열어 보고, 문이 지나는 자리 밖으로 받침대 옮기기       |
+| 2026-12-08 09:00 | [불 켰는데 왜 더 안 보여?](https://deokdam.bambyul.com/cards/bul-kyeonneunde-wae-deo-an-boyo) | 제작 완료 · 예약 전                                   | 공개 확인 전        | 연필을 쥔 손으로 써 보고, 손 그림자가 가리면 스탠드를 반대편으로 옮기기 |
+| 2026-12-07 21:00 | [문이 반밖에 안 열려](https://deokdam.bambyul.com/cards/muni-banbakke-an-yeollyeo)            | YouTube Studio 비공개 초안                            | 공개 확인 전        | 모형 문을 끝까지 열어 보고, 문이 지나는 자리 밖으로 받침대 옮기기       |
 | 2026-12-07 09:00 | [김만 쏙 벗겼어?](https://deokdam.bambyul.com/cards/gimman-ssok-beotgyeosseo)                 | [YouTube](https://www.youtube.com/shorts/ipDLQmarWk8) | 2026-12-07 09:00:35 | 마른 김을 작은 통에 따로 담고, 먹기 직전에 주먹밥을 감싸기              |
 | 2026-12-06 21:00 | [첫 장에 고래가 나와](https://deokdam.bambyul.com/cards/cheot-jange-gorae)                    | [YouTube](https://www.youtube.com/shorts/yPPXH0cpWrE) | 2026-12-06 21:00:14 | 빈 종이를 먼저 접어 쪽번호를 쓰고, 펼친 모양대로 그림을 놓기            |
 | 2026-12-03 21:00 | [누나, 상자에서 소리 나](https://deokdam.bambyul.com/cards/sangjaeseo-sori-na)                | [YouTube](https://www.youtube.com/shorts/-dcpUwNIOM8) | 2026-12-06 14:00    | 택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기   |
@@ -44,7 +44,7 @@ yarn workspace @side/deokdam dev
 
 <!-- shorts-live-status:start -->
 
-12월 8일 오전 웹 카드는 운영 서버 반영 대기입니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
+표의 회차 카드는 운영 사이트에서 열 수 있습니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
 
 <!-- shorts-live-status:end -->
 
@@ -52,7 +52,7 @@ yarn workspace @side/deokdam dev
 
 ### 채널 공개와 웹 연결
 
-게시를 확인한 뒤 같은 회차 폴더의 `youtube.json`에 영상 ID, 공개 상태, 재생목록 ID, 검증 시각과 원본 영상의 SHA-256을 기록한다. 재시도할 때는 기존 게시 기록과 원본 해시를 대조해 같은 영상의 게시 결과를 재사용한다.
+YouTube Studio에 올린 영상은 같은 회차 폴더의 `youtube.json`에 영상 ID, 확인한 상태(초안·예약·공개), 검증 시각과 원본 영상의 SHA-256을 기록한다. 예약과 공개를 확인하면 각 시각과 확인된 재생목록 ID를 갱신한다. 재시도할 때는 기존 영상 ID와 원본 해시를 대조해 같은 영상을 이어서 처리한다.
 
 제작과 검수를 마친 회차는 YouTube Studio에서 [덕담집 사주극장 @deokdam-saju](https://www.youtube.com/@deokdam-saju)에 공개한다. 한국어 SRT를 첨부하고 AI 사용을 표시한다. 제작 완료, 웹 카드 공개, YouTube 영상 공개, 재생목록 추가를 각각 확인한다. [공개 쇼츠 재생목록](https://www.youtube.com/playlist?list=PLdR732KbVakE) 게시 초안에는 공개 웹의 `/cards/<회차 슬러그>?utm_source=youtube` 주소와 창작·AI 사용 안내를 쓴다. 프로필에 해당 회차 링크가 등록되어 있으면 쇼츠에서 프로필을 거쳐 웹 카드로 이동할 수 있다. [YouTube 쇼츠 링크 안내](https://support.google.com/youtube/answer/13748639?hl=ko) · [AI 사용 공개](https://support.google.com/youtube/answer/14328491?hl=ko)
 
