@@ -27,7 +27,8 @@ yarn workspace @side/deokdam dev
 
 | 회차 (편성 KST)  | 웹 카드                                                                               | 공개 영상                                             | 실제 공개 (KST)     | 오늘의 덕                                                             |
 | ---------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------- | --------------------------------------------------------------------- |
-| 2026-12-07 09:00 | [김만 쏙 벗겼어?](https://deokdam.bambyul.com/cards/gimman-ssok-beotgyeosseo)         | YouTube Studio 예약 (09:00)                           | 공개 확인 전        | 마른 김을 작은 통에 따로 담고, 먹기 직전에 주먹밥을 감싸기            |
+| 2026-12-07 21:00 | [문이 반밖에 안 열려](https://deokdam.bambyul.com/cards/muni-banbakke-an-yeollyeo)    | 공개 준비 중                                          | 공개 확인 전        | 모형 문을 끝까지 열어 보고, 문이 지나는 자리 밖으로 받침대 옮기기     |
+| 2026-12-07 09:00 | [김만 쏙 벗겼어?](https://deokdam.bambyul.com/cards/gimman-ssok-beotgyeosseo)         | [YouTube](https://www.youtube.com/shorts/ipDLQmarWk8) | 2026-12-07 09:00:35 | 마른 김을 작은 통에 따로 담고, 먹기 직전에 주먹밥을 감싸기            |
 | 2026-12-06 21:00 | [첫 장에 고래가 나와](https://deokdam.bambyul.com/cards/cheot-jange-gorae)            | [YouTube](https://www.youtube.com/shorts/yPPXH0cpWrE) | 2026-12-06 21:00:14 | 빈 종이를 먼저 접어 쪽번호를 쓰고, 펼친 모양대로 그림을 놓기          |
 | 2026-12-03 21:00 | [누나, 상자에서 소리 나](https://deokdam.bambyul.com/cards/sangjaeseo-sori-na)        | [YouTube](https://www.youtube.com/shorts/-dcpUwNIOM8) | 2026-12-06 14:00    | 택배 상자를 살짝 기울여 보고, 물건이 움직인 쪽의 빈틈을 종이로 채우기 |
 | 2026-12-03 09:00 | [엄마, 아직 활 안 내렸어](https://deokdam.bambyul.com/cards/ajik-hwal-an-naeryeosseo) | [YouTube](https://www.youtube.com/shorts/6aAYKxKk-DI) | 2026-12-03 09:00    | 연습을 들어주기 전, 끝났다는 신호를 연주자와 정하기                   |
@@ -42,7 +43,7 @@ yarn workspace @side/deokdam dev
 
 <!-- shorts-live-status:start -->
 
-12월 7일 오전, 12월 6일 저녁, 12월 3일 저녁 웹 카드는 운영 서버 반영 대기입니다. 12월 3일 오전 카드는 열리며 회차 플레이어는 반영 대기입니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
+12월 7일 두 회차와 12월 6일·3일 저녁 웹 카드는 운영 서버 반영 대기입니다. 12월 3일 오전 카드는 열리며 회차 플레이어는 반영 대기입니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
 
 <!-- shorts-live-status:end -->
 
@@ -61,7 +62,7 @@ yarn workspace @side/deokdam dev
 코드, 원화와 컷 편집표가 준비되면 저장소 루트에서 웹을 실행하고 아래 순서로 다시 제작할 수 있다. `PYTHON`은 [Story Studio 로컬 영상 환경](../story-studio/apps/engine/README.md)의 가상환경 Python을 가리킨다. 기존 모델 폴더는 `STORY_STUDIO_DATA_DIR`로 지정한다.
 
 ```sh
-episode=gimman-ssok-beotgyeosseo
+episode=muni-banbakke-an-yeollyeo
 export STORY_STUDIO_DATA_DIR="$PWD/projects/deokdam/.data/studio-runtime"
 export SHORTS_HOME="$PWD/projects/deokdam/.data/shorts"
 mkdir -p "$SHORTS_HOME"
@@ -76,6 +77,8 @@ if [ -f "$cover" ]; then cp "$cover" "$take/export/cover.jpg"; fi
 if [ -f "$captions" ]; then { cat "$captions"; printf '\n'; } > "$take/export/captions.srt"; fi
 projects/story-studio/shorts verify "$take/export/short.mp4" --seconds 60
 ```
+
+〈문이 반밖에 안 열려〉는 Git에 보관한 6번·10번 문 동작 클립과 나머지 장면의 원화, 대사와 효과음을 사용한다. 렌더한 영상의 SHA-256을 [검증 해시](shorts/motion/muni-banbakke-an-yeollyeo/manifest.json)의 `masterSha256`과 대조할 수 있다. [게시용 한국어 자막](shorts/captions/muni-banbakke-an-yeollyeo.srt)과 전용 표지도 같은 경로 규칙으로 찾을 수 있다.
 
 〈김만 쏙 벗겼어?〉는 Git에 넣은 7번·10번 동작 클립, 11번에서 김을 베어 무는 원화 세 장, 대사와 효과음을 그대로 사용한다. 같은 Story Studio 환경에서 렌더하고 [검증 해시](shorts/motion/gimman-ssok-beotgyeosseo/manifest.json)의 `masterSha256`와 대조할 수 있다. [게시용 한국어 자막](shorts/captions/gimman-ssok-beotgyeosseo.srt)과 전용 표지도 보관한다.
 

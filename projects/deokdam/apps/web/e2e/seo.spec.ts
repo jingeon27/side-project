@@ -323,7 +323,7 @@ test('the published folded whale story shows the correct outside pages and indep
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
 
-test('the rice-ball story keeps its own share image and a player hidden before publication', async ({
+test('the rice-ball story keeps its own share image and the actual published player', async ({
   page,
   request,
 }) => {
@@ -336,11 +336,37 @@ test('the rice-ball story keeps its own share image and a player hidden before p
   await expect(
     page.getByRole('heading', { name: '마른 김을 작은 통에 따로 담고, 먹기 직전에 주먹밥을 감싸기' }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toBeVisible();
   await expect(page.locator('iframe.shorts-player')).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
   const image = '/images/cards/gimman-ssok-beotgyeosseo.jpg';
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', siteOrigin + image);
+  const preview = await request.get(image);
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
+
+test('the model doorway story has its own canonical, share image and scheduled video boundary', async ({
+  page,
+  request,
+}) => {
+  const url = '/cards/muni-banbakke-an-yeollyeo';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '문이 반밖에 안 열려' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: '문이 반밖에 안 열려', level: 1 })).toBeVisible();
+  await expect(page.getByText(/작은 관람객의 눈높이에서 모형 사진/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: '모형 문을 끝까지 열어 보고, 문이 지나는 자리 밖으로 받침대 옮기기',
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.locator('iframe.shorts-player')).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + url);
+  const image = '/images/cards/muni-banbakke-an-yeollyeo.jpg';
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', siteOrigin + image);
   const preview = await request.get(image);
   expect(preview.ok()).toBe(true);
