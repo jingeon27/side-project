@@ -6486,5 +6486,480 @@
         "note": "나경과 승호의 대화, 종이문과 연필 소리"
       }
     ]
+  },
+  "bul-kyeonneunde-wae-deo-an-boyo": {
+    "durationSeconds": 60,
+    "cover": "불 켰는데 왜 더 안 보여?",
+    "intro": "불 켰는데\n왜 더 안 보여?",
+    "theme": "cobalt",
+    "tonic": 50,
+    "layout": "comic",
+    "shots": [
+      {
+        "seconds": 5,
+        "art": "01-rest",
+        "heading": "불 켰는데 더 안 보여",
+        "visual": "지유가 왼쪽 스탠드 아래 왼손으로 쓰다가 손 그림자에 가리는 답안 칸을 확인한다.",
+        "voice": "아빠, 불 켰는데 왜 더 안 보여?",
+        "caption": "아빠, 불 켰는데\n왜 더 안 보여?",
+        "voiceLead": 0.63,
+        "speaker": "F2",
+        "balloon": {
+          "x": 64,
+          "y": 32,
+          "width": 635,
+          "tail": "left",
+          "from": 0.138,
+          "until": 0.65
+        },
+        "recording": "01-jiyu.flac",
+        "actionFrames": [
+          {
+            "art": "01-speak",
+            "at": 0.138,
+            "cut": true
+          },
+          {
+            "art": "01-after",
+            "at": 0.593,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "lead-break.flac",
+            "at": 0.14
+          }
+        ],
+        "titleUntil": 0.18,
+        "introOnDark": true
+      },
+      {
+        "seconds": 5,
+        "art": "02-rest",
+        "heading": "아빠 책상",
+        "visual": "태식이 문 쪽에서 지유가 앉은 자리를 확인하고 말을 건다.",
+        "voice": "오늘은 내 책상 차지했네?",
+        "caption": "오늘은 내 책상\n차지했네?",
+        "voiceLead": 0.57,
+        "speaker": "M2",
+        "balloon": {
+          "x": 47,
+          "y": 17,
+          "width": 600,
+          "tail": "left",
+          "from": 0.12,
+          "until": 0.538
+        },
+        "recording": "02-taesik.flac",
+        "actionFrames": [
+          {
+            "art": "02-speak",
+            "at": 0.12,
+            "cut": true
+          },
+          {
+            "art": "02-after",
+            "at": 0.481,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "03-phone",
+        "heading": "오늘의 운세",
+        "visual": "지유가 휴대폰 운세를 한 번 확인해 아빠 책상에서 써 보려 했다고 설명한다.",
+        "voice": "오늘 운세에 자리를 바꿔 보래. 딱 한 장만 쓸게.",
+        "caption": "오늘 운세에 자리를 바꿔 보래.\n딱 한 장만 쓸게.",
+        "voiceLead": 0.87,
+        "speaker": "F2",
+        "balloon": {
+          "x": 52,
+          "y": 16,
+          "width": 630,
+          "tail": "down",
+          "from": 0.18,
+          "until": 0.806,
+          "beats": [
+            {
+              "text": "오늘 운세에 자리를\n바꿔 보래.",
+              "from": 0.18,
+              "until": 0.54
+            },
+            {
+              "text": "딱 한 장만 쓸게.",
+              "from": 0.54,
+              "until": 0.806
+            }
+          ]
+        },
+        "recording": "03-jiyu.flac",
+        "actionFrames": [
+          {
+            "art": "03-rest",
+            "at": 0.162,
+            "cut": true
+          },
+          {
+            "art": "03-speak",
+            "at": 0.18,
+            "cut": true
+          },
+          {
+            "art": "03-after",
+            "at": 0.749,
+            "cut": true
+          }
+        ],
+        "prop": {
+          "kind": "phone-note",
+          "label": "오늘의 운세",
+          "value": "",
+          "frames": [
+            {
+              "at": 0,
+              "until": 0.162,
+              "corners": [
+                [12.1, 53.5],
+                [77.0, 45.1],
+                [93.0, 50.7],
+                [25.6, 57.4]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "04-rest",
+        "heading": "밝기는 이미 끝",
+        "visual": "태식이 조절부를 확인해 스탠드 밝기가 이미 최대임을 보여 준다.",
+        "voice": "더 밝게 해 줄까? 어, 끝까지 올렸네.",
+        "caption": "더 밝게 해 줄까?\n어, 끝까지 올렸네.",
+        "voiceLead": 0.61,
+        "speaker": "M2",
+        "balloon": {
+          "x": 45,
+          "y": 16,
+          "width": 645,
+          "tail": "left",
+          "from": 0.132,
+          "until": 0.706,
+          "beats": [
+            {
+              "text": "더 밝게 해 줄까?",
+              "from": 0.132,
+              "until": 0.35
+            },
+            {
+              "text": "어, 끝까지 올렸네.",
+              "from": 0.35,
+              "until": 0.706
+            }
+          ]
+        },
+        "recording": "04-taesik.flac",
+        "actionFrames": [
+          {
+            "art": "04-speak",
+            "at": 0.132,
+            "cut": true
+          },
+          {
+            "art": "04-after",
+            "at": 0.649,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "05-rest",
+        "heading": "손만 떼면 선이 보여",
+        "visual": "지유가 문제 칸과 왼손을 가리켜 태식에게 확인해 보라고 말한다.",
+        "voice": "손만 들면 칸이 보여. 봐 봐.",
+        "caption": "손만 들면 칸이 보여.\n봐 봐.",
+        "voiceLead": 0.57,
+        "speaker": "F2",
+        "balloon": {
+          "x": 44,
+          "y": 18,
+          "width": 570,
+          "tail": "left",
+          "from": 0.126,
+          "until": 0.638,
+          "beats": [
+            {
+              "text": "손만 들면 칸이 보여.",
+              "from": 0.126,
+              "until": 0.48
+            },
+            {
+              "text": "봐 봐.",
+              "from": 0.48,
+              "until": 0.638
+            }
+          ]
+        },
+        "recording": "05-jiyu.flac",
+        "actionFrames": [
+          {
+            "art": "05-speak",
+            "at": 0.126,
+            "cut": true
+          },
+          {
+            "art": "05-after",
+            "at": 0.581,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "06-rest",
+        "heading": "손 그림자 확인",
+        "visual": "스탠드와 답안지를 고정한 상태로 지유가 왼손을 들고 물러서자 문제 칸의 선이 드러난다.",
+        "actionFrames": [],
+        "motion": {
+          "trimEnd": 5,
+          "duration": 5,
+          "ratio": "9:16",
+          "seed": 120806,
+          "tiling": false,
+          "prompt": "왼손이 들리자 답안지 칸과 연필촉 앞이 조명에 드러난다."
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "07-rest",
+        "heading": "아빠는 오른손",
+        "visual": "태식이 같은 자리에서 오른손을 종이에 놓고 그림자가 다른 쪽에 드리워지는 것을 본다.",
+        "voice": "내가 쓸 땐 안 그랬는데.",
+        "caption": "내가 쓸 땐\n안 그랬는데.",
+        "voiceLead": 0.62,
+        "speaker": "M2",
+        "balloon": {
+          "x": 38,
+          "y": 18,
+          "width": 570,
+          "tail": "left",
+          "from": 0.146,
+          "until": 0.444
+        },
+        "recording": "07-taesik.flac",
+        "actionFrames": [
+          {
+            "art": "07-speak",
+            "at": 0.146,
+            "cut": true
+          },
+          {
+            "art": "07-after",
+            "at": 0.387,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "08-rest",
+        "heading": "등을 반대편으로",
+        "visual": "지유가 오른쪽에 빈 자리를 가리키고 스탠드 위치를 바꾸자고 한다.",
+        "voice": "아빠는 오른손이잖아. 등 좀 이쪽으로 줄래?",
+        "caption": "아빠는 오른손이잖아.\n등 좀 이쪽으로 줄래?",
+        "voiceLead": 0.56,
+        "speaker": "F2",
+        "balloon": {
+          "x": 63,
+          "y": 17,
+          "width": 650,
+          "tail": "right",
+          "from": 0.114,
+          "until": 0.768,
+          "beats": [
+            {
+              "text": "아빠는 오른손이잖아.",
+              "from": 0.114,
+              "until": 0.456
+            },
+            {
+              "text": "등 좀 이쪽으로 줄래?",
+              "from": 0.456,
+              "until": 0.768
+            }
+          ]
+        },
+        "recording": "08-jiyu.flac",
+        "actionFrames": [
+          {
+            "art": "08-speak",
+            "at": 0.114,
+            "cut": true
+          },
+          {
+            "art": "08-after",
+            "at": 0.711,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "09-rest",
+        "heading": "오른쪽으로 이동",
+        "visual": "답안지는 그대로 둔 채 스탠드 받침을 책상 왼쪽에서 오른쪽으로 옮긴다.",
+        "actionFrames": [],
+        "effects": [
+          {
+            "file": "desk-lamp-slide.flac",
+            "at": 0.76
+          },
+          {
+            "file": "desk-lamp-seat.flac",
+            "at": 2.15
+          }
+        ],
+        "motion": {
+          "trimEnd": 5,
+          "duration": 5,
+          "ratio": "9:16",
+          "seed": 120806,
+          "tiling": false,
+          "prompt": "노트는 두고 등을 왼쪽에서 오른쪽으로 옮긴다."
+        }
+      },
+      {
+        "seconds": 5,
+        "art": "10-rest",
+        "heading": "다시 쓰기",
+        "visual": "오른쪽 스탠드 아래에서 지유가 답안 칸에 쓰자 손 그림자가 연필촉에서 멀어진다.",
+        "voice": "됐다. 이제 안 삐져나가.",
+        "caption": "됐다. 이제 안 삐져나가.",
+        "voiceLead": 0.61,
+        "speaker": "F2",
+        "balloon": {
+          "x": 55,
+          "y": 16,
+          "width": 620,
+          "tail": "left",
+          "from": 0.21,
+          "until": 0.646,
+          "beats": [
+            {
+              "text": "됐다.",
+              "from": 0.21,
+              "until": 0.336
+            },
+            {
+              "text": "이제 안 삐져나가.",
+              "from": 0.336,
+              "until": 0.646
+            }
+          ]
+        },
+        "recording": "10-jiyu.flac",
+        "actionFrames": [
+          {
+            "art": "10-speak",
+            "at": 0.21,
+            "cut": true
+          },
+          {
+            "art": "10-after",
+            "at": 0.589,
+            "cut": true
+          }
+        ],
+        "effects": [
+          {
+            "file": "lead-writing.flac",
+            "at": 3.03
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "11-rest",
+        "heading": "아빠의 손 토끼",
+        "visual": "태식의 실제 손 모양으로 그림자 토끼가 생긴다. 지유가 그쪽으로 시선을 준다.",
+        "voice": "그럼 얘도 잘 보이냐?",
+        "caption": "그럼 얘도 잘 보이냐?",
+        "voiceLead": 0.58,
+        "speaker": "M2",
+        "balloon": {
+          "x": 54,
+          "y": 12,
+          "width": 625,
+          "tail": "right",
+          "from": 0.224,
+          "until": 0.51
+        },
+        "recording": "11-taesik.flac",
+        "actionFrames": [
+          {
+            "art": "11-speak",
+            "at": 0.224,
+            "cut": true
+          },
+          {
+            "art": "11-after",
+            "at": 0.453,
+            "cut": true
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "art": "12-rest",
+        "heading": "토끼는 벽으로",
+        "visual": "태식이 손 모양을 유지해 벽에 그림자를 만들고, 지유는 방금 비워 둔 칸을 계속 쓴다. 뒤이어 오늘의 덕 카드가 나타난다.",
+        "voice": "토끼는 벽에 해 줘. 이 칸 내 거야.",
+        "caption": "토끼는 벽에 해 줘.\n이 칸 내 거야.",
+        "voiceLead": 0.56,
+        "speaker": "F2",
+        "balloon": {
+          "x": 67,
+          "y": 12,
+          "width": 565,
+          "tail": "right",
+          "from": 0.122,
+          "until": 0.6,
+          "beats": [
+            {
+              "text": "토끼는 벽에 해 줘.",
+              "from": 0.122,
+              "until": 0.376
+            },
+            {
+              "text": "이 칸 내 거야.",
+              "from": 0.376,
+              "until": 0.6
+            }
+          ]
+        },
+        "recording": "12-jiyu.flac",
+        "actionFrames": [],
+        "endcard": 0.6,
+        "endcardLabel": "덕담집 · 쇼츠 모아보기",
+        "motion": {
+          "trimEnd": 5,
+          "duration": 5,
+          "ratio": "9:16",
+          "seed": 120806,
+          "tiling": false,
+          "prompt": "손가락 귀가 움직이는 만큼 토끼 그림자가 벽에서 움직인다."
+        }
+      }
+    ],
+    "credits": "덕담집 창작 대본, ImageGen 원화, Story Studio 편집, VoxCPM2 한국어 가상 화자, 직접 합성한 필기와 조명·책상 소리.",
+    "music": [
+      {
+        "at": 0,
+        "mode": "silence",
+        "note": "지유와 태식의 대화, 필기와 조명 소리"
+      }
+    ]
   }
 }

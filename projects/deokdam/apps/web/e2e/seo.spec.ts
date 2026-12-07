@@ -372,3 +372,29 @@ test('the model doorway story has its own canonical, share image and scheduled v
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the desk lamp story has canonical metadata, a share image and a private publication boundary', async ({
+  page,
+  request,
+}) => {
+  const path = '/cards/bul-kyeonneunde-wae-deo-an-boyo';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '불 켰는데 왜 더 안 보여?' }).click();
+  await expect(page).toHaveURL(path);
+  await expect(page.getByRole('heading', { name: '불 켰는데 왜 더 안 보여?', level: 1 })).toBeVisible();
+  await expect(page.getByText(/아빠는 책상 대신 벽에 토끼 손그림자를 만들었어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: '연필을 쥔 손으로 써 보고, 손 그림자가 가리면 스탠드를 반대편으로 옮기기',
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.locator('iframe.shorts-player')).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteOrigin + path);
+  const image = '/images/cards/bul-kyeonneunde-wae-deo-an-boyo.jpg';
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', siteOrigin + image);
+  const preview = await request.get(image);
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
