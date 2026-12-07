@@ -62,7 +62,7 @@ yarn workspace @side/deokdam dev
 코드, 원화와 컷 편집표가 준비되면 저장소 루트에서 웹을 실행하고 아래 순서로 다시 제작할 수 있다. `PYTHON`은 [Story Studio 로컬 영상 환경](../story-studio/apps/engine/README.md)의 가상환경 Python을 가리킨다. 기존 모델 폴더는 `STORY_STUDIO_DATA_DIR`로 지정한다.
 
 ```sh
-episode=gimman-ssok-beotgyeosseo
+episode=muni-banbakke-an-yeollyeo
 export STORY_STUDIO_DATA_DIR="$PWD/projects/deokdam/.data/studio-runtime"
 export SHORTS_HOME="$PWD/projects/deokdam/.data/shorts"
 mkdir -p "$SHORTS_HOME"
@@ -77,6 +77,8 @@ if [ -f "$cover" ]; then cp "$cover" "$take/export/cover.jpg"; fi
 if [ -f "$captions" ]; then { cat "$captions"; printf '\n'; } > "$take/export/captions.srt"; fi
 projects/story-studio/shorts verify "$take/export/short.mp4" --seconds 60
 ```
+
+〈문이 반밖에 안 열려〉는 Git에 보관한 6번·10번 문 동작 클립과 나머지 장면의 원화, 대사와 효과음을 사용한다. 렌더한 영상의 SHA-256을 [검증 해시](shorts/motion/muni-banbakke-an-yeollyeo/manifest.json)의 `masterSha256`과 대조할 수 있다. [게시용 한국어 자막](shorts/captions/muni-banbakke-an-yeollyeo.srt)과 전용 표지도 같은 경로 규칙으로 찾을 수 있다.
 
 〈김만 쏙 벗겼어?〉는 Git에 넣은 7번·10번 동작 클립, 11번에서 김을 베어 무는 원화 세 장, 대사와 효과음을 그대로 사용한다. 같은 Story Studio 환경에서 렌더하고 [검증 해시](shorts/motion/gimman-ssok-beotgyeosseo/manifest.json)의 `masterSha256`와 대조할 수 있다. [게시용 한국어 자막](shorts/captions/gimman-ssok-beotgyeosseo.srt)과 전용 표지도 보관한다.
 
