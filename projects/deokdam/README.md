@@ -27,6 +27,7 @@ yarn workspace @side/deokdam dev
 
 | 회차 (편성 KST)  | 웹 카드                                                                                       | 영상 상태                                             | 실제 공개 (KST)     | 오늘의 덕                                                               |
 | ---------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------- | ----------------------------------------------------------------------- |
+| 2026-12-08 21:00 | [제비 꼬리 한쪽이 없어](https://deokdam.bambyul.com/cards/jebi-kkori-hanjjogi-eopseo)         | 제작 중                                               | 공개 확인 전        | 마지막 종이에 찍기 전, 자투리 종이로 시험 인쇄해 덜 찍힌 곳을 눌러 보기 |
 | 2026-12-08 09:00 | [불 켰는데 왜 더 안 보여?](https://deokdam.bambyul.com/cards/bul-kyeonneunde-wae-deo-an-boyo) | 제작 완료 · 예약 전                                   | 공개 확인 전        | 연필을 쥔 손으로 써 보고, 손 그림자가 가리면 스탠드를 반대편으로 옮기기 |
 | 2026-12-07 21:00 | [문이 반밖에 안 열려](https://deokdam.bambyul.com/cards/muni-banbakke-an-yeollyeo)            | YouTube Studio 비공개 초안                            | 공개 확인 전        | 모형 문을 끝까지 열어 보고, 문이 지나는 자리 밖으로 받침대 옮기기       |
 | 2026-12-07 09:00 | [김만 쏙 벗겼어?](https://deokdam.bambyul.com/cards/gimman-ssok-beotgyeosseo)                 | [YouTube](https://www.youtube.com/shorts/ipDLQmarWk8) | 2026-12-07 09:00:35 | 마른 김을 작은 통에 따로 담고, 먹기 직전에 주먹밥을 감싸기              |
@@ -44,7 +45,7 @@ yarn workspace @side/deokdam dev
 
 <!-- shorts-live-status:start -->
 
-표의 회차 카드는 운영 사이트에서 열 수 있습니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
+운영 사이트에서 새 회차가 반영되면 표의 웹 카드에서 이야기를 볼 수 있습니다. 공개된 영상은 [쇼츠 모아보기](https://deokdam.bambyul.com/stories?utm_source=youtube)에서 볼 수 있습니다.
 
 <!-- shorts-live-status:end -->
 

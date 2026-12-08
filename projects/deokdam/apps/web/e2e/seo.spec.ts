@@ -398,3 +398,30 @@ test('the desk lamp story has canonical metadata, a share image and a private pu
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the swallow print card lists its practice and share image before video publication', async ({
+  page,
+  request,
+}) => {
+  const path = '/cards/jebi-kkori-hanjjogi-eopseo';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '제비 꼬리 한쪽이 없어' }).click();
+  await expect(page).toHaveURL(path);
+  await expect(page.getByRole('heading', { name: '제비 꼬리 한쪽이 없어', level: 1 })).toBeVisible();
+  await expect(page.getByText(/나무 숟가락 뒷면으로 꼬리 자리를 눌렀어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: '마지막 종이에 찍기 전, 자투리 종이로 시험 인쇄해 덜 찍힌 곳을 눌러 보기',
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.locator('iframe.shorts-player')).toHaveCount(0);
+  const canonical = page.locator('head link[rel="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute('href', siteOrigin + path);
+  const image = '/images/cards/jebi-kkori-hanjjogi-eopseo.jpg';
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', siteOrigin + image);
+  const preview = await request.get(image);
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
