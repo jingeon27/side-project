@@ -173,10 +173,7 @@ test('the story playlist contacts YouTube only after the reader opens the player
   await expect(frame).toHaveCount(0);
 });
 
-test('the published daily comics open only the selected episode video', async ({ page }) => {
-  await page.route('https://www.youtube-nocookie.com/embed/**', (route) =>
-    route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>테스트 회차 영상</p>' }),
-  );
+test.describe('the published daily comics open only the selected episode video', () => {
   const published = [
     { slug: 'jumunpyo-38', id: '3qv8l5sMaEI' },
     { slug: 'jamgin-jeongmun', id: 'hvN_Th7sUt4' },
@@ -192,16 +189,26 @@ test('the published daily comics open only the selected episode video', async ({
     { slug: 'gimman-ssok-beotgyeosseo', id: 'ipDLQmarWk8' },
   ];
   for (const { slug, id } of published) {
-    await page.goto('/cards/' + slug + '?utm_source=youtube');
-    const frame = page.locator('iframe.shorts-player');
-    await expect(frame).toHaveCount(0);
-    const open = page.getByRole('button', { name: '쇼츠 플레이어 열기' });
-    await expect(open).toHaveAttribute('aria-expanded', 'false');
-    await open.click();
-    await expect(frame).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/' + id + '?hl=ko');
-    await expect(frame.contentFrame().getByText('테스트 회차 영상')).toBeVisible();
-    await page.getByRole('button', { name: '플레이어 닫기' }).click();
-    await expect(frame).toHaveCount(0);
+    test(slug, async ({ page }) => {
+      const requests: string[] = [];
+      await page.route('https://www.youtube-nocookie.com/embed/**', (route) => {
+        requests.push(route.request().url());
+        return route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>테스트 회차 영상</p>' });
+      });
+      await page.goto('/cards/' + slug + '?utm_source=youtube');
+      const frame = page.locator('iframe.shorts-player');
+      await expect(frame).toHaveCount(0);
+      expect(requests).toEqual([]);
+      const open = page.getByRole('button', { name: '쇼츠 플레이어 열기' });
+      await expect(open).toHaveAttribute('aria-expanded', 'false');
+      await open.click();
+      const embed = 'https://www.youtube-nocookie.com/embed/' + id + '?hl=ko';
+      await expect(frame).toHaveAttribute('src', embed);
+      await expect(frame.contentFrame().getByText('테스트 회차 영상')).toBeVisible();
+      expect(requests).toEqual([embed]);
+      await page.getByRole('button', { name: '플레이어 닫기' }).click();
+      await expect(frame).toHaveCount(0);
+    });
   }
 });
 
