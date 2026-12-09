@@ -453,3 +453,35 @@ test('the camera consent card opens from Stories and keeps an unpublished video 
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the festival portfolio card keeps the two photos and published metadata together', async ({
+  page,
+  request,
+}) => {
+  const episodePath = '/cards/bungeoppang-chukjeneun-wae-ppaesseo';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '붕어빵 축제는 왜 뺐어?' }).click();
+  await expect(page).toHaveURL(episodePath);
+  await expect(page.getByRole('heading', { name: '붕어빵 축제는 왜 뺐어?', level: 1 })).toBeVisible();
+  await expect(
+    page.getByText(/첫 사진 속 다인은 번호표를 쥐고도 주문대에서 또 동전을 꺼내고 있었어요/),
+  ).toBeVisible();
+  await expect(page.getByText(/안내 표지와 붕어 그림 옆에 각자 이름을 적었어요/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '팀 작업에서 내가 바꾼 부분을 전후 사진 두 장으로 보여 주기' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.locator('iframe.shorts-player')).toHaveCount(0);
+  const canonical = page.locator('head link[rel="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute('href', siteOrigin + episodePath);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    'content',
+    /난 그거 보고 한 번에 찾았어/,
+  );
+  const image = '/images/cards/bungeoppang-chukjeneun-wae-ppaesseo.jpg';
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', siteOrigin + image);
+  const preview = await request.get(image);
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
