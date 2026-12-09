@@ -425,3 +425,31 @@ test('the swallow print card lists its practice and share image before video pub
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the camera consent card opens from Stories and keeps an unpublished video private', async ({
+  page,
+  request,
+}) => {
+  const path = '/cards/eomma-na-jigeum-jjingneun-geoya';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '엄마, 나 지금 찍는 거야?' }).click();
+  await expect(page).toHaveURL(path);
+  await expect(page.getByRole('heading', { name: '엄마, 나 지금 찍는 거야?', level: 1 })).toBeVisible();
+  await expect(page.getByText(/엄마는 영상을 지우고 휴대폰을 엎었어요/)).toBeVisible();
+  await expect(
+    page.getByText(/먼저 허락을 구하고, 엄마 손과 엄마가 만든 토끼 케이크만 찍었어요/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '결과를 확인하는 순간을 찍어도 되는지 먼저 묻기' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.locator('iframe.shorts-player')).toHaveCount(0);
+  const canonical = page.locator('head link[rel="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute('href', siteOrigin + path);
+  const image = '/images/cards/eomma-na-jigeum-jjingneun-geoya.jpg';
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', siteOrigin + image);
+  const preview = await request.get(image);
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
