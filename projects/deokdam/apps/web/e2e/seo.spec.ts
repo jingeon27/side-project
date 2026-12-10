@@ -515,3 +515,33 @@ test('the stopwatch card explains the different times and keeps its video unpubl
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+test('the dumpling card explains the two filling shapes and keeps its video unpublished', async ({
+  page,
+  request,
+}) => {
+  const episodePath = '/cards/eomma-mandureul-wae-da-gallasseo';
+  await page.goto('/stories');
+  await page.getByRole('link', { name: '엄마, 만두를 왜 다 갈랐어?' }).click();
+  await expect(page).toHaveURL(episodePath);
+  await expect(page.getByRole('heading', { name: '엄마, 만두를 왜 다 갈랐어?', level: 1 })).toBeVisible();
+  await expect(page.getByText(/엄마가 김치를 집던 젓가락 자국이었어요/)).toBeVisible();
+  await expect(page.getByText(/찐 부추만두 하나는 아빠의 파란 도시락에/)).toBeVisible();
+  const action = '부추만두는 양 끝을 붙여 둥글게, 김치만두는 반달로 빚기';
+  await expect(page.getByRole('heading', { name: action })).toBeVisible();
+  await expect(page.getByRole('radio', { name: action, exact: true })).toBeChecked();
+  await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+  await expect(page.locator('iframe.shorts-player')).toHaveCount(0);
+  const canonical = page.locator('head link[rel="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute('href', siteOrigin + episodePath);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    'content',
+    /내 접시에도 하나 줄래/,
+  );
+  const image = '/images/cards/eomma-mandureul-wae-da-gallasseo.jpg';
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', siteOrigin + image);
+  const preview = await request.get(image);
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()['content-type']).toContain('image/jpeg');
+});
