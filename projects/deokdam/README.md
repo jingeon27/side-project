@@ -27,6 +27,8 @@ yarn workspace @side/deokdam dev
 
 | 회차 (편성 KST)  | 웹 카드                                                                                          | 영상 상태                                             | 실제 공개 (KST)     | 오늘의 덕                                                               |
 | ---------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ------------------- | ----------------------------------------------------------------------- |
+| 2026-12-11 21:00 | [마지막 한 발이 잘렸어](https://deokdam.bambyul.com/cards/majimak-han-bari-jallyeosseo)          | YouTube 게시 대기                                     | 공개 확인 전        | 마지막 자세까지 먼저 해 보고 손끝과 발끝이 들어오게 카메라 놓기         |
+| 2026-12-11 09:00 | [오빠, 해바라기 어디 있어?](https://deokdam.bambyul.com/cards/oppa-haebaragi-eodi-isseo)         | YouTube 게시 대기                                     | 공개 확인 전        | 꽃송이와 리본 매듭이 같은 쪽을 보게 묶고 한 장 찍어 보기                |
 | 2026-12-10 21:00 | [엄마, 만두를 왜 다 갈랐어?](https://deokdam.bambyul.com/cards/eomma-mandureul-wae-da-gallasseo) | 제작 완료 · 게시 대기                                 | 공개 확인 전        | 부추만두는 양 끝을 붙여 둥글게, 김치만두는 반달로 빚기                  |
 | 2026-12-10 09:00 | [아빠, 내 폰은 1분 넘었어](https://deokdam.bambyul.com/cards/appa-nae-poneun-il-bun-neomeosseo)  | 제작 완료 · 게시 대기                                 | 공개 확인 전        | 자기소개를 멈칫한 시간까지 재고, 겹치는 말은 덜어 내기                  |
 | 2026-12-09 21:00 | [붕어빵 축제는 왜 뺐어?](https://deokdam.bambyul.com/cards/bungeoppang-chukjeneun-wae-ppaesseo)  | 제작 완료 · 게시 대기                                 | 공개 확인 전        | 팀 작업에서 내가 바꾼 부분을 전후 사진 두 장으로 보여 주기              |
