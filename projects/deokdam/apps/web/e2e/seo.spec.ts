@@ -545,3 +545,54 @@ test('the dumpling card explains the two filling shapes and keeps its video unpu
   expect(preview.ok()).toBe(true);
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
+
+const december11Cards = [
+  {
+    slug: 'oppa-haebaragi-eodi-isseo',
+    title: '오빠, 해바라기 어디 있어?',
+    action: '꽃송이와 리본 매듭이 같은 쪽을 보게 묶고 한 장 찍어 보기',
+    clues: [
+      '해바라기는 초록 꽃받침을 보이고 있었어요',
+      '마음 놓고 웃는 민재가 같이 나왔어요',
+      '윤서는 그 사진을 즐겨찾기에 넣었어요',
+    ],
+    shareMessage: /이 사진은 내가 간직할래/,
+  },
+  {
+    slug: 'majimak-han-bari-jallyeosseo',
+    title: '마지막 한 발이 잘렸어',
+    action: '마지막 자세까지 먼저 해 보고 손끝과 발끝이 들어오게 카메라 놓기',
+    clues: [
+      '영상 속 손은 마지막 박자까지 움직였어요',
+      '뻗은 손끝과 발끝이 한 화면에 들어왔어요',
+      '엄마가 박수를 한 번 쳤어요',
+    ],
+    shareMessage: /이제 박수 쳐도 돼/,
+  },
+];
+
+for (const { slug, title, action, clues, shareMessage } of december11Cards) {
+  test(`the ${slug} card preserves the story, action, and share preview`, async ({ page, request }) => {
+    const episodePath = '/cards/' + slug;
+    await page.goto('/stories');
+    await page.getByRole('link', { name: title }).click();
+    await expect(page).toHaveURL(episodePath);
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+    for (const clue of clues) {
+      await expect(page.getByText(clue)).toBeVisible();
+    }
+    await expect(page.getByRole('heading', { name: action })).toBeVisible();
+    await expect(page.getByRole('radio', { name: action, exact: true })).toBeChecked();
+    await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+    await expect(page.locator('iframe.shorts-player')).toHaveCount(0);
+    const canonical = page.locator('head link[rel="canonical"]');
+    await expect(canonical).toHaveCount(1);
+    await expect(canonical).toHaveAttribute('href', siteOrigin + episodePath);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', shareMessage);
+    const image = '/images/cards/' + slug + '.jpg';
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', siteOrigin + image);
+    const preview = await request.get(image);
+    expect(preview.ok()).toBe(true);
+    expect(preview.headers()['content-type']).toContain('image/jpeg');
+  });
+}
