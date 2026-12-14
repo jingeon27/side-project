@@ -546,7 +546,7 @@ test('the dumpling card explains the two filling shapes and keeps its video unpu
   expect(preview.headers()['content-type']).toContain('image/jpeg');
 });
 
-const december11Cards = [
+const recentStoryCards = [
   {
     slug: 'oppa-haebaragi-eodi-isseo',
     title: '오빠, 해바라기 어디 있어?',
@@ -569,9 +569,30 @@ const december11Cards = [
     ],
     shareMessage: /이제 박수 쳐도 돼/,
   },
+  {
+    slug: 'beoteoga-eotteoke-ibaek-geuraemiya',
+    title: '버터가 어떻게 이백 그램이야?',
+    action: '빈 그릇을 저울에 올리고 영점을 맞춘 뒤 재료의 무게 재기',
+    clues: ['그릇이 120g이었어요', '버터만 80g이었어요'],
+    shareMessage: /첫 쿠키는 아빠 거야/,
+  },
+  {
+    slug: 'eomma-jipeoga-an-umjigyeo',
+    title: '엄마, 지퍼가 안 움직여',
+    action: '지퍼를 조금 되돌리고 끼인 안감을 편 뒤 천천히 다시 닫기',
+    clues: ['청록색 안감이 조금 끼어 있었어요', '빨간 실로 놓은 엄마 이름'],
+    shareMessage: /엄마가 만든 가방 들고 갈래/,
+  },
+  {
+    slug: 'nae-takja-wae-yeogiseoman-heundeullyeo',
+    title: '내 탁자, 왜 여기서만 흔들려?',
+    action: '흔들리는 탁자를 평평한 곳으로 옮겨 다리와 바닥 중 어디가 문제인지 확인하기',
+    clues: ['틈은 아까 그 파란 타일 곁에 남았어요', '탁자도 이파리도 가만히 있었어요'],
+    shareMessage: /아빠 화분, 여기 올려도 되지/,
+  },
 ];
 
-for (const { slug, title, action, clues, shareMessage } of december11Cards) {
+for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
   test(`the ${slug} card preserves the story, action, and share preview`, async ({ page, request }) => {
     const episodePath = '/cards/' + slug;
     await page.goto('/stories');
@@ -583,7 +604,8 @@ for (const { slug, title, action, clues, shareMessage } of december11Cards) {
     }
     await expect(page.getByRole('heading', { name: action })).toBeVisible();
     await expect(page.getByRole('radio', { name: action, exact: true })).toBeChecked();
-    await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(0);
+    const video = episodes.find((episode) => episode.slug === slug)?.youtubeVideoId;
+    await expect(page.getByRole('button', { name: '쇼츠 플레이어 열기' })).toHaveCount(video ? 1 : 0);
     await expect(page.locator('iframe.shorts-player')).toHaveCount(0);
     const canonical = page.locator('head link[rel="canonical"]');
     await expect(canonical).toHaveCount(1);
