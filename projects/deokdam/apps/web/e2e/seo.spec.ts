@@ -590,6 +590,20 @@ const recentStoryCards = [
     clues: ['틈은 아까 그 파란 타일 곁에 남았어요', '탁자도 이파리도 가만히 있었어요'],
     shareMessage: /아빠 화분, 여기 올려도 되지/,
   },
+  {
+    slug: 'na-ajik-mal-an-kkeunnasseo',
+    title: '나 아직 말 안 끝났어',
+    action: '상대 대사가 끝나면 마지막 말에 맞춰 한 줄 받아주기',
+    clues: ['수민이 대사를 끝낼 때까지 기다렸어요', '하은은 무대에 남은 의자를 끌어 왔어요'],
+    shareMessage: /그래\. 여기 앉자/,
+  },
+  {
+    slug: 'oenjjogi-du-jjagindeyo',
+    title: '이거 왼쪽이 두 짝인데요?',
+    action: '신발을 상자에 담기 전에 양쪽의 L·R과 사이즈를 함께 확인하기',
+    clues: ['두 신발에 모두 왼쪽을 뜻하는 L이 적혀 있었어요', 'L·R과 240 표기를 함께 확인했어요'],
+    shareMessage: /먼저 양쪽 다 신어 보세요/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
