@@ -604,6 +604,36 @@ const recentStoryCards = [
     clues: ['두 신발에 모두 왼쪽을 뜻하는 L이 적혀 있었어요', 'L·R과 240 표기를 함께 확인했어요'],
     shareMessage: /먼저 양쪽 다 신어 보세요/,
   },
+  {
+    slug: 'eomma-geu-chaek-jamkkanman',
+    title: '엄마, 그 책 잠깐만',
+    action: '책을 건네기 전에 책장을 넘겨 사이에 남은 사진이나 메모를 꺼내기',
+    clues: ['할머니와 찍은 즉석사진이 나왔어요', '엄마가 내민 상자에는 책만 다시 넣었어요'],
+    shareMessage: /사진은 내가 갖고 있을래/,
+  },
+  {
+    slug: 'nae-iryeokseoro-jeonhwahae-bwa',
+    title: '내 이력서로 전화해 봐',
+    action: '제출할 이력서에 적힌 번호로 시험 전화를 걸어 내 폰이 울리는지 확인하기',
+    clues: [
+      '마지막 두 자리를 이력서에 거꾸로 적었다는 걸 발견했어요',
+      '이번에는 지안의 폰이 울렸어요',
+      '방금 확인한 새 이력서를 박람회에 가져갔어요',
+    ],
+    shareMessage: /이번에도 종이만 보고 걸어 봐 줄래/,
+  },
+  {
+    slug: 'ne-sigan-da-bakkwo',
+    title: '네 시간 다 바꿔?',
+    action: '바꿔야 할 시간과 내가 대신 일할 시간을 같이 적어 제안하기',
+    clues: [
+      '오후 한 시부터 세 시까지면 된다고 적었어요',
+      '저녁 여섯 시부터 여덟 시까지는 자신이 맡겠다고 했어요',
+      '점장이 확인해 준 근무표를 두 사람이 붙여 놓았어요',
+      '오후 한 시에 준호가 카운터를 맡자',
+    ],
+    shareMessage: /고마워\. 여섯 시엔 내가 올게/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
