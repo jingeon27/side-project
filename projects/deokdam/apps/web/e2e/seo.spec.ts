@@ -682,6 +682,26 @@ const recentStoryCards = [
     ],
     shareMessage: /응, 이게 내 얘기지/,
   },
+  {
+    slug: 'igeo-bada-anindeyo',
+    title: '이거 바다 아닌데요',
+    action: '그림에 이름표를 붙이기 전에 그린 사람에게 제목을 물어보기',
+    clues: [
+      '비 오는 저녁에 아빠가 타고 오는 버스의 창문이었어요',
+      '다온이 말한 그대로 ‘아빠 오는 버스’를 적어 같은 자리에 걸었어요',
+    ],
+    shareMessage: /다온아, 어떤 제목을 붙이고 싶어/,
+  },
+  {
+    slug: 'eomma-nae-geon-jomyeongiya',
+    title: '엄마, 내 건 조명이야',
+    action: '체험 칸에 표시하기 전에 아이에게 뭐가 궁금한지 묻고 펜 건네기',
+    clues: [
+      '그림을 본 엄마가 어느 자리가 궁금한지 묻고 펜을 건넸어요',
+      '조명실에 큐가 오자 서진은 손으로 페이더를 올렸어요',
+    ],
+    shareMessage: /엄마, 불 켜지면 의자가 다르게 보이잖아/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
