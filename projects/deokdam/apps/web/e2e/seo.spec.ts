@@ -637,6 +637,51 @@ const recentStoryCards = [
     ],
     shareMessage: /고마워\. 여섯 시엔 내가 올게/,
   },
+  {
+    slug: 'appa-wonboneneun-buchiji-ma',
+    title: '아빠, 원본에는 붙이지 마',
+    action: '말아 갈 그림은 겉종이로 한 번 감싸고 테이프를 겉종이끼리만 붙이기',
+    clues: [
+      '파란 별의 한쪽 끝이 딸려 나왔어요',
+      '겹친 겉종이끼리만 붙였어요',
+      '파란 별 다섯 꼭짓점이 그대로 펼쳐졌어요',
+    ],
+    shareMessage: /별 다섯 꼭짓점, 다 왔네/,
+  },
+  {
+    slug: 'eonni-hanjjokman-deullyeo',
+    title: '언니, 한쪽만 들려',
+    action: '제출 영상을 이어폰 한쪽씩 들어 목소리와 반주가 양쪽에 들리는지 확인하기',
+    clues: [
+      '왼쪽 이어폰에서는 반주만, 오른쪽에서는 언니 목소리만 들린다고 했어요',
+      '반주와 목소리의 좌우 위치를 가운데로 맞췄어요',
+      '두 쪽에서 모두 반주와 목소리가 함께 나오자',
+      '그 영상 파일을 제출본으로 저장했어요',
+    ],
+    shareMessage: /왼쪽도 오른쪽도 언니 목소리랑 반주가 같이 들려/,
+  },
+  {
+    slug: 'naeireun-na-an-kkaewodo-dwae',
+    title: '내일은 나 안 깨워도 돼',
+    action: '알람을 침대에서 손이 닿지 않는 곳에 두기',
+    clues: [
+      '알람을 방 건너편 책상 위로 옮겼어요',
+      '발을 바닥에 짚고 책상까지 걸어가 직접 껐어요',
+      '엄마 방문 앞을 조용히 지나 연습 가방을 들고 나갔어요',
+    ],
+    shareMessage: /내일은 알람 듣고 내가 일어날게/,
+  },
+  {
+    slug: 'halmeoni-useum-eodi-gasseo',
+    title: '할머니 웃음 어디 갔어?',
+    action: '편집 전후를 이어 듣고 그 사람다운 숨이나 웃음을 한 번 남겨 보기',
+    clues: [
+      '할머니가 웃던 소리도 함께 없어졌어요',
+      '할머니가 살짝 숨을 들이쉬고 웃은 부분을 되살렸어요',
+      '할머니가 자기 이야기 같다고 했어요',
+    ],
+    shareMessage: /응, 이게 내 얘기지/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
