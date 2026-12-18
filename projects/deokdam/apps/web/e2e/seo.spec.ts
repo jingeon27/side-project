@@ -608,7 +608,10 @@ const recentStoryCards = [
     slug: 'eomma-geu-chaek-jamkkanman',
     title: '엄마, 그 책 잠깐만',
     action: '책을 건네기 전에 책장을 넘겨 사이에 남은 사진이나 메모를 꺼내기',
-    clues: ['할머니와 찍은 즉석사진이 나왔어요', '엄마가 내민 상자에는 책만 다시 넣었어요'],
+    clues: [
+      '할머니 옆에 바짝 붙어 웃으며 찍은 즉석사진이 나왔어요',
+      '엄마가 내민 상자에는 책만 다시 넣었어요',
+    ],
     shareMessage: /사진은 내가 갖고 있을래/,
   },
   {
