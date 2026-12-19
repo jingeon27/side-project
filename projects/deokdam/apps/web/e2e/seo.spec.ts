@@ -702,6 +702,17 @@ const recentStoryCards = [
     ],
     shareMessage: /엄마, 불 켜지면 의자가 다르게 보이잖아/,
   },
+  {
+    slug: 'nae-geulssiga-ttukkeonge-buteosseo',
+    title: '내 글씨가 뚜껑에 붙었어',
+    action: '케이크를 포장하기 전, 옆에서 크림과 뚜껑 사이에 틈이 있는지 확인하기',
+    clues: [
+      '마지막 ‘워’는 뚜껑 안쪽에 붙어 있었어요',
+      '높은 뚜껑을 씌우니 크림 위로 틈이 남았어요',
+      '소라가 그 케이크를 아빠에게 건넸어요',
+    ],
+    shareMessage: /아빠, 고마워/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
