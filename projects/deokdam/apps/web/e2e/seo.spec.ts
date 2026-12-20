@@ -713,6 +713,39 @@ const recentStoryCards = [
     ],
     shareMessage: /아빠, 고마워/,
   },
+  {
+    slug: 'eommaneun-sonman-nawasseo',
+    title: '엄마는 손만 나왔어',
+    action: '사진 찍는 사람 자리도 남겨 두고 10초 타이머로 함께 찍기',
+    clues: [
+      '엄마의 초록 체크 소매와 손만 남아 있었어요',
+      '엄마가 10초 타이머를 누르고 그 자리로 왔어요',
+      '두 사람의 사진을 폰 잠금화면에 남겼어요',
+    ],
+    shareMessage: /이번엔 엄마 얼굴도 넣고 싶어/,
+  },
+  {
+    slug: 'nae-ireumdo-yeope-sseo-jwo',
+    title: '내 이름도 옆에 써 줘',
+    action: '함께 만든 물건에 각자 맡은 일과 이름을 나란히 적기',
+    clues: [
+      '손잡이에 노란 X 박음질을 한 연우',
+      '‘도안 민서’, ‘손잡이 박음질 연우’를 적은 새 표를 세웠어요',
+      '연우가 노란 실을 집고 새 견본을 건넸어요',
+    ],
+    shareMessage: /내 이름도 옆에 써 줘/,
+  },
+  {
+    slug: 'halmeoni-mul-tto-jusyeosseoyo',
+    title: '할머니, 물 또 주셨어요?',
+    action: '화분에 마지막으로 물 준 날짜와 사람을 적어 두기',
+    clues: [
+      '자기는 받침만 비웠다고 했어요',
+      '지안은 화분 앞에 작은 팻말을 세웠어요',
+      '오늘 날짜와 할머니 이름을 본 지안은 주전자를 내려놓고',
+    ],
+    shareMessage: /우리, 날짜랑 이름 적어 둘까요/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
