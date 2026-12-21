@@ -746,6 +746,17 @@ const recentStoryCards = [
     ],
     shareMessage: /우리, 날짜랑 이름 적어 둘까요/,
   },
+  {
+    slug: 'i-gilliro-mukkyeo',
+    title: '이 길이로 묶여?',
+    action: '머리를 자르기 전에 평소처럼 묶어 보고 남길 길이를 함께 짚기',
+    clues: [
+      '혜정 이모의 턱선에 빗을 댔어요',
+      '고무줄 아래로 남은 머리끝을 보고 어느 길이까지 남길지 손으로 짚었어요',
+      '같은 초록 고무줄로 잔머리까지 모아 묶고',
+    ],
+    shareMessage: /이 길이로 묶여/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
