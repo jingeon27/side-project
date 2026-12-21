@@ -757,6 +757,17 @@ const recentStoryCards = [
     ],
     shareMessage: /이 길이로 묶여/,
   },
+  {
+    slug: 'appa-sonen-neomu-jaga',
+    title: '아빠 손엔 너무 작아',
+    action: '머그 손잡이를 만들기 전에 쓸 사람 손가락에 종이 고리를 맞춰 보기',
+    clues: [
+      '아빠는 검지만 넣고 중지는 밖에서 컵 몸통을 받쳤어요',
+      '고리에 표시한 크기를 실제 흙 손잡이에 옮겼어요',
+      '아빠는 몸통에서 손을 떼고 손잡이만 잡아 들어 올렸어요',
+    ],
+    shareMessage: /아빠 손엔 너무 작아/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
