@@ -505,5 +505,16 @@
     "message": "아빠 손엔 너무 작아.",
     "alternative": "머그 손잡이 모형을 먼저 만들어 쓸 사람에게 잡아 달라고 하기",
     "image": "/images/appa-sonen-neomu-jaga.webp"
+  },
+  {
+    "slug": "yeonghwaneun-oneul-naerindae",
+    "title": "영화는 오늘 내린대",
+    "topic": "job",
+    "hook": "또 불합격 소식을 들은 태수는 ‘취업하면 같이 영화 보자’던 봉투를 보았어요. 엄마가 보고 싶었던 동네 극장 영화는 오늘 10시 20분이 마지막이었어요.",
+    "description": "태수는 엄마에게 이번에도 안 됐다고 말했어요. 그는 봉투의 ‘취업하면’ 옆에 ‘오늘 10:20’을 적고 두 장의 영화 관람권을 꺼냈어요. 둘은 극장 안에 나란히 앉았어요. 영화에서 노란 우산이 뒤집히자 미영이 먼저 웃었고, 태수도 곁에서 웃었어요.",
+    "action": "미뤄 둔 약속 옆에 오늘 가능한 시간을 적고 함께 가기",
+    "message": "엄마, 오늘 그냥 보자.",
+    "alternative": "미뤄 둔 약속 하나의 오늘 가능한 시간을 같이 확인하기",
+    "image": "/images/yeonghwaneun-oneul-naerindae.webp"
   }
 ]
