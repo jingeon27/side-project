@@ -590,10 +590,14 @@ try {
   const pc = new Client(pcDomain, port, publicCa);
   const gfApi = new Client(gfApiDomain, port, publicCa);
   const pcApi = new Client(pcApiDomain, port, publicCa);
-  await retry(async () => assert.equal((await gf.http('/api/health/ready')).status, 200));
-  assert.equal((await pc.http('/backend/health/ready')).status, 200);
-  assert.equal((await gfApi.http('/api/health/ready')).status, 200);
-  assert.equal((await pcApi.http('/health/ready')).status, 200);
+  // Caddy issues each domain's certificate separately and refuses TLS for a domain until its own is ready.
+  for (const [client, path] of [
+    [gf, '/api/health/ready'],
+    [pc, '/backend/health/ready'],
+    [gfApi, '/api/health/ready'],
+    [pcApi, '/health/ready'],
+  ] satisfies [Client, string][])
+    await retry(async () => assert.equal((await client.http(path)).status, 200));
   assert.equal((await gfApi.http('/')).status, 404);
   assert.equal((await pcApi.http('/health')).headers['x-robots-tag'], 'noindex, nofollow');
   assert.equal((await gf.http('/health-check/live')).status, 200);
