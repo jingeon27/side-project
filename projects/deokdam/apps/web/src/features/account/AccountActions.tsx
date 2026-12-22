@@ -40,8 +40,8 @@ function consumeLoginResult(sync: () => void) {
 export function LoginMeasurement() {
   const { mutate: sync } = useMutation({
     mutationFn: () => syncDeviceHistory(),
-    onSuccess: (count) => {
-      if (count) track(event.JournalImported, { count });
+    onSuccess: ({ added }) => {
+      if (added) track(event.JournalImported, { count: added });
     },
   });
   useEffect(() => consumeLoginResult(sync), [sync]);
