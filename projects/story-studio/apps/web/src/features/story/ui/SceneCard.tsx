@@ -7,7 +7,6 @@ import {
   Disclosure,
   DisclosureTrigger,
   FormField,
-  Input,
   NativeSelect,
   NativeSelectOption,
   Textarea,
@@ -20,6 +19,7 @@ import { FilePickerButton } from '../../../shared/ui/FilePickerButton';
 import { downloadFile } from '../../library/model/library';
 import { VoiceSelector } from '../../voice/ui/VoiceSelector';
 import { caption, safeFilename, spokenCaption, subtitles, type TProject, type TScene } from '../model/story';
+import { TitleInput } from './TitleInput';
 
 export type TCapabilities = { image: boolean; video: boolean; voice: boolean; voiceTraining: boolean };
 // One scene: its picture and video on one side, its text and voice on the other.
@@ -135,9 +135,9 @@ export function SceneCard({
           </div>
           {pending && (
             <p className="job-status" role="status">
-              {scene.video?.progress || (scene.video?.status === 'RUNNING' ? '영상 생성 중' : '영상 대기 중')}{' '}
-              , {local ? '컴퓨터 성능과 분량에 따라 시간이 걸려요' : '약 1~5분'}, 새로고침해도 이어서
-              확인합니다
+              {scene.video?.progress || (scene.video?.status === 'RUNNING' ? '영상 생성 중' : '영상 대기 중')}
+              . {local ? '컴퓨터 성능과 분량에 따라 시간이 걸려요.' : '약 1~5분 걸려요.'} 새로고침해도 이어서
+              확인해요.
             </p>
           )}
           {local && scene.video?.status === 'RUNNING' && (
@@ -186,15 +186,13 @@ export function SceneCard({
         </legend>
         <div className="scene-topline">
           <span className="scene-number">{String(index + 1).padStart(2, '0')}</span>
-          <Input
+          <TitleInput
             aria-label={`${index + 1}번째 제목`}
             id={`${prefix}-title`}
             className="scene-title"
             value={scene.title}
             maxLength={150}
-            onChange={(event) => {
-              if (event.target.value.trim()) patch({ title: event.target.value });
-            }}
+            onChange={(title) => patch({ title })}
           />
           {!novel && !webtoon && (
             <NativeSelect

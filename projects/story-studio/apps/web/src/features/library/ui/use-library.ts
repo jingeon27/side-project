@@ -17,8 +17,14 @@ import {
   type TSynced,
 } from '../model/library';
 
+const conflictNotice = '다른 곳에서 바뀐 작품을 다시 불러왔습니다. 방금 고친 내용을 확인해 주세요.';
 const saveFailed =
   '작품을 이 컴퓨터에 저장하지 못했습니다. 작업실 서버가 실행 중인지 확인해 주세요. 화면을 열어 두면 다시 저장합니다.';
+
+// A failed save is tried again after 2 seconds, then less often while the studio stays unreachable.
+function retryDelay(failures: number) {
+  return Math.min(30_000, 2_000 * 2 ** (failures - 1));
+}
 
 // Works are files in the studio's data folder. This hook keeps the browser's copy and saves each
 // changed work back, stating the version it started from so a work changed elsewhere is not overwritten.
@@ -28,6 +34,7 @@ export function useLibrary(initialProjects: (stored: TProject[]) => TProject[]) 
   const [loaded, setLoaded] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [loadError, setLoadError] = useState('');
+  const [failures, setFailures] = useState(0);
   const synced = useRef<TSynced>(new Map());
   const saving = useRef(Promise.resolve(true));
   // A queued flush (including one requested by an event handler) uses the latest committed edits.
@@ -69,7 +76,8 @@ export function useLibrary(initialProjects: (stored: TProject[]) => TProject[]) 
       if (!snapshot.loaded) return false;
       try {
         const removed = removedIds(snapshot.projects, synced.current);
-        const conflicts = await send(pendingSaves(snapshot.projects, synced.current));
+        const pending = pendingSaves(snapshot.projects, synced.current);
+        const conflicts = await send(pending);
         await Promise.all(
           removed.map(async (id) => {
             await removeProject(id);
@@ -77,12 +85,17 @@ export function useLibrary(initialProjects: (stored: TProject[]) => TProject[]) 
           }),
         );
         if (snapshot === latest.current) localStorage.removeItem(outboxKey);
-        setSaveError(
-          conflicts ? '다른 곳에서 바뀐 작품을 다시 불러왔습니다. 방금 고친 내용을 확인해 주세요.' : '',
-        );
+        setFailures(0);
+        // Reloading a changed work runs this again with nothing to save. That run keeps the notice.
+        const quiet = !conflicts && !pending.length && !removed.length;
+        setSaveError((current) => {
+          if (conflicts) return conflictNotice;
+          return quiet && current === conflictNotice ? current : '';
+        });
         return conflicts === 0;
       } catch {
         setSaveError(saveFailed);
+        setFailures((current) => current + 1);
         return false;
       }
     });
@@ -105,8 +118,9 @@ export function useLibrary(initialProjects: (stored: TProject[]) => TProject[]) 
     void (async () => {
       try {
         // Edits the last visit could not save go first, then works still kept in the old browser storage.
-        await send(readOutbox(localStorage), controller.signal);
+        const conflicts = await send(readOutbox(localStorage), controller.signal);
         controller.signal.throwIfAborted();
+        if (conflicts) setSaveError(conflictNotice);
         localStorage.removeItem(outboxKey);
         try {
           const raw = localStorage.getItem(libraryKey);
@@ -148,6 +162,11 @@ export function useLibrary(initialProjects: (stored: TProject[]) => TProject[]) 
     const timer = setTimeout(() => void flush(), 500);
     return () => clearTimeout(timer);
   }, [projects, loaded, flush]);
+  useEffect(() => {
+    if (!failures) return;
+    const timer = setTimeout(() => void flush(), retryDelay(failures));
+    return () => clearTimeout(timer);
+  }, [failures, flush]);
   useEffect(() => {
     const hidden = () => {
       if (document.visibilityState === 'hidden') stash();
