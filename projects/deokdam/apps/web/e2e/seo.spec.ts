@@ -779,6 +779,17 @@ const recentStoryCards = [
     ],
     shareMessage: /엄마, 오늘 그냥 보자/,
   },
+  {
+    slug: 'na-jinjja-salsal-chyeosseo',
+    title: '나 진짜 살살 쳤어',
+    action: '서로 자리를 바꿔 소리를 듣고, 다른 받침에서 같은 박자 다시 쳐 보기',
+    clues: [
+      '도윤은 서린 자리에서 같은 박자를 듣고 물컵에 생긴 잔물결을 보았어요',
+      '식탁 옆 스툴에 접은 남색 수건을 깔고 같은 네 박자를 쳤어요',
+      '서린은 다음 장을 넘기고 도윤은 마지막 박자를 마쳤어요',
+    ],
+    shareMessage: /우리 자리 바꿔 볼래/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
