@@ -597,6 +597,10 @@ const messages: Record<string, readonly [string, string]> = {
   ],
   '대화 메시지': ['Conversation messages', '会話のメッセージ'],
   '이전 메시지 불러오기': ['Load earlier messages', '以前のメッセージを読み込む'],
+  '이전 메시지를 불러오지 못했어요. 다시 시도해주세요.': [
+    "Couldn't load earlier messages. Please try again.",
+    '以前のメッセージを読み込めませんでした。もう一度お試しください。',
+  ],
   '대화의 시작이에요. 먼저 가볍게 인사해보세요.': [
     'This is the start of your conversation. Say hello!',
     '会話の始まりです。挨拶してみましょう。',

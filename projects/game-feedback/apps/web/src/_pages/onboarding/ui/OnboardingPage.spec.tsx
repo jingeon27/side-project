@@ -215,6 +215,20 @@ describe('회원가입 페이지', () => {
     );
   });
 
+  it('세션 재조회가 일시적으로 실패해도 입력한 닉네임과 동의를 남겨야 한다', async () => {
+    const client = await renderReadyPage();
+    fireEvent.change(screen.getByLabelText('서비스 닉네임'), { target: { value: '보존할닉네임' } });
+    acceptRequiredItems();
+    respondToSession = async () =>
+      Response.json({ errorCode: 'UNAVAILABLE', message: '일시적인 오류' }, { status: 503 });
+    await client.invalidateQueries({ queryKey: sessionOptions().queryKey });
+    expect(client.getQueryState(sessionOptions().queryKey)?.status).toBe('error');
+    expect((await screen.findByRole<HTMLInputElement>('textbox', { name: '서비스 닉네임' })).value).toBe(
+      '보존할닉네임',
+    );
+    expect(screen.getByRole('checkbox', { name: /이용약관/ }).getAttribute('aria-checked')).toBe('true');
+  });
+
   it('별도 화면에서 닉네임과 필수 동의를 받고 두 동의가 모두 있어야 제출할 수 있어야 한다', async () => {
     await renderReadyPage();
     expect(screen.getByRole('heading', { name: '회원가입', level: 1 })).toBeTruthy();
