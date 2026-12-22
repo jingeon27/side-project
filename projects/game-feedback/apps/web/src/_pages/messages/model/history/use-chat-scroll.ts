@@ -60,7 +60,14 @@ export function useChatScroll({
           visible.delete(messageId);
         }
         const boundary = [...visible.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-        if (boundary) setVisibleBoundary(boundary);
+        if (!boundary) return;
+        const order = [...element.querySelectorAll<HTMLElement>('[data-message-id]')].map(
+          (node) => node.dataset.messageId,
+        );
+        // 위로 올려 본 메시지는 이미 읽었다. 읽음 경계는 더 새로운 메시지를 볼 때만 옮긴다.
+        setVisibleBoundary((current) =>
+          order.indexOf(boundary) > order.indexOf(current) ? boundary : current,
+        );
       },
       { root: element, threshold: 0.1 },
     );

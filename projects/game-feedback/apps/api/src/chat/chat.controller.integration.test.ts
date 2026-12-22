@@ -273,6 +273,12 @@ describe.skipIf(!testDatabaseUrl)('private persistent 1:1 chat with isolated Pos
         (item: { id: string }) => item.id === conversationId,
       ).unreadCount,
     ).toBe(1);
+    const events = await stream(alice);
+    await read(bob, conversationId, boundary.id).expect(200);
+    await expect(within(events.nextInvalidate(), 400, 'an already read boundary')).rejects.toThrow(
+      'Timed out',
+    );
+    events.close();
     await read(bob, conversationId, newer.id).expect(200);
     expect(
       (await bob.agent.get('/api/conversations')).body.items.find(
