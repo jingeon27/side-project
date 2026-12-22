@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 import { useApolloClient, useMutation } from '@apollo/client/react';
+import dayjs from 'dayjs';
 import { overlay } from 'overlay-kit';
 
 import { POST_FEED_QUERIES, resetGalleryPosts } from '@/features/post';
@@ -32,6 +33,9 @@ import { PostMediaField } from './fields/media/PostMediaField';
 import { PostCategoryField } from './fields/PostCategoryField';
 import { PostContestField } from './fields/PostContestField';
 import { PostLinkField } from './fields/PostLinkField';
+
+/** 업로드를 마친 파일은 서버에서 1시간 동안만 게시할 수 있다. 그 전에 여유를 두고 다시 올린다. */
+const COMPLETED_MEDIA_REUSE_MINUTES = 55;
 
 export function CreatePostForm({
   groupId,
@@ -103,7 +107,8 @@ export function CreatePostForm({
 
   const uploadMedia = async (file: File, signal: AbortSignal) => {
     const completedMedia = form.getValues('completedMedia');
-    if (completedMedia?.file === file) return completedMedia.uploadId;
+    if (completedMedia?.file === file && dayjs(completedMedia.reusableUntil).isAfter(dayjs()))
+      return completedMedia.uploadId;
     const video = file.type.startsWith('video/') ? await readVideoMetadata(file) : null;
     if (isTooLongVideo(video?.seconds ?? null)) {
       form.setError('media', { message: '5분 이하의 동영상을 선택해 주세요.' }, { shouldFocus: true });
@@ -135,7 +140,11 @@ export function CreatePostForm({
       variables: { uploadId: data.requestPostUpload.id },
     });
     if (!completed) return;
-    form.setValue('completedMedia', { file, uploadId: data.requestPostUpload.id });
+    form.setValue('completedMedia', {
+      file,
+      uploadId: data.requestPostUpload.id,
+      reusableUntil: dayjs().add(COMPLETED_MEDIA_REUSE_MINUTES, 'minute').toISOString(),
+    });
     return data.requestPostUpload.id;
   };
 
