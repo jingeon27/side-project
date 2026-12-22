@@ -14,7 +14,7 @@ import { ApiError } from '@/shared/api';
 import { isUploadableMediaSize, isUploadableMediaType } from '@/shared/lib/media-types';
 import { useZodForm } from '@/shared/model/form';
 
-import { cleanupChatAttachment } from './chat-attachment-cleanup';
+import { cleanupChatAttachment, discardUnfinishedUploads } from './chat-attachment-cleanup';
 import { useDesktopKeyboard } from './use-desktop-keyboard';
 
 const messageSchema = z.object({ body: z.string().trim().max(2000) });
@@ -49,6 +49,7 @@ export function useChatComposer({
   const handleLeave = useEffectEvent((leftConversationId: string) => {
     const attachment = upload.data;
     if (attachment) cleanupChatAttachment(client, options.mutationKey, leftConversationId, attachment.id);
+    discardUnfinishedUploads(client, uploadOptions.mutationKey, leftConversationId);
   });
   useEffect(() => () => handleLeave(conversationId), [conversationId]);
 
