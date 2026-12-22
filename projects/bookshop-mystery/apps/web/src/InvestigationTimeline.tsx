@@ -27,63 +27,65 @@ export function InvestigationTimeline<TStep extends string>({
   onSelect,
 }: IInvestigationTimeline<TStep>) {
   return (
-    <Timeline
-      value={steps.findIndex(({ id }) => id === step) + 1}
-      orientation="horizontal"
-      className="investigation-timeline"
-      render={<ol aria-label="조사 진행도" role="list" />}
-    >
-      {steps.map(({ id, label, complete, open }, index) => {
-        const current = id === step;
-        const suggested = id === suggestedStep;
-        const next = steps[index + 1];
-        return (
-          <TimelineItem
-            key={id}
-            step={index + 1}
-            completed={complete}
-            data-suggested={suggested || undefined}
-            render={<li />}
-          >
-            <TimelineHeader
-              render={
-                <Button
-                  className="timeline-step"
-                  type="button"
-                  variant="ghost"
-                  aria-current={current ? 'step' : undefined}
-                  aria-description={suggested ? '다음 단계' : undefined}
-                  disabled={!open}
-                  onClick={() => onSelect(id)}
-                />
-              }
+    <nav aria-label="조사 단계">
+      <Timeline
+        value={steps.findIndex(({ id }) => id === step) + 1}
+        orientation="horizontal"
+        className="investigation-timeline"
+        render={<ol aria-label="조사 진행도" />}
+      >
+        {steps.map(({ id, label, complete, open }, index) => {
+          const current = id === step;
+          const suggested = id === suggestedStep;
+          const next = steps[index + 1];
+          return (
+            <TimelineItem
+              key={id}
+              step={index + 1}
+              completed={complete}
+              data-suggested={suggested || undefined}
+              render={<li />}
             >
-              <TimelineIndicator render={<span />}>
-                {!open && <LockKeyhole />}
-                {open && !complete && (suggested ? '다음' : <span className="timeline-dot" />)}
-                {open &&
-                  complete &&
-                  (animatedClue === id ? (
-                    <StatusAnimation
-                      variant="success"
-                      loop={false}
-                      className="timeline-completion-motion"
-                      fallback={<Check aria-hidden="true" className="size-3" />}
-                    />
-                  ) : (
-                    <Check />
-                  ))}
-              </TimelineIndicator>
-              <TimelineTitle render={<span />}>
-                {label}
-                {complete && <span className="sr-only"> 확인 완료</span>}
-                {!open && <span className="sr-only"> 잠김</span>}
-              </TimelineTitle>
-            </TimelineHeader>
-            <TimelineSeparator data-open={Boolean(next?.open)} />
-          </TimelineItem>
-        );
-      })}
-    </Timeline>
+              <TimelineHeader
+                render={
+                  <Button
+                    className="timeline-step"
+                    type="button"
+                    variant="ghost"
+                    aria-current={current ? 'step' : undefined}
+                    aria-description={suggested ? '다음 단계' : undefined}
+                    disabled={!open}
+                    onClick={() => onSelect(id)}
+                  />
+                }
+              >
+                <TimelineIndicator render={<span />}>
+                  {!open && <LockKeyhole />}
+                  {open && !complete && (suggested ? '다음' : <span className="timeline-dot" />)}
+                  {open &&
+                    complete &&
+                    (animatedClue === id ? (
+                      <StatusAnimation
+                        variant="success"
+                        loop={false}
+                        className="timeline-completion-motion"
+                        fallback={<Check aria-hidden="true" className="size-3" />}
+                      />
+                    ) : (
+                      <Check />
+                    ))}
+                </TimelineIndicator>
+                <TimelineTitle render={<span />}>
+                  {label}
+                  {complete && <span className="sr-only"> 확인 완료</span>}
+                  {!open && <span className="sr-only"> 잠김</span>}
+                </TimelineTitle>
+              </TimelineHeader>
+              <TimelineSeparator data-open={Boolean(next?.open)} />
+            </TimelineItem>
+          );
+        })}
+      </Timeline>
+    </nav>
   );
 }
