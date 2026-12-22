@@ -768,6 +768,17 @@ const recentStoryCards = [
     ],
     shareMessage: /아빠 손엔 너무 작아/,
   },
+  {
+    slug: 'yeonghwaneun-oneul-naerindae',
+    title: '영화는 오늘 내린대',
+    action: '미뤄 둔 약속 옆에 오늘 가능한 시간을 적고 함께 가기',
+    clues: [
+      '동네 극장 영화는 오늘 10시 20분이 마지막이었어요',
+      '봉투의 ‘취업하면’ 옆에 ‘오늘 10:20’을 적고 두 장의 영화 관람권을 꺼냈어요',
+      '영화에서 노란 우산이 뒤집히자 미영이 먼저 웃었고, 태수도 곁에서 웃었어요',
+    ],
+    shareMessage: /엄마, 오늘 그냥 보자/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
