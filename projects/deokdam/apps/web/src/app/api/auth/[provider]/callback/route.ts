@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { loginPath, providerSchema } from '@/features/account/navigation';
+import { loginPath } from '@/features/account/navigation';
 import { exchangeIdentity, oauthConfig } from '@/features/account/oauth';
+import { providerSchema } from '@/features/account/providers';
 import {
   appOrigin,
   cookieOptions,

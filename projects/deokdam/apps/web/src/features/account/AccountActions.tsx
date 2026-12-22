@@ -5,7 +5,6 @@ import Image from 'next/image';
 
 import { useMutation } from '@tanstack/react-query';
 
-import { syncDeviceHistory } from '@/features/journal/device-history';
 import { track } from '@/shared/analytics/browser';
 import { event } from '@/shared/analytics/events';
 
@@ -15,7 +14,7 @@ import {
   providerSchema,
   type TAccountProvider,
   type TProvider,
-} from './navigation';
+} from './providers';
 
 function trackOAuthSession(
   name: typeof event.SignInCompleted | typeof event.SignOutClicked,
@@ -39,7 +38,11 @@ function consumeLoginResult(sync: () => void) {
 }
 export function LoginMeasurement() {
   const { mutate: sync } = useMutation({
-    mutationFn: () => syncDeviceHistory(),
+    // Every page renders this. Load the history code, which bundles all episodes, only after a login.
+    mutationFn: async () => {
+      const { syncDeviceHistory } = await import('@/features/journal/device-history');
+      return syncDeviceHistory();
+    },
     onSuccess: ({ added }) => {
       if (added) track(event.JournalImported, { count: added });
     },
