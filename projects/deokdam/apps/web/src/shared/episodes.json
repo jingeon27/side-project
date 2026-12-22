@@ -516,5 +516,16 @@
     "message": "엄마, 오늘 그냥 보자.",
     "alternative": "미뤄 둔 약속 하나의 오늘 가능한 시간을 같이 확인하기",
     "image": "/images/yeonghwaneun-oneul-naerindae.webp"
+  },
+  {
+    "slug": "na-jinjja-salsal-chyeosseo",
+    "title": "나 진짜 살살 쳤어",
+    "topic": "admission",
+    "hook": "식탁에서 기출 지문을 보던 서린은 같은 줄로 자꾸 돌아왔어요. 동생 도윤은 합주 전에 네 박자만 가볍게 두드렸지만, 누나 자리에는 나무의 또각 소리가 더 또렷했어요.",
+    "description": "서린과 도윤은 식탁에서 서로 자리를 바꿨어요. 도윤은 서린 자리에서 같은 박자를 듣고 물컵에 생긴 잔물결을 보았어요. 그는 식탁 옆 스툴에 접은 남색 수건을 깔고 같은 네 박자를 쳤어요. 소리는 낮아지고 컵의 물은 잔잔했어요. 서린은 다음 장을 넘기고 도윤은 마지막 박자를 마쳤어요.",
+    "action": "서로 자리를 바꿔 소리를 듣고, 다른 받침에서 같은 박자 다시 쳐 보기",
+    "message": "우리 자리 바꿔 볼래?",
+    "alternative": "같이 쓰는 자리 옆에 천을 깐 별도 받침을 놓고 소리를 비교하기",
+    "image": "/images/na-jinjja-salsal-chyeosseo.webp"
   }
 ]
