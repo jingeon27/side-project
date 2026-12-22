@@ -78,7 +78,8 @@ jobs:
         with: { node-version: '24' }
       - run: npm install --global @yarnpkg/cli-dist@4.17.0 --force
       - run: yarn install --immutable
-      - run: yarn workspace @side/bookshop-mystery typecheck
+      - run: yarn workspace @side/bookshop-mystery check
+      - run: yarn workspace @side/bookshop-mystery build
       - run: yarn workspace @bookshop-mystery/web exec playwright install --with-deps chromium
       - run: yarn workspace @bookshop-mystery/web test:e2e
   deokdam-verify:
