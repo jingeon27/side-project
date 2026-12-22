@@ -158,7 +158,7 @@ function verifyResults() {
       'node projects/game-feedback/apps/api/scripts/shared-instance-smoke.ts <verified-image-sha>',
     'story-studio': 'yarn workspace @side/story-studio check && yarn workspace @side/story-studio test:e2e',
     'bookshop-verify':
-      'yarn workspace @side/bookshop-mystery typecheck && yarn workspace @bookshop-mystery/web test:e2e',
+      'yarn workspace @side/bookshop-mystery check && yarn workspace @side/bookshop-mystery build && yarn workspace @side/bookshop-mystery test:e2e',
     'deokdam-verify': 'yarn workspace @side/deokdam check && yarn workspace @side/deokdam test:e2e',
     selection: 'node deploy/shared-instance/scripts/service-ci.ts select',
   };

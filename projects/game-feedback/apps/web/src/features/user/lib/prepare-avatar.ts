@@ -17,6 +17,9 @@ export async function prepareAvatar(file: File): Promise<File> {
     canvas.height = edge;
     const context = canvas.getContext('2d');
     if (!context) throw new ApiError(400, 'INVALID_AVATAR', '사진을 준비하지 못했습니다.');
+    // JPEG에는 투명도가 없어 배경을 채우지 않으면 투명한 부분이 검게 저장된다.
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, edge, edge);
     const crop = Math.min(image.width, image.height);
     context.drawImage(
       image,

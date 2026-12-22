@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { uniq } from 'es-toolkit';
 
 import { isLocale, locales } from '@/i18n/routing';
-import { getArticles, getIndexedTags } from '@/shared/article/lib/get-articles';
+import { getArticles, getArticleSummaries, getIndexedTags } from '@/shared/article/lib/get-articles';
 import { labels } from '@/shared/config/labels';
 import { pageMetadata, tagDescription } from '@/shared/lib/seo/metadata';
 import { BlogFeed } from '@/widgets/blog-feed/ui/blog-feed';
@@ -44,7 +44,7 @@ export default async function TagPage({ params }: Props) {
   const { locale, tag } = await params;
   if (!isLocale(locale)) notFound();
   const name = getArticles(locale).some((article) => article.tags.includes(tag)) ? tag : decodeTag(tag);
-  const articles = getArticles(locale).filter((article) => article.tags.includes(name));
+  const articles = getArticleSummaries(locale).filter((article) => article.tags.includes(name));
   if (!articles.length) notFound();
   const t = labels(locale);
   return (

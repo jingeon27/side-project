@@ -13,7 +13,7 @@ import { ArticleSearch } from '@/features/article-search/ui/article-search';
 import { ArticleCard } from '@/features/article/ui/article-card';
 import { CategoryFilter } from '@/features/category-filter/ui/category-filter';
 import type { Locale } from '@/i18n/routing';
-import type { Article, Category } from '@/shared/article/model/types';
+import type { ArticleSummary, Category } from '@/shared/article/model/types';
 import { labels } from '@/shared/config/labels';
 import { trackEvent } from '@/shared/lib/analytics/events';
 
@@ -24,8 +24,8 @@ export function BlogFeed(props: ComponentProps<typeof BlogFeedContent>) {
     <Suspense
       fallback={
         <div className="article-list">
-          {props.articles.map((article) => (
-            <ArticleCard key={article.id} article={article} />
+          {props.articles.map((article, index) => (
+            <ArticleCard key={article.id} article={article} leading={index === 0} />
           ))}
         </div>
       }
@@ -42,7 +42,7 @@ function BlogFeedContent({
   fixedTag,
 }: {
   locale: Locale;
-  articles: Article[];
+  articles: ArticleSummary[];
   fixedCategory?: Category;
   fixedTag?: string;
 }) {
@@ -132,8 +132,8 @@ function BlogFeedContent({
       {match([filtered.length > 0, articles.length > 0] as const)
         .with([true, P._], () => (
           <div className="article-list">
-            {filtered.map((article) => (
-              <ArticleCard key={article.id} article={article} />
+            {filtered.map((article, index) => (
+              <ArticleCard key={article.id} article={article} leading={index === 0} />
             ))}
           </div>
         ))

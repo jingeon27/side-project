@@ -1,13 +1,31 @@
+import { pick } from 'es-toolkit';
+
 import { locales } from '@/i18n/routing';
 
 import { categories } from '../model/categories';
-import type { Article, Category, Locale } from '../model/types';
+import type { Article, ArticleSummary, Category, Locale } from '../model/types';
 import index from './index.json';
 
 // scripts/content.ts builds this index as Article[]; the JSON import only widens unions such as category.
 const articles = index as Article[];
 export function getArticles(locale: Locale): Article[] {
   return articles.filter((article) => article.locale === locale);
+}
+export function getArticleSummaries(locale: Locale): ArticleSummary[] {
+  return getArticles(locale).map((article) =>
+    pick(article, [
+      'id',
+      'locale',
+      'title',
+      'slug',
+      'description',
+      'category',
+      'tags',
+      'publishedAt',
+      'coverImage',
+      'readingMinutes',
+    ]),
+  );
 }
 export function getArticleBySlug(locale: Locale, slug: string): Article | undefined {
   return articles.find((article) => article.locale === locale && article.slug === slug);

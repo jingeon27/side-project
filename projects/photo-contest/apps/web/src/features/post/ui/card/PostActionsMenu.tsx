@@ -8,9 +8,6 @@ import { overlay } from 'overlay-kit';
 import {
   DeletePostDocument,
   GalleryPostCardFragmentDoc,
-  GroupContestDocument,
-  GroupContestResultsDocument,
-  GroupContestsDocument,
   HiddenGalleryPostsDocument,
   SetPostHiddenDocument,
 } from '@/shared/api/generated';
@@ -20,7 +17,7 @@ import { ConfirmDialog } from '@/shared/ui/@core/confirm-dialog';
 import { IconButton } from '@/shared/ui/@core/icon-button';
 import { OverlayPortal } from '@/shared/ui/@core/overlay-portal';
 
-import { POST_FEED_QUERIES, resetGalleryPosts } from '../../model/post.cache';
+import { POST_VISIBILITY_QUERIES, resetGalleryPosts } from '../../model/post.cache';
 import { EditPostBottomSheet } from '../compose/EditPostBottomSheet';
 
 // 방향키 이동은 실제 포커스를 항목으로 옮긴다. 강조 배경은 팝업 바탕과 약 1.04:1이라 전역 포커스 링을 지우지 않고,
@@ -34,17 +31,13 @@ export function PostActionsMenu({ postId }: { postId: string }) {
     from: { __typename: 'GalleryPost', id: postId },
   });
   const [hide, hideState] = useMutation(SetPostHiddenDocument, {
-    refetchQueries: [...POST_FEED_QUERIES, HiddenGalleryPostsDocument],
+    update: resetGalleryPosts,
+    refetchQueries: [...POST_VISIBILITY_QUERIES, HiddenGalleryPostsDocument],
     awaitRefetchQueries: true,
   });
   const [remove, removeState] = useMutation(DeletePostDocument, {
     update: resetGalleryPosts,
-    refetchQueries: [
-      ...POST_FEED_QUERIES,
-      GroupContestDocument,
-      GroupContestsDocument,
-      GroupContestResultsDocument,
-    ],
+    refetchQueries: POST_VISIBILITY_QUERIES,
     awaitRefetchQueries: true,
   });
   if (!complete || !post.canDelete) return null;
@@ -93,6 +86,7 @@ export function PostActionsMenu({ postId }: { postId: string }) {
                           confirmLabel="숨기기"
                           onConfirm={async () => {
                             await hide({ variables: { postId, hidden: true } });
+                            toast.success('게시물을 숨겼어요');
                           }}
                         />
                       ))

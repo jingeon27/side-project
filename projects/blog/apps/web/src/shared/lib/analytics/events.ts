@@ -107,9 +107,11 @@ export function initializeAnalytics(): void {
     window.dataLayer = window.dataLayer || [];
     window.gtag =
       window.gtag ||
-      ((...args: unknown[]) => {
-        window.dataLayer?.push(args);
-      });
+      function gtag() {
+        // gtag.js runs only Arguments objects as commands and ignores the same values in an array.
+        // eslint-disable-next-line prefer-rest-params
+        window.dataLayer?.push(arguments);
+      };
     window.gtag('consent', 'default', {
       analytics_storage: 'granted',
       ad_storage: 'denied',

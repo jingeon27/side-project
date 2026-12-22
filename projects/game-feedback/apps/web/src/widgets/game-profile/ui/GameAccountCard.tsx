@@ -16,6 +16,8 @@ export function GameAccountCard({ profile }: { profile: GameProfile }) {
     ...gameProfileOptions(profile.playerTag),
     initialData: profile,
     initialDataUpdatedAt: 0,
+    // 저장한 계정마다 게임 서버를 조회하므로 화면에 돌아올 때마다 조회하면 분당 한도를 금세 쓴다.
+    staleTime: 60_000,
     retry: false,
   });
   return (

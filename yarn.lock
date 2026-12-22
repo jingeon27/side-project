@@ -1764,6 +1764,8 @@ __metadata:
     "@types/three": "npm:0.180.0"
     "@use-funnel/core": "npm:0.1.0"
     "@vitejs/plugin-react": "catalog:"
+    eslint: "catalog:"
+    jiti: "catalog:"
     lucide-react: "catalog:"
     react: "catalog:"
     react-dom: "catalog:"

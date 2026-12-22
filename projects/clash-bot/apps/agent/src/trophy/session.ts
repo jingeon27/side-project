@@ -46,6 +46,7 @@ export class TrophySession {
   readonly state: State;
   readonly lock: Awaited<ReturnType<typeof acquireLearningLock>>;
   readonly startedAt = dayjs().toISOString();
+  private readonly refusedOffers = new Set<string>();
   private constructor(
     options: Options,
     root: string,
@@ -252,7 +253,7 @@ export class TrophySession {
 
   // 학습 묶음과 평가가 비어 있을 때 감독이 넘긴 시뮬레이터 챔피언을 같은 실전 게이트로 비교한다.
   private async offerSimulation() {
-    if (!(await adoptSimulationOffer(this.control, this.state, this.learner))) return;
+    if (!(await adoptSimulationOffer(this.control, this.state, this.learner, this.refusedOffers))) return;
     this.state.trial = await registerTrial(this.experiment());
     this.state.phase = 'evaluating';
     await this.save();

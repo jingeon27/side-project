@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { loopbackOrigin } from './local-login';
-import type { TAccountProvider } from './navigation';
+import type { TAccountProvider } from './providers';
 import { sessionSeconds, withAccounts } from './store';
 
 export const sessionCookie = 'deokdam.session';

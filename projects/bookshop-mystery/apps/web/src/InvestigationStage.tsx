@@ -45,6 +45,22 @@ async function showWebgl(canvas: HTMLCanvasElement, host: HTMLElement) {
   };
 }
 
+async function openUnity(canvas: HTMLCanvasElement, signal: AbortSignal) {
+  const { loadUnityPlayer } = await import('./unity-player');
+  return loadUnityPlayer(canvas, signal);
+}
+
+async function openWebgl(host: HTMLElement) {
+  const canvas = document.createElement('canvas');
+  host.append(canvas);
+  try {
+    return await showWebgl(canvas, host);
+  } catch {
+    canvas.remove();
+    return null;
+  }
+}
+
 function photoFor(view: TProp, underside: boolean) {
   const name = view.startsWith('printer') && underside ? view + '-back' : view;
   return '/assets/' + name + '.webp';
@@ -70,33 +86,26 @@ export function InvestigationStage({ view, orientation, onRotate, onRenderer }: 
       if (!host) return;
       const unityCanvas = document.createElement('canvas');
       host.append(unityCanvas);
-      const { loadUnityPlayer } = await import('./unity-player');
-      const unity = await loadUnityPlayer(unityCanvas, controller.signal).catch(() => null);
+      // The import fails too when a new release has replaced the file this page asks for.
+      const unity = await openUnity(unityCanvas, controller.signal).catch(() => null);
       clearTimeout(loadingDeadline);
       if (state.closed) {
         unity?.dispose();
         return;
       }
-      if (unity) {
-        state.player = unity;
-      } else {
-        unityCanvas.remove();
-        const browserCanvas = document.createElement('canvas');
-        host.append(browserCanvas);
-        const webgl = await showWebgl(browserCanvas, host).catch(() => null);
-        if (state.closed) {
-          webgl?.dispose();
-          return;
-        }
-        if (webgl) state.player = webgl;
-        if (!webgl) browserCanvas.remove();
+      if (!unity) unityCanvas.remove();
+      const loaded = unity ?? (await openWebgl(host));
+      if (state.closed) {
+        loaded?.dispose();
+        return;
       }
-      const renderer = state.player?.renderer ?? 'photo';
+      if (loaded) state.player = loaded;
+      const renderer = loaded?.renderer ?? 'photo';
       void trackEvent('case_scene_loaded', {
         renderer,
         load_bucket: performance.now() - started < 8_000 ? 'under_8s' : '8s_or_more',
       });
-      setPlayer(state.player ?? null);
+      setPlayer(loaded);
       setPhoto(renderer === 'photo');
       onRenderer(renderer);
     }

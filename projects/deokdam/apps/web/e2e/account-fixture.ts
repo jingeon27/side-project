@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, type APIRequestContext, type BrowserContext } from '@playwright/test';
 
-import type { TProvider } from '../src/features/account/navigation';
+import type { TProvider } from '../src/features/account/providers';
 import { AccountStore } from '../src/features/account/store';
 
 export const testOrigin = 'http://127.0.0.1:3461';

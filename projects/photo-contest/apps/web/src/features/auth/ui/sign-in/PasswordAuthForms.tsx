@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation } from '@apollo/client/react';
+import { overlay } from 'overlay-kit';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@side/design-system';
 
@@ -10,12 +11,27 @@ import { useBridge } from '@/shared/model/bridge';
 import { getErrorMessage } from '@/shared/model/error';
 import { useZodForm } from '@/shared/model/form';
 import { Button } from '@/shared/ui/@core/button';
+import { ConfirmDialog } from '@/shared/ui/@core/confirm-dialog';
 import { TextField } from '@/shared/ui/@core/text-field';
 
 import { completeLogin } from '../../lib/complete-login.helper';
 import { passwordLoginSchema, passwordRegisterSchema } from '../../model/login.schema';
 
-function PasswordLoginForm({ nextPath }: { nextPath: string }) {
+/** 가입하면 익명 프로필을 이어 가지만, 기존 계정으로 로그인하면 익명 프로필에 다시 들어갈 방법이 없다. */
+const confirmLeavingAnonymousProfile = () =>
+  overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
+    <ConfirmDialog
+      isOpen={isOpen}
+      onClose={() => close(false)}
+      unmount={unmount}
+      title="익명 프로필을 두고 로그인할까요?"
+      description="로그인하면 지금 쓰는 익명 프로필과 기록에 다시 접근할 수 없어요. 기록을 계속 이어가려면 회원가입해 주세요."
+      confirmLabel="로그인하기"
+      onConfirm={() => close(true)}
+    />
+  ));
+
+function PasswordLoginForm({ nextPath, leavesAnonymous }: { nextPath: string; leavesAnonymous: boolean }) {
   const bridge = useBridge();
   const form = useZodForm(passwordLoginSchema, { defaultValues: { loginId: '', password: '' } });
   const [login] = useMutation(LoginWithPasswordDocument, { context: { errorToast: false } });
@@ -25,6 +41,7 @@ function PasswordLoginForm({ nextPath }: { nextPath: string }) {
       noValidate
       onSubmit={form.handleSubmit(async (values) => {
         form.clearErrors('root');
+        if (leavesAnonymous && !(await confirmLeavingAnonymousProfile())) return;
         trackEvent(ANALYTICS_EVENT.LoginStarted, { provider: 'password' });
         try {
           await login({ variables: values });
@@ -133,9 +150,12 @@ function PasswordRegisterForm({ nextPath }: { nextPath: string }) {
 export function PasswordAuthForms({
   nextPath,
   defaultTab = 'login',
+  leavesAnonymous = false,
 }: {
   nextPath: string;
   defaultTab?: 'login' | 'register';
+  /** 익명 프로필을 쓰는 중이다. 로그인하면 잃으므로 먼저 확인한다. */
+  leavesAnonymous?: boolean;
 }) {
   return (
     <Tabs defaultValue={defaultTab} className="gap-4">
@@ -144,7 +164,7 @@ export function PasswordAuthForms({
         <TabsTrigger value="register">회원가입</TabsTrigger>
       </TabsList>
       <TabsContent value="login">
-        <PasswordLoginForm nextPath={nextPath} />
+        <PasswordLoginForm nextPath={nextPath} leavesAnonymous={leavesAnonymous} />
       </TabsContent>
       <TabsContent value="register">
         <PasswordRegisterForm nextPath={nextPath} />

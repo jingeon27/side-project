@@ -85,6 +85,11 @@ const cases = [
   },
 ] as const;
 
+/** Every cover has a 960px `-card` copy, so the list does not download the full-size covers. */
+function cardImage(cover: string) {
+  return cover.replace(/\.webp$/, '-card.webp');
+}
+
 export function CaseLibrary() {
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -99,8 +104,8 @@ export function CaseLibrary() {
         새벽 기록실
       </h1>
       <nav aria-label="사건 목록">
-        <ul className="case-library-grid" role="list">
-          {cases.map(({ id, title, premise, minutes, illustration, path }) => (
+        <ul className="case-library-grid">
+          {cases.map(({ id, title, premise, minutes, illustration, path }, index) => (
             <li key={id}>
               <a
                 className="case-library-card"
@@ -112,7 +117,7 @@ export function CaseLibrary() {
                   followCaseLink(event);
                 }}
               >
-                <img src={illustration} alt="" />
+                <img src={cardImage(illustration)} alt="" loading={index < 2 ? 'eager' : 'lazy'} />
                 <div className="case-library-copy">
                   <p className="case-library-time">약 {minutes}분</p>
                   <h2 id={id + '-title'}>{title}</h2>

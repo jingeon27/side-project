@@ -1,12 +1,12 @@
 import Link from 'next/link';
 
-import type { Article } from '@/shared/article/model/types';
+import type { ArticleSummary } from '@/shared/article/model/types';
 import { labels } from '@/shared/config/labels';
 
 import { ArticleMeta } from './article-meta';
 import { ArticleThumbnail } from './article-thumbnail';
 
-export function ArticleCard({ article }: { article: Article }) {
+export function ArticleCard({ article, leading }: { article: ArticleSummary; leading?: boolean }) {
   const t = labels(article.locale);
   return (
     <article className="article-row">
@@ -17,7 +17,7 @@ export function ArticleCard({ article }: { article: Article }) {
         aria-hidden="true"
         tabIndex={-1}
       >
-        <ArticleThumbnail article={article} />
+        <ArticleThumbnail article={article} leading={leading} />
       </Link>
       <div className="article-row-content">
         <div className="article-row-top">

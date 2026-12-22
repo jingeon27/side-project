@@ -90,20 +90,22 @@ npm install --global @yarnpkg/cli-dist@4.17.0 --force
 yarn install --immutable
 ```
 
-각 프로젝트 README에 따라 환경 파일과 DB를 준비한 뒤, 세 서비스를 함께 실행합니다.
+각 프로젝트 README에 따라 환경 파일과 DB를 준비한 뒤, Game Mate, 피식, 블로그를 함께 실행합니다.
 
 ```sh
 yarn dev
 ```
 
-Game Mate와 피식의 API·웹, 블로그 웹을 함께 시작합니다. 서비스 하나만 실행할 때는 같은 형식의 workspace 명령을 사용합니다.
+Game Mate와 피식의 API·웹, 블로그 웹을 함께 시작합니다. 나머지 프로젝트는 아래 명령으로 따로 실행합니다.
 
-| 프로젝트  | 개발 서버 실행                           | 로컬 주소                                     | 환경 준비                                               |
-| --------- | ---------------------------------------- | --------------------------------------------- | ------------------------------------------------------- |
-| Game Mate | `yarn workspace @side/game-feedback dev` | [localhost:3300/ko](http://localhost:3300/ko) | [설정 안내](projects/game-feedback/README.md#빠른-시작) |
-| 피식      | `yarn workspace @side/photo-contest dev` | [localhost:3200](http://localhost:3200)       | [설정 안내](projects/photo-contest/README.md#빠른-시작) |
-| 덕담집    | `yarn workspace @side/deokdam dev`       | [127.0.0.1:3460](http://127.0.0.1:3460)       | [설정 안내](projects/deokdam/README.md#실행)            |
-| 블로그    | `yarn workspace @side/blog dev`          | [localhost:3100/ko](http://localhost:3100/ko) | [설정 안내](projects/blog/README.md#빠른-시작)          |
+| 프로젝트    | 개발 서버 실행                                           | 로컬 주소                                     | 환경 준비                                                  |
+| ----------- | -------------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------- |
+| Game Mate   | `yarn workspace @side/game-feedback dev`                 | [localhost:3300/ko](http://localhost:3300/ko) | [설정 안내](projects/game-feedback/README.md#빠른-시작)    |
+| 피식        | `yarn workspace @side/photo-contest dev`                 | [localhost:3200](http://localhost:3200)       | [설정 안내](projects/photo-contest/README.md#빠른-시작)    |
+| 덕담집      | `yarn workspace @side/deokdam dev`                       | [127.0.0.1:3460](http://127.0.0.1:3460)       | [설정 안내](projects/deokdam/README.md#실행)               |
+| 블로그      | `yarn workspace @side/blog dev`                          | [localhost:3100/ko](http://localhost:3100/ko) | [설정 안내](projects/blog/README.md#빠른-시작)             |
+| 새벽 기록실 | `yarn workspace @side/bookshop-mystery dev --port 43719` | [127.0.0.1:43719](http://127.0.0.1:43719)     | [설정 안내](projects/bookshop-mystery/README.md#로컬-실행) |
+| 장면        | `yarn workspace @side/story-studio dev`                  | [127.0.0.1:3400](http://127.0.0.1:3400)       | [설정 안내](projects/story-studio/README.md#실행)          |
 
 전체 실행은 일반 개발 모드를 사용합니다. Game Mate의 테스트 인증과 예시 콘텐츠가 필요하면 별도로 `yarn workspace @side/game-feedback dev:test`를 실행합니다. 피식은 개발 DB와 마이그레이션 준비가 필요하며, 두 서비스의 미디어 업로드는 로컬에서도 실제 AWS S3를 사용합니다. Ctrl+C 또는 서비스 프로세스의 종료는 전체 실행이 시작한 서버를 함께 정리하며, DB 중지는 각 프로젝트 명령을 따릅니다.
 
@@ -112,6 +114,8 @@ Game Mate와 피식의 API·웹, 블로그 웹을 함께 시작합니다. 서비
 | game-feedback | 3300            | 4300 | 55442 / 55444    |
 | photo-contest | 3200            | 4200 | 55432 / 55434    |
 | blog          | 3100 (E2E 3101) | 없음 | 없음             |
+| deokdam       | 3460            | 없음 | SQLite 파일      |
+| story-studio  | 3400 (E2E 3411) | 없음 | 없음             |
 
 프로젝트별로 환경변수, DB, 생성된 Prisma client와 스토리지 경로를 분리합니다. 테스트에는 실행 중인 개발 서버와 DB를 재사용하지 않습니다.
 
@@ -122,13 +126,16 @@ projects/
   game-feedback/        # Game Mate: Next.js, NestJS REST, Expo
   photo-contest/        # 피식: Next.js, NestJS GraphQL, Expo
   deokdam/              # 덕담집: Next.js, SQLite, 로컬 Qwen, 쇼츠
+  bookshop-mystery/     # 새벽 기록실: Vite, WebGL, Unity, 쇼츠
+  story-studio/         # 장면: Next.js, 로컬 생성 모델, 쇼츠
+  clash-bot/            # 클래시로얄 트로피 봇의 학습 코어: Node.js, Python
   blog/                 # 개발 기록: Next.js, 다국어 MDX
 packages/
   design-system/        # 공통 UI, 토큰, Storybook
   config/               # ESLint, TypeScript, tsc7
   toolkit/              # 공통 푸시 전송과 migration/Sentry 검사
 scripts/                # Git hook, worktree, 저장소 검사
-deploy/shared-instance/ # 두 서비스의 EC2, 프록시, DB, Terraform
+deploy/shared-instance/ # 공용 EC2, 프록시, DB, Terraform
 ```
 
 프로젝트의 앱은 `projects/<name>/apps/*`, 해당 프로젝트 안에서 공유하는 코드는 `projects/<name>/packages/*`에 둡니다. 여러 프로젝트가 실제로 함께 쓰는 코드만 루트 `packages/*`로 올립니다.
@@ -140,9 +147,9 @@ deploy/shared-instance/ # 두 서비스의 EC2, 프록시, DB, Terraform
 1. `origin/develop`에서 기능 브랜치를 만들고 변경한 앱의 검사를 실행합니다.
 2. PR을 merge commit으로 `develop`에 반영합니다.
 3. 검증한 `develop`을 `main`에 병합합니다. 운영 배포 기준은 `main`입니다.
-4. Game Mate와 피식은 Services Actions에서 검사하고 서비스별로 배포하며, 블로그는 Vercel Git 연동으로 배포합니다. 운영 반영 여부는 해당 배포 결과에서 확인합니다.
+4. Game Mate와 피식은 Services Actions에서 검사하고 서비스별로 배포합니다. 새벽 기록실도 Services가 검사한 정적 파일을 Cloudflare Pages에 올립니다. 덕담집은 Services가 이미지를 발행하고 [서버에서 교체](projects/deokdam/deploy/shared-instance/README.md)합니다. 블로그는 Vercel Git 연동으로 배포합니다. 운영 반영 여부는 해당 배포 결과에서 확인합니다.
 
-두 서비스는 EC2의 Caddy와 PostgreSQL 18을 공유하되 DB role과 네트워크를 분리합니다. 미디어는 비공개 S3의 서비스별 prefix에, DB 백업은 별도 버킷에 저장합니다. 배포와 복구 절차는 [EC2 운영 안내](deploy/shared-instance/README.md)를 따릅니다.
+Game Mate와 피식은 EC2의 Caddy와 PostgreSQL 18을 공유하되 DB role과 네트워크를 분리합니다. 덕담집은 같은 Caddy 뒤에서 자체 SQLite 볼륨을 사용합니다. 미디어는 비공개 S3의 서비스별 prefix에, DB 백업은 별도 버킷에 저장합니다. 배포와 복구 절차는 [EC2 운영 안내](deploy/shared-instance/README.md)를 따릅니다.
 
 ## 관련 문서
 

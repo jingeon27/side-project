@@ -127,7 +127,10 @@ export function OrderHistory({
               <Button
                 variant="ghost"
                 disabled={Boolean(active)}
-                onClick={() => update.mutate({ order, action: 'refund' })}
+                onClick={() => {
+                  if (window.confirm(products[order.product].title + ' 구매를 환불 요청할까요?'))
+                    update.mutate({ order, action: 'refund' });
+                }}
               >
                 환불 요청
               </Button>
@@ -136,7 +139,7 @@ export function OrderHistory({
         </section>
       ))}
       {support && (
-        <p className="small-muted">
+        <p className="small-muted order-support">
           구매 내역 확인이 필요하면 결제 영수증 번호와 함께 <a href={'mailto:' + support}>{support}</a>로
           문의해 주세요.
         </p>

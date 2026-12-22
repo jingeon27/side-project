@@ -26,6 +26,8 @@ export function BellRecord() {
           종이 울린 시각은 <strong>{recordedTimes}</strong>예요. 첫 소리가 난 순간을 0초로 잡았어요.
         </figcaption>
       </figure>
+      {/* The record above gives the times of every strike, the only content of this recording. */}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <audio
         ref={recording}
         className="bell-record-player"

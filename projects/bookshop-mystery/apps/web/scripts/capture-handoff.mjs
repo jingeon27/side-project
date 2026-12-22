@@ -38,9 +38,7 @@ try {
   await page.getByRole('button', { name: '프린터 B 밑면 보기' }).click();
   await expect(next.getByText('다음', { exact: true })).toBeVisible();
   const completion = [];
-  for (const _ of Array.from({ length: 36 })) {
-    completion.push(await snapshot());
-  }
+  while (completion.length < 36) completion.push(await snapshot());
   await expect(active.locator('[data-motion-ready] svg')).toBeVisible();
   await expect(active).toContainText('프린터');
   const unlocked = await snapshot();

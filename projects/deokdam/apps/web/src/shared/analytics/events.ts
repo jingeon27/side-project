@@ -1,4 +1,4 @@
-import type { TProvider } from '@/features/account/navigation';
+import type { TProvider } from '@/features/account/providers';
 import type { TTopic } from '@/shared/topics';
 
 export const event = {

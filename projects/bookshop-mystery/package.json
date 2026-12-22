@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "yarn workspace @bookshop-mystery/web dev",
     "build": "yarn workspace @bookshop-mystery/web build",
+    "lint": "yarn workspace @bookshop-mystery/web lint",
     "typecheck": "yarn workspace @bookshop-mystery/web typecheck",
+    "check": "yarn workspace @bookshop-mystery/web check",
+    "test:e2e": "yarn workspace @bookshop-mystery/web test:e2e",
     "capture:browser": "yarn workspace @bookshop-mystery/web capture:browser",
     "capture:handoff": "yarn workspace @bookshop-mystery/web capture:handoff",
     "shorts:youtube": "python3 production/shorts_pipeline.py",

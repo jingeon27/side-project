@@ -453,7 +453,7 @@ export function Studio({
       const imported = readBackup(await file.text());
       addProject({ ...imported, id: crypto.randomUUID(), updatedAt: dayjs().toISOString() });
       setNotice(
-        '작품을 새 사본으로 가져왔습니다. 이미지,영상 파일은 원본 스튜디오의 저장 폴더가 있어야 열립니다.',
+        '작품을 새 사본으로 가져왔습니다. 이미지와 영상 파일은 원본 스튜디오의 저장 폴더가 있어야 열립니다.',
       );
     } catch {
       setNotice('지원하는 작품 백업이 아닙니다. 장면에서 내보낸 JSON 파일을 선택해 주세요.');

@@ -19,7 +19,8 @@ export function DeleteAccountDialog({ open, onOpenChange, onOpenChangeComplete }
   const notify = useNotify();
   const { t } = useI18n();
   const formId = useId();
-  const form = useZodForm(deleteAccountSchema, { defaultValues: { confirmation: '' } });
+  const schema = deleteAccountSchema(t('탈퇴'));
+  const form = useZodForm(schema, { defaultValues: { confirmation: '' } });
   const confirmation = useWatch({ control: form.control, name: 'confirmation' });
   const deletion = useMutation(
     deleteAccountMutationOptions(client, () => notify(t('회원 탈퇴가 완료되었어요.'))),
@@ -49,7 +50,7 @@ export function DeleteAccountDialog({ open, onOpenChange, onOpenChangeComplete }
             size="lg"
             type="submit"
             form={formId}
-            disabled={confirmation !== t('탈퇴') || deletion.isPending}
+            disabled={!schema.safeParse({ confirmation }).success || deletion.isPending}
           >
             {t('계정 영구 삭제하기')}
           </Button>

@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { activitySchema, type TActivity } from '@/features/journal/activity';
 import { recordSchema, type TDeokRecord } from '@/features/journal/contract';
 
-import { accountProviderSchema, type TAccountProvider, type TProvider } from './navigation';
+import { accountProviderSchema, type TAccountProvider, type TProvider } from './providers';
 
 export const sessionSeconds = 30 * 24 * 60 * 60;
 export const flowSeconds = 600;

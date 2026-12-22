@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { LoginButtons } from '@/features/account/AccountActions';
-import { providerSchema, returnPath } from '@/features/account/navigation';
+import { returnPath } from '@/features/account/navigation';
 import { oauthConfig } from '@/features/account/oauth';
+import { providerSchema } from '@/features/account/providers';
 import { currentAccount } from '@/features/account/session';
 import { TrackView } from '@/shared/analytics/TrackView';
 

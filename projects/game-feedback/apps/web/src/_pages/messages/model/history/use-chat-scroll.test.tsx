@@ -1,6 +1,6 @@
 import { Activity, StrictMode } from 'react';
 
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ChatScrollController } from './chat-scroll-controller';
@@ -137,5 +137,56 @@ describe('chat viewport callback ref lifecycle', () => {
     expect(observers.size).toBeGreaterThan(1);
     view.unmount();
     for (const observer of observers) expect(observer.disconnect).toHaveBeenCalledOnce();
+  });
+});
+
+function Boundary({ messages }: { messages: string[] }) {
+  const { scroller, visibleBoundary } = useChatScroll({
+    messageStamp: messages.join(','),
+    newestId: messages.at(-1) ?? '',
+    pending: false,
+    unavailable: false,
+    fetchingOlder: false,
+  });
+  return (
+    <>
+      <div ref={scroller}>
+        {messages.map((id, index) => (
+          <div key={id} data-message-id={id} data-message-index={index} />
+        ))}
+      </div>
+      <output>{visibleBoundary}</output>
+    </>
+  );
+}
+
+describe('read boundary', () => {
+  // 위로 올릴 때마다 이미 읽은 메시지로 경계가 돌아가 메시지마다 읽음 요청을 보냈다.
+  it('moves only toward newer messages while older ones scroll in and out of view', () => {
+    const reports: ((entries: IntersectionObserverEntry[]) => void)[] = [];
+    installObservers();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      vi.fn(function (report: (entries: IntersectionObserverEntry[]) => void) {
+        reports.push(report);
+        return { observe: vi.fn(), disconnect: vi.fn() };
+      }),
+    );
+    const view = render(<Boundary messages={['one', 'two', 'three']} />);
+    const report = (id: string, isIntersecting: boolean) => {
+      const target = view.container.querySelector(`[data-message-id="${id}"]`);
+      act(() => reports.at(-1)?.([{ target, isIntersecting } as IntersectionObserverEntry]));
+    };
+    const boundary = () => screen.getByRole('status').textContent;
+    report('two', true);
+    expect(boundary()).toBe('two');
+    report('one', true);
+    report('two', false);
+    expect(boundary()).toBe('two');
+    view.rerender(<Boundary messages={['zero', 'one', 'two', 'three']} />);
+    report('zero', true);
+    expect(boundary()).toBe('two');
+    report('three', true);
+    expect(boundary()).toBe('three');
   });
 });

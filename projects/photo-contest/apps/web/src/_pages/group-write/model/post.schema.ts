@@ -7,7 +7,7 @@ export const postSchema = z
   .object({
     clientRequestId: z.uuid().default(() => crypto.randomUUID()),
     completedMedia: z
-      .object({ file: z.instanceof(File), uploadId: z.string() })
+      .object({ file: z.instanceof(File), uploadId: z.string(), reusableUntil: z.iso.datetime() })
       .nullable()
       .default(null),
     categoryId: z.string().default(''),
