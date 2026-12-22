@@ -696,6 +696,10 @@ const messages: Record<string, readonly [string, string]> = {
     'ブロックしました。設定から解除できます。',
   ],
   '정말 삭제할까요?': ['Delete this content?', '削除しますか？'],
+  '삭제한 내용은 복구할 수 없어요.': [
+    'Deleted content cannot be recovered.',
+    '削除した内容は復元できません。',
+  ],
   '삭제한 내용은 복구할 수 없어요. 요청을 삭제하면 연결된 피드백과 댓글도 보이지 않게 됩니다.': [
     'This cannot be undone. Deleting a request also hides its replies and comments.',
     '削除は取り消せません。依頼を削除すると回答とコメントも表示されなくなります。',
