@@ -1,8 +1,8 @@
-import type { Article } from '@/shared/article/model/types';
+import type { ArticleSummary } from '@/shared/article/model/types';
 import { labels } from '@/shared/config/labels';
 import { formatDate } from '@/shared/lib/date/format-date';
 
-export function ArticleMeta({ article }: { article: Article }) {
+export function ArticleMeta({ article }: { article: ArticleSummary }) {
   const t = labels(article.locale);
   return (
     <div className="article-meta">
