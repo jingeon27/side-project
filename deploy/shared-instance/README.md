@@ -272,7 +272,7 @@ Dependabot Updates는 GitHub가 관리하는 동적 workflow이며 저장소의 
 
 검증 runner에는 CI용 테스트 자격증명만 전달하며, 운영 SSH·SSM·서비스 환경변수는 기존 `game-feedback-production`·`photo-contest-production` Environment에서만 읽는다. 실행 이름에도 PR/development/production을 표시한다. GitHub Environment 이름과 OIDC 신뢰 조건은 변경하지 않는다.
 
-수동 실행은 파일이 기본 브랜치에 있어야 한다는 [GitHub 조건](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)을 따른다. Services의 수동 실행에는 입력이 없다. 비교할 기준 커밋이 없어 두 서비스를 모두 검증하며, main에서 실행하면 검증 뒤 바로 운영 발행·배포까지 진행한다(`scripts/service-ci.ts`). 채팅 전달 측정은 Services에서 실행하지 않고 [부하 측정 안내](../../projects/game-feedback/docs/load-testing.md)의 로컬 `benchmark:chat`을 쓴다. `shared-contract`는 Services 내부 job이며 별도 workflow 실행 목록을 사용하지 않는다. 실패한 필수 검사를 생략하거나 배포 조건을 풀어 실행 건수를 채우지 않는다.
+수동 실행은 파일이 기본 브랜치에 있어야 한다는 [GitHub 조건](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)을 따른다. Services의 수동 실행에는 입력이 없다. 비교할 기준 커밋이 없어 서비스 다섯 개를 모두 검증하며, main에서 실행하면 검증 뒤 바로 운영 발행·배포까지 진행한다(`scripts/service-ci.ts`). 채팅 전달 측정은 Services에서 실행하지 않고 [부하 측정 안내](../../projects/game-feedback/docs/load-testing.md)의 로컬 `benchmark:chat`을 쓴다. `shared-contract`는 Services 내부 job이며 별도 workflow 실행 목록을 사용하지 않는다. 실패한 필수 검사를 생략하거나 배포 조건을 풀어 실행 건수를 채우지 않는다.
 
 ### 원격 배포 실행과 로그
 

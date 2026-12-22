@@ -79,7 +79,7 @@ git commit --no-verify          # 비상시에만 사용한다
 
 ## 검증
 
-Services와 Blog workflow는 경로 필터 없이 develop·main 대상 PR과 develop·main push마다 실행합니다. 각 workflow의 selection job이 변경 파일로 검사를 고르고, 관련 변경이 없으면 검사 job을 건너뛴 채 집계 job만 성공합니다. Services는 변경된 서비스의 검사만 선택하고 공용 호스트의 이미지 네 개는 실행당 한 번 빌드·검증합니다. 공통 경로 변경과 수동 실행은 두 서비스를 모두 선택합니다. Blog는 블로그 프로젝트, 블로그 앱이 쓰는 공유 패키지, 루트 설치·포맷 설정, `blog.yml`이 바뀌면 `verify`를 실행합니다. PR은 대상 브랜치와 합친 결과를 검사하므로 서비스 변경이 있는 develop push와 릴리즈 PR 검증은 각각 유지합니다. Static analysis를 포함한 세 workflow는 push마다 그 push의 변경으로 검사를 고르므로 다음 push가 이전 실행을 취소하지 않고, PR은 같은 PR의 이전 실행만 취소합니다.
+Services와 Blog workflow는 경로 필터 없이 develop·main 대상 PR과 develop·main push마다 실행합니다. 각 workflow의 selection job이 변경 파일로 검사를 고르고, 관련 변경이 없으면 검사 job을 건너뛴 채 집계 job만 성공합니다. Services는 변경된 서비스의 검사만 선택하고 공용 호스트의 이미지 네 개는 실행당 한 번 빌드·검증합니다. 공통 경로 변경과 수동 실행은 서비스 다섯 개를 모두 선택합니다. Blog는 블로그 프로젝트, 블로그 앱이 쓰는 공유 패키지, 루트 설치·포맷 설정, `blog.yml`이 바뀌면 `verify`를 실행합니다. PR은 대상 브랜치와 합친 결과를 검사하므로 서비스 변경이 있는 develop push와 릴리즈 PR 검증은 각각 유지합니다. Static analysis를 포함한 세 workflow는 push마다 그 push의 변경으로 검사를 고르므로 다음 push가 이전 실행을 취소하지 않고, PR은 같은 PR의 이전 실행만 취소합니다.
 
 GF의 단위 검사(`yarn workspace @side/game-feedback test:unit`)는 S3 없이 실행합니다. 실제 API·DB 통합, 운영 빌드, 브라우저 E2E는 별도 작업에서 실제 테스트 S3와 격리 DB를 사용합니다. 기존 `test:game-feedback` 명령은 API 통합 검사를 포함하는 동작을 유지합니다.
 
