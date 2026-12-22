@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "lint": "eslint --max-warnings 0 .",
     "typecheck": "tsc7 -p tsconfig.json",
+    "check": "yarn lint && yarn typecheck",
     "test:e2e": "playwright test",
     "capture:browser": "node scripts/capture.mjs",
     "capture:handoff": "node scripts/capture-handoff.mjs",
@@ -30,6 +32,8 @@
     "@types/react-dom": "catalog:",
     "@types/three": "0.180.0",
     "@vitejs/plugin-react": "catalog:",
+    "eslint": "catalog:",
+    "jiti": "catalog:",
     "tailwindcss": "catalog:",
     "vite": "catalog:",
     "wrangler": "4.163.0"
