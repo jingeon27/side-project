@@ -790,6 +790,17 @@ const recentStoryCards = [
     ],
     shareMessage: /우리 자리 바꿔 볼래/,
   },
+  {
+    slug: 'myeonjeoppyoga-wae-gyuri-dwaetji',
+    title: '내 면접표가 왜 귤이 됐지?',
+    action: '똑같은 외투가 걸려 있을 땐 내 옷 지퍼에 눈에 띄는 리본 묶기',
+    clues: [
+      '다은이 검정 패딩 주머니에서 꺼낸 건 귤 한 개였어요',
+      '반대쪽 주머니에서 두 번째 귤이 나오고',
+      '다은이 자기 패딩 지퍼에 빨간 리본을 묶자 청년이 귤 한 개를 다시 내밀었어요',
+    ],
+    shareMessage: /이번엔 진짜 제 거죠/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
