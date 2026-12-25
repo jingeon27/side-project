@@ -7,7 +7,7 @@ import { Button } from '@side/design-system/ui/button';
 
 import { track } from '@/shared/analytics/browser';
 import { event } from '@/shared/analytics/events';
-import { findEpisode } from '@/shared/episodes';
+import { episodePostcardImage, findEpisode } from '@/shared/episodes';
 import type { TTopic } from '@/shared/topics';
 
 import { DeokPostcard } from './DeokPostcard';
@@ -30,7 +30,7 @@ export function CopyMessage({ episode, topic, message }: ICopyMessageProps) {
   return (
     <DeokPostcard
       title={story?.title ?? '오늘의 덕담'}
-      art={story?.image}
+      art={episodePostcardImage(story)}
       message={draft}
       source={{ surface: 'episode', episode, topic }}
       onMessageExport={(text) => save.mutate({ episode, text })}
