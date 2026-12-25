@@ -585,5 +585,17 @@
     "alternative": "상대가 놓친 한마디를 얼굴을 마주 보고 다시 말해 주기",
     "image": "/images/santa-suyeom-jom-naeryeoyo.webp",
     "postcardImage": "/images/postcards/santa-suyeom-jom-naeryeoyo.webp"
+  },
+  {
+    "slug": "sajin-han-jang-eodi-gasseo",
+    "title": "사진 한 장 어디 갔어?",
+    "topic": "job",
+    "hook": "아빠 사진관에서 취업 사진을 여섯 장 뽑았는데, 봉투엔 다섯 장밖에 없었어요.",
+    "description": "“한 장은 내가 챙겼어.” 아빠가 지갑에서 앞니 빠진 유나의 사진을 꺼냈어요. 뒷면에는 어릴 적 유나가 꾹꾹 눌러 쓴 글씨가 남아 있었어요. “아빠가 내 앞니 뺀 날.” 유나도 새 사진 뒤에 날짜와 한 줄을 적었어요. “아빠가 내 사진 훔친 날.” 아빠가 돌려줄까 묻자 유나는 두 장 다 지갑에 넣어 달랬어요.",
+    "action": "사진 뒷면에 날짜와 그날 있었던 일 한 줄 적기",
+    "message": "아빠 지갑에 어릴 적 나랑 지금의 내가 나란히 있으면 좋겠어.",
+    "alternative": "휴대폰 사진에 그날 들은 말 한마디를 설명으로 남기기",
+    "image": "/images/sajin-han-jang-eodi-gasseo.webp",
+    "postcardImage": "/images/postcards/sajin-han-jang-eodi-gasseo.webp"
   }
 ]
