@@ -538,5 +538,16 @@
     "message": "이번엔 진짜 제 거죠?",
     "alternative": "외투를 걸기 전에 내 옷에만 있는 표시를 찾아두기",
     "image": "/images/myeonjeoppyoga-wae-gyuri-dwaetji.webp"
+  },
+  {
+    "slug": "appa-da-samyeon-eotteokhae",
+    "title": "아빠, 다 사면 어떡해",
+    "topic": "parent",
+    "hook": "미대 입시를 준비하는 수아가 처음으로 엽서 장터에 나갔어요. 장을 마칠 무렵, 아빠가 남은 엽서를 몽땅 집어 들었어요.",
+    "description": "수아는 다음에 어떤 그림을 더 찍을지 알고 싶었어요. 아빠는 빨간 벙어리장갑과 파란 버스 중에서 버스 한 장을 골랐어요. 수아가 늦게까지 그림을 그리던 날, 둘이 나란히 타고 오던 버스였거든요. 아빠는 엽서 한 장 값을 치르고 뒷면에 “수아야, 오늘은 같이 집에 가자.”라고 썼어요. 둘은 오랜만에 그 버스 맨 뒷자리에 앉았어요.",
+    "action": "작품을 응원할 때 가장 마음에 드는 한 점을 골라 그 이유를 말해 주기",
+    "message": "딱 한 장만 고르면, 아빠는 이거야.",
+    "alternative": "마음에 남은 그림 한 장을 골라 떠오른 기억을 적어 주기",
+    "image": "/images/appa-da-samyeon-eotteokhae.webp"
   }
 ]

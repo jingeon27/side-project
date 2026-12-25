@@ -801,6 +801,18 @@ const recentStoryCards = [
     ],
     shareMessage: /이번엔 진짜 제 거죠/,
   },
+  {
+    slug: 'appa-da-samyeon-eotteokhae',
+    title: '아빠, 다 사면 어떡해',
+    action: '작품을 응원할 때 가장 마음에 드는 한 점을 골라 그 이유를 말해 주기',
+    clues: [
+      '아빠가 남은 엽서를 몽땅 집어 들었어요',
+      '빨간 벙어리장갑과 파란 버스 중에서 버스 한 장을 골랐어요',
+      '뒷면에 “수아야, 오늘은 같이 집에 가자.”라고 썼어요',
+      '둘은 오랜만에 그 버스 맨 뒷자리에 앉았어요',
+    ],
+    shareMessage: /딱 한 장만 고르면, 아빠는 이거야/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
