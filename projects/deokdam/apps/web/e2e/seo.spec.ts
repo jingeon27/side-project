@@ -849,6 +849,18 @@ const recentStoryCards = [
     ],
     shareMessage: /아까 그 문제, 한 번만 더 내 주세요/,
   },
+  {
+    slug: 'sajin-han-jang-eodi-gasseo',
+    title: '사진 한 장 어디 갔어?',
+    action: '사진 뒷면에 날짜와 그날 있었던 일 한 줄 적기',
+    clues: [
+      '봉투엔 다섯 장밖에 없었어요',
+      '아빠가 내 앞니 뺀 날',
+      '아빠가 내 사진 훔친 날',
+      '두 장 다 지갑에 넣어 달랬어요',
+    ],
+    shareMessage: /어릴 적 나랑 지금의 내가 나란히 있으면 좋겠어/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
