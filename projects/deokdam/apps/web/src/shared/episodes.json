@@ -549,5 +549,41 @@
     "message": "딱 한 장만 고르면, 아빠는 이거야.",
     "alternative": "마음에 남은 그림 한 장을 골라 떠오른 기억을 적어 주기",
     "image": "/images/appa-da-samyeon-eotteokhae.webp"
+  },
+  {
+    "slug": "goyangi-jom-boyeo-jwo",
+    "title": "고양이 좀 보여 줘",
+    "topic": "job",
+    "hook": "일러스트 스튜디오 지원 마감까지 십 분. 윤서가 보낸 그림을 보려면 허락부터 받아야 한다며 친구가 폰을 내밀었어요.",
+    "description": "윤서 폰에는 고양이 그림이 잘 떴는데, 친구 폰에는 ‘액세스 요청’만 나왔어요. 윤서는 제출할 파일 하나만 링크로 볼 수 있게 바꿨어요. 친구가 같은 링크를 다시 열자 빨간 동그란 안경을 쓴 고양이가 나타났어요. 친구가 자기 안경을 슬쩍 내렸어요. “야, 이거 나잖아.”",
+    "action": "제출 전 다른 계정으로 포트폴리오 링크 열어 보기",
+    "message": "야, 이거 나잖아.",
+    "alternative": "제출할 파일만 보기 권한으로 공유했는지 살펴보기",
+    "image": "/images/goyangi-jom-boyeo-jwo.webp",
+    "postcardImage": "/images/postcards/goyangi-jom-boyeo-jwo.webp"
+  },
+  {
+    "slug": "sajangnim-du-myeong-yeyak",
+    "title": "사장님, 두 명 예약했는데요",
+    "topic": "parent",
+    "hook": "성탄 전날 밤, 국숫집 문을 닫으려는데 입시 준비로 바쁘던 딸이 들어왔어요. 혼자 와서는 잔치국수를 두 그릇 달랬어요.",
+    "description": "엄마가 국수 두 그릇을 내놓고 같이 먹을 친구는 언제 오느냐고 물었어요. 딸이 건너편 의자를 빼 주며 말했어요. “아직 앞치마 매고 있는데요.” 늘 설거지를 끝내고 불어 버린 국수를 먹던 엄마가 그날은 딸과 마주 앉아 첫 젓가락을 같이 들었어요.",
+    "action": "설거지를 맡겠다고 말하고 가족과 함께 첫술 뜨기",
+    "message": "설거지는 내가 할게. 우리 같이 먹자.",
+    "alternative": "먹기 전에 한 사람 몫의 자리를 더 차려 두기",
+    "image": "/images/sajangnim-du-myeong-yeyak.webp",
+    "postcardImage": "/images/postcards/sajangnim-du-myeong-yeyak.webp"
+  },
+  {
+    "slug": "santa-suyeom-jom-naeryeoyo",
+    "title": "산타, 수염 좀 내려요",
+    "topic": "job",
+    "hook": "배우 지망생 민규가 산타로 처음 무대에 선 날, 앞줄에 앉은 아이가 마지막 퀴즈를 멈췄어요.",
+    "description": "민규는 가짜 수염을 들킨 줄 알았어요. 아이는 입 모양도 같이 보는데 수염 때문에 잘 안 보인대요. 민규가 수염을 벗고 아이와 눈높이를 맞춰 문제를 다시 냈어요. “세상에서 제일 뜨거운 과일은?” 아이가 “천도복숭아!” 하고 손을 번쩍 들었어요. 흰 수염은 아이가 안고 온 곰 인형에게 딱 맞았어요.",
+    "action": "입 모양을 볼 수 있게 가린 물건을 치우고 눈높이를 맞춰 말하기",
+    "message": "아까 그 문제, 한 번만 더 내 주세요.",
+    "alternative": "상대가 놓친 한마디를 얼굴을 마주 보고 다시 말해 주기",
+    "image": "/images/santa-suyeom-jom-naeryeoyo.webp",
+    "postcardImage": "/images/postcards/santa-suyeom-jom-naeryeoyo.webp"
   }
 ]

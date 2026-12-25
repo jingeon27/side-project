@@ -813,6 +813,42 @@ const recentStoryCards = [
     ],
     shareMessage: /딱 한 장만 고르면, 아빠는 이거야/,
   },
+  {
+    slug: 'goyangi-jom-boyeo-jwo',
+    title: '고양이 좀 보여 줘',
+    action: '제출 전 다른 계정으로 포트폴리오 링크 열어 보기',
+    clues: [
+      '일러스트 스튜디오 지원 마감까지 십 분',
+      '친구 폰에는 ‘액세스 요청’만 나왔어요',
+      '제출할 파일 하나만 링크로 볼 수 있게 바꿨어요',
+      '빨간 동그란 안경을 쓴 고양이가 나타났어요',
+    ],
+    shareMessage: /야, 이거 나잖아/,
+  },
+  {
+    slug: 'sajangnim-du-myeong-yeyak',
+    title: '사장님, 두 명 예약했는데요',
+    action: '설거지를 맡겠다고 말하고 가족과 함께 첫술 뜨기',
+    clues: [
+      '잔치국수를 두 그릇 달랬어요',
+      '딸이 건너편 의자를 빼 주며',
+      '아직 앞치마 매고 있는데요',
+      '딸과 마주 앉아 첫 젓가락을 같이 들었어요',
+    ],
+    shareMessage: /설거지는 내가 할게\. 우리 같이 먹자/,
+  },
+  {
+    slug: 'santa-suyeom-jom-naeryeoyo',
+    title: '산타, 수염 좀 내려요',
+    action: '입 모양을 볼 수 있게 가린 물건을 치우고 눈높이를 맞춰 말하기',
+    clues: [
+      '앞줄에 앉은 아이가 마지막 퀴즈를 멈췄어요',
+      '민규가 수염을 벗고 아이와 눈높이를 맞춰',
+      '천도복숭아!',
+      '곰 인형에게 딱 맞았어요',
+    ],
+    shareMessage: /아까 그 문제, 한 번만 더 내 주세요/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {

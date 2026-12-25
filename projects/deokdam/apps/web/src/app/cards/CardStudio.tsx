@@ -15,7 +15,7 @@ import { customPostcardSource, customPostcardTitle } from '@/features/postcard/c
 import { usePostcardGeneration } from '@/features/postcard/use-postcard-generation';
 import { track } from '@/shared/analytics/browser';
 import { event } from '@/shared/analytics/events';
-import { episodes, findEpisode } from '@/shared/episodes';
+import { episodePostcardImage, episodes, findEpisode } from '@/shared/episodes';
 
 import { CustomPrompt } from './CustomPrompt';
 
@@ -104,7 +104,7 @@ export function CardStudio() {
             </details>
             <DeokPostcard
               title={episode?.title ?? customPostcardTitle}
-              art={episode?.image}
+              art={episodePostcardImage(episode)}
               message={draft}
               source={source}
               onMessageExport={(text) => save.mutate({ episode: episode?.slug, text })}
