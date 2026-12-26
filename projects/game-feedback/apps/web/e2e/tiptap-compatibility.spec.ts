@@ -7,6 +7,7 @@ import {
   richTextToPlainText,
 } from '@game-feedback/contracts';
 
+import { focusEditor } from './support/focus-editor';
 import { expect, test } from './support/test';
 
 const origin = 'http://127.0.0.1:3301';
@@ -75,7 +76,7 @@ test('legacy Delta formatting survives editing, reload and public HTML', async (
   const legacyScreenshot = testInfo.outputPath('legacy-editor.png');
   await page.screenshot({ path: legacyScreenshot });
   await testInfo.attach('legacy-editor', { path: legacyScreenshot, contentType: 'image/png' });
-  await body.focus();
+  await focusEditor(body);
   await body.evaluate((node) => {
     const range = document.createRange();
     range.selectNodeContents(node);
@@ -303,7 +304,7 @@ test('link dialog preserves the selected text, validates the URL and removes an 
   await expect(dialog).toHaveCount(0);
   const link = body.getByRole('link', { name: '링크를 적용할 한글', exact: true });
   await expect(link).toHaveAttribute('href', 'https://example.com/korean?q=1');
-  await body.focus();
+  await focusEditor(body);
   await link.evaluate((node) => {
     const text = node.firstChild;
     if (!text) throw new Error('A link text node is required.');
