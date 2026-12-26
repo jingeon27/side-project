@@ -861,6 +861,18 @@ const recentStoryCards = [
     ],
     shareMessage: /어릴 적 나랑 지금의 내가 나란히 있으면 좋겠어/,
   },
+  {
+    slug: 'myeonjeopgwani-chaeksang-mite',
+    title: '면접관이 책상 밑에 있어요',
+    action: '강아지가 뒷걸음치면 손을 거두고 옆으로 앉아 기다리기',
+    clues: [
+      '두부는 책상 밑으로 쏙 들어갔어요',
+      '소희는 손을 거두고 옆으로 앉아 이력서를 읽었어요',
+      '두부가 다른 앞발도 올렸어요',
+      '셋이 동네를 한 바퀴 걸으며 봤어요',
+    ],
+    shareMessage: /나 여기 앉아 있을게\. 천천히 와/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
