@@ -873,6 +873,19 @@ const recentStoryCards = [
     ],
     shareMessage: /나 여기 앉아 있을게\. 천천히 와/,
   },
+  {
+    slug: 'gisanim-oneureun-sonnim',
+    title: '기사님, 오늘은 손님 할래요',
+    action: '응원이 부담될 때, 무엇을 보면 어떤 마음이 드는지 말하기',
+    clues: [
+      '아빠가 운전하는 막차에서 지우는 집 앞 정류장을 그냥 지나쳤어요',
+      '지우는 빨간 버스 모양 명함꽂이를 가리켰어요',
+      '그 빈자리만 보면 자꾸 미안해진대요',
+      '아빠 딸 김지우',
+      '지갑에도 넣게요',
+    ],
+    shareMessage: /아빠, 내 첫 명함이야\. 잘 부탁드립니다/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
