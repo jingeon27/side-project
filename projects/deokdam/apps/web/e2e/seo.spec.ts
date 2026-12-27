@@ -898,6 +898,19 @@ const recentStoryCards = [
     ],
     shareMessage: /누나 덕에 토끼가 아침 먹었어\. 나도 이제 먹으러 갈게/,
   },
+  {
+    slug: 'nega-wae-deo-hwanasseo',
+    title: '네가 왜 더 화났어?',
+    action: '사진을 찍을 때 웃기 힘든 친구에게 지금 기분대로 찍자고 말하기',
+    clues: [
+      '내일 부산으로 이사 가는 단짝 소라와 네 컷 사진을 찍으러 갔어요',
+      '두 번째 사진을 보니 소라가 다은보다 더 씩씩대고 있었어요',
+      '다은이 연습할 때마다 면접관을 맡아 준 게 소라였거든요',
+      '부산엔 언제 놀러 오실 겁니까?',
+      '마지막 사진엔 두 사람이 눈을 꼭 감고 웃고 있었어요',
+    ],
+    shareMessage: /면접관님, 이번 주말에 봬요\. 이번엔 제가 부산으로 갈게요/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
