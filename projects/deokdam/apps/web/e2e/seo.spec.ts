@@ -911,6 +911,19 @@ const recentStoryCards = [
     ],
     shareMessage: /면접관님, 이번 주말에 봬요\. 이번엔 제가 부산으로 갈게요/,
   },
+  {
+    slug: 'appa-yae-oedongiya',
+    title: '아빠, 얘 외동이야',
+    action: '그림자가 둘로 보이면 조명을 하나씩 꺼 보기',
+    clues: [
+      '아기 코끼리는 하나만 오렸는데, 막 위에 두 마리가 걸어가고 있었어요',
+      '손전등만 꺼 달라고 하자 한 마리가 사라졌어요',
+      '나가려는 아빠한테 유나가 큰 코끼리를 건넸어요',
+      '대답은 코로 해야지',
+      '이번엔 두 코가 딱 맞닿았어요',
+    ],
+    shareMessage: /아빠, 코끝이 딱 맞닿는 거 봤어\? 나 그 장면이 제일 좋아/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {

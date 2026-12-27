@@ -645,5 +645,17 @@
     "alternative": "오래 못 볼 친구와 헤어지기 전에 다시 만날 날짜 정하기",
     "image": "/images/nega-wae-deo-hwanasseo.webp",
     "postcardImage": "/images/postcards/nega-wae-deo-hwanasseo.webp"
+  },
+  {
+    "slug": "appa-yae-oedongiya",
+    "title": "아빠, 얘 외동이야",
+    "topic": "admission",
+    "hook": "입시용 그림자극을 찍던 유나가 동작을 멈췄어요. 아기 코끼리는 하나만 오렸는데, 막 위에 두 마리가 걸어가고 있었어요.",
+    "description": "아빠가 더 잘 보이게 해 주려고 손전등을 켰대요. 유나가 손전등만 꺼 달라고 하자 한 마리가 사라졌어요. 나가려는 아빠한테 유나가 큰 코끼리를 건넸어요. 혼자 양손으로 움직이면 꼭 한 박자씩 늦던 장면이었거든요. “아빠!” “응?” “대답은 코로 해야지.” 이번엔 두 코가 딱 맞닿았어요.",
+    "action": "그림자가 둘로 보이면 조명을 하나씩 꺼 보기",
+    "message": "아빠, 코끝이 딱 맞닿는 거 봤어? 나 그 장면이 제일 좋아.",
+    "alternative": "혼자 하기 버거운 장면이 있으면 한 사람에게 맡길 동작 하나 부탁하기",
+    "image": "/images/appa-yae-oedongiya.webp",
+    "postcardImage": "/images/postcards/appa-yae-oedongiya.webp"
   }
 ]
