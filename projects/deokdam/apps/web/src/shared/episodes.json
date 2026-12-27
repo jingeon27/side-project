@@ -633,5 +633,17 @@
     "alternative": "제출할 영상을 처음 보는 사람에게 보여 주고 첫 반응을 들어 보기",
     "image": "/images/tokkiga-danggeuneul-baeteosseo.webp",
     "postcardImage": "/images/postcards/tokkiga-danggeuneul-baeteosseo.webp"
+  },
+  {
+    "slug": "nega-wae-deo-hwanasseo",
+    "title": "네가 왜 더 화났어?",
+    "topic": "job",
+    "hook": "면접에서 떨어진 날, 다은은 내일 부산으로 이사 가는 단짝 소라와 네 컷 사진을 찍으러 갔어요.",
+    "description": "다은이 “나 못 웃어” 하자 소라가 말했어요. “그럼 우리 지금 기분대로 찍자.” 두 번째 사진을 보니 소라가 다은보다 더 씩씩대고 있었어요. 자기도 그 회사 면접을 열두 번이나 봤대요. 다은이 연습할 때마다 면접관을 맡아 준 게 소라였거든요. 소라가 목소리를 가다듬었어요. “부산엔 언제 놀러 오실 겁니까?” “이번 주말이요!” 마지막 사진엔 두 사람이 눈을 꼭 감고 웃고 있었어요.",
+    "action": "사진을 찍을 때 웃기 힘든 친구에게 지금 기분대로 찍자고 말하기",
+    "message": "면접관님, 이번 주말에 봬요. 이번엔 제가 부산으로 갈게요.",
+    "alternative": "오래 못 볼 친구와 헤어지기 전에 다시 만날 날짜 정하기",
+    "image": "/images/nega-wae-deo-hwanasseo.webp",
+    "postcardImage": "/images/postcards/nega-wae-deo-hwanasseo.webp"
   }
 ]
