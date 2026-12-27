@@ -886,6 +886,18 @@ const recentStoryCards = [
     ],
     shareMessage: /아빠, 내 첫 명함이야\. 잘 부탁드립니다/,
   },
+  {
+    slug: 'tokkiga-danggeuneul-baeteosseo',
+    title: '토끼가 당근을 뱉었어',
+    action: '거꾸로 움직이는 구간의 사진 번호를 확인하고 그 부분만 순서 바꾸기',
+    clues: [
+      '애니메이션과 지원 마감 10분 전',
+      '사진 번호가 24, 23, 22로 줄어들었어요',
+      '민재는 먹는 구간의 사진만 골라 순서를 바꿨어요',
+      '옆에서 누나가 진짜 당근을 베어 물었거든요',
+    ],
+    shareMessage: /누나 덕에 토끼가 아침 먹었어\. 나도 이제 먹으러 갈게/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {

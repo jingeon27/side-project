@@ -621,5 +621,17 @@
     "alternative": "내가 준 응원 선물이 혹시 부담스럽진 않았는지 물어보기",
     "image": "/images/gisanim-oneureun-sonnim.webp",
     "postcardImage": "/images/postcards/gisanim-oneureun-sonnim.webp"
+  },
+  {
+    "slug": "tokkiga-danggeuneul-baeteosseo",
+    "title": "토끼가 당근을 뱉었어",
+    "topic": "admission",
+    "hook": "애니메이션과 지원 마감 10분 전, 민재가 만든 점토 토끼가 입에서 멀쩡한 당근을 뱉어 냈어요.",
+    "description": "인사할 때는 멀쩡한데, 당근이 나올 때만 사진 번호가 24, 23, 22로 줄어들었어요. 민재는 먹는 구간의 사진만 골라 순서를 바꿨어요. 토끼 입에서 당근이 쏙 사라지는 순간, 와삭! 민재는 효과음을 넣은 적이 없었어요. 옆에서 누나가 진짜 당근을 베어 물었거든요.",
+    "action": "거꾸로 움직이는 구간의 사진 번호를 확인하고 그 부분만 순서 바꾸기",
+    "message": "누나 덕에 토끼가 아침 먹었어. 나도 이제 먹으러 갈게.",
+    "alternative": "제출할 영상을 처음 보는 사람에게 보여 주고 첫 반응을 들어 보기",
+    "image": "/images/tokkiga-danggeuneul-baeteosseo.webp",
+    "postcardImage": "/images/postcards/tokkiga-danggeuneul-baeteosseo.webp"
   }
 ]
