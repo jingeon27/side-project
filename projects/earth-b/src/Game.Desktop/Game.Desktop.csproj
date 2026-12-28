@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>EarthB</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaVersion>11.3.23</AvaloniaVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Game.Presentation/Game.Presentation.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <Compile Include="../../Unity/Assets/Viewer/ReplayData.cs" Link="Viewer/ReplayData.cs" />
+    <Compile Include="../../Unity/Assets/Viewer/Landscape.cs" Link="Viewer/Landscape.cs" />
+    <EmbeddedResource Include="$(ShowcaseDirectory)/replay-*-10000.json" Condition="'$(ShowcaseDirectory)' != ''">
+      <LogicalName>%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <InternalsVisibleTo Include="Game.Desktop.Tests" />
+  </ItemGroup>
+</Project>
