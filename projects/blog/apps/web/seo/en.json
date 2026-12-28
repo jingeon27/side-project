@@ -295,6 +295,20 @@
       "slug": "design-concepts-for-reading-and-using-interfaces",
       "description": "Coaching cards make design concepts concrete: what to read first, what looks related, how to act, and how to recover when something fails.",
       "keywords": ["design concepts", "visual hierarchy", "Gestalt", "signifiers", "UX", "TIL"]
+    },
+    "nextjs-build-time": {
+      "title": "Cutting a Next.js build from 245 seconds to 26",
+      "slug": "cutting-a-nextjs-build-from-245-to-26-seconds",
+      "description": "Deployment logs showed where a Next.js build spent its 245 seconds. Moving to Turbopack, keeping Tailwind out of pnpm symlinks, type checking with TypeScript 7, and keeping the build cache on a self-hosted runner brought it down to 26.",
+      "keywords": [
+        "Next.js",
+        "Turbopack",
+        "build time",
+        "Tailwind CSS",
+        "pnpm",
+        "TypeScript 7",
+        "GitHub Actions"
+      ]
     }
   }
 }

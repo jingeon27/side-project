@@ -274,6 +274,20 @@
       "slug": "화면을-읽고-행동하는-디자인-개념",
       "description": "가상의 코칭 카드를 예로 시각 위계와 대비, 정보 묶음과 행동 단서를 정리했어요. 기억해야 할 정보를 줄이고, 실패한 뒤 다시 시도할 수 있도록 돕는 방법도 함께 살펴봤어요.",
       "keywords": ["디자인 개념", "시각 위계", "게슈탈트", "시그니파이어", "UX", "TIL"]
+    },
+    "nextjs-build-time": {
+      "title": "Next.js 빌드 시간을 245초에서 26초로 줄인 과정",
+      "slug": "nextjs-빌드-시간을-245초에서-26초로-줄인-과정",
+      "description": "배포 로그에서 시간이 걸리는 단계를 찾아 Next.js 빌드를 245초에서 26초로 줄였어요. Turbopack 전환, pnpm 심볼릭 링크를 따라가던 Tailwind 설정, TypeScript 7 타입 검사, self-hosted 러너의 빌드 캐시를 차례로 다뤄요.",
+      "keywords": [
+        "Next.js",
+        "Turbopack",
+        "빌드 시간",
+        "Tailwind CSS",
+        "pnpm",
+        "TypeScript 7",
+        "GitHub Actions"
+      ]
     }
   }
 }
