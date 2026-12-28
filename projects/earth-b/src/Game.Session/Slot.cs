@@ -15,7 +15,21 @@ public sealed partial class GameSession
     private const string SessionRules = "game-1";
     private const int DigestLength = 32;
 
-    public void Save(string path)
+    private byte[]? lastChecksum;
+    private (int Branch, int Tick) savedAt;
+
+    // An explicit save or a verified load claims the slot. Scrubbing and opening a new world cannot claim it.
+    public bool AutoSave(string path)
+    {
+        var history = branches[SelectedId];
+        if (lastChecksum == null || history.Tick == 0 || history.Tick % History.Window != 0 ||
+            history.Tick != CursorTick || savedAt == (SelectedId, history.Tick)) return false;
+        return Commit(path, lastChecksum);
+    }
+
+    public void Save(string path) => Commit(path, null);
+
+    private bool Commit(string path, byte[]? expected)
     {
         ValidateSelection();
         path = Path.GetFullPath(path);
@@ -24,15 +38,17 @@ public sealed partial class GameSession
         try
         {
             var payload = Encode();
+            using var sha = SHA256.Create();
+            var checksum = sha.ComputeHash(payload);
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
                 stream.Write(payload, 0, payload.Length);
-                using var sha = SHA256.Create();
-                stream.Write(sha.ComputeHash(payload), 0, DigestLength);
+                stream.Write(checksum, 0, DigestLength);
                 stream.Flush(true);
             }
             // Verify the entire proposed slot, including deterministic reconstruction, before promotion.
             ReadSlot(temporary);
+            if (expected != null && (!File.Exists(path) || !MatchesSlot(path, expected))) return false;
             if (!File.Exists(path)) File.Move(temporary, path);
             else
             {
@@ -47,6 +63,9 @@ public sealed partial class GameSession
                 // A corrupt primary must never be rotated over the last working backup.
                 File.Replace(temporary, path, keepPrevious ? backup : null);
             }
+            lastChecksum = checksum;
+            savedAt = (SelectedId, branches[SelectedId].Tick);
+            return true;
         }
         finally
         {
@@ -64,12 +83,21 @@ public sealed partial class GameSession
             {
                 var game = ReadSlot(candidate);
                 game.Recovered = candidate != path;
+                if (game.Recovered) game.lastChecksum = null;
                 return game;
             }
             catch (InvalidDataException error) { failure = error; }
         }
         if (failure != null) throw new InvalidDataException("No intact save or backup was found.", failure);
         throw new FileNotFoundException("No save or backup was found.", path);
+    }
+
+    private static bool MatchesSlot(string path, byte[] expected)
+    {
+        using var reader = new BinaryReader(File.OpenRead(path));
+        if (reader.BaseStream.Length < DigestLength) return false;
+        reader.BaseStream.Seek(-DigestLength, SeekOrigin.End);
+        return expected.SequenceEqual(reader.ReadBytes(DigestLength)) && IsIntact(path);
     }
 
     private static bool IsIntact(string path)
@@ -150,6 +178,10 @@ public sealed partial class GameSession
             }
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Extra save data.");
             game.ValidateSelection();
+            game.savedAt = (game.SelectedId, game.branches[game.SelectedId].Tick);
+            reader.BaseStream.Position = 0;
+            using var sha = SHA256.Create();
+            game.lastChecksum = sha.ComputeHash(reader.BaseStream);
             return game;
         }
         catch (Exception error) when (error is ArgumentException or EndOfStreamException or InvalidOperationException

@@ -7,7 +7,7 @@ namespace EarthB.Presentation;
 public enum Intent
 {
     Create, Pin, Seek, Preview, Cancel, Branch, Compare, Return, Rebranch, Save, Restore,
-    Export, Play, Pause, Speed, Language, Replay, Step, Switch, Sound, View
+    Export, Play, Pause, Speed, Language, Replay, Step, Switch, Sound, View, Autosave
 }
 
 public enum Failure { None, Invalid, Storage, Corrupt, Unsupported }
@@ -35,6 +35,7 @@ public readonly struct Metric
 public sealed class Metrics
 {
     private readonly Dictionary<(Intent, bool), int> counts = new();
+    private readonly Dictionary<(Intent, Failure), int> results = new();
     private readonly Dictionary<Intent, long> starts = new();
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private readonly Action<Metric>? send;
@@ -48,6 +49,8 @@ public sealed class Metrics
 
     public int Count(Intent intent, bool completed) => counts.TryGetValue((intent, completed), out var n) ? n : 0;
 
+    public int Results(Intent intent, Failure result) => results.TryGetValue((intent, result), out var n) ? n : 0;
+
     public void Click(Intent intent)
     {
         starts[intent] = clock.ElapsedMilliseconds;
@@ -58,6 +61,7 @@ public sealed class Metrics
     {
         var duration = starts.TryGetValue(intent, out var start) ? clock.ElapsedMilliseconds - start : 0;
         starts.Remove(intent);
+        results[(intent, failure)] = Results(intent, failure) + 1;
         Record(intent, true, failure, duration);
     }
 

@@ -73,7 +73,25 @@ namespace EarthB.Game
             playing = targetMode = false;
         }
 
-        protected override void Advance() { board.Step(); cursor = board.Tick; }
+        protected override void Advance()
+        {
+            var advancing = cursor == Active.Tick;
+            board.Step();
+            cursor = board.Tick;
+            if (!advancing || !ownsSlot || cursor % History.Window != 0) return;
+            try
+            {
+                ownsSlot = Game.AutoSave(slot);
+                metrics.Complete(Intent.Autosave, ownsSlot ? Failure.None : Failure.Invalid);
+                if (!ownsSlot) Notice(L("저장이 변경되어 자동 저장을 중단했습니다.", "Save changed. Autosave paused."));
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException ||
+                e is InvalidDataException || e is NotSupportedException)
+            {
+                metrics.Complete(Intent.Autosave, Failure.Storage);
+                Notice(L("자동 저장에 실패했습니다. 수동 저장으로 다시 시도하세요.", "Autosave failed. Try saving manually."));
+            }
+        }
         protected override void Seek(int tick) { board.Seek(tick); cursor = board.Tick; }
         protected override void Focus(int id) { board.Focus(id); Sync(); }
 
@@ -177,7 +195,7 @@ namespace EarthB.Game
             if (Press(32, 385, 128, 37, L("저장", "Save"), false, !ClockLocked))
             {
                 playing = false;
-                void Save() => Attempt(Intent.Save, () => { Game.Save(slot); ownsSlot = true; }, L("저장했습니다.", "Saved."));
+                void Save() => Attempt(Intent.Save, () => { Game.Save(slot); ownsSlot = true; }, L("저장했습니다. 256틱마다 자동 저장합니다.", "Saved. Autosave every 256 ticks."));
                 if (exists && !ownsSlot) Confirm(L("한 개뿐인 저장 슬롯을 이 세계로 교체할까요?", "Replace the save slot with this world?"), Save);
                 else Save();
             }
@@ -186,7 +204,7 @@ namespace EarthB.Game
                     () => Attempt(Intent.Restore, () =>
                     {
                         var loaded = GameSession.Load(slot);
-                        Install(loaded, true);
+                        Install(loaded, !loaded.Recovered);
                         Notice(loaded.Recovered ? L("백업에서 복구했습니다.", "Recovered from backup.") : L("저장한 세계를 열었습니다.", "Loaded."));
                     }));
             Text(32, 427, 264, 32, L($"복원 가능 시점   {First}~{Last}틱", $"Restorable   T{First}–{Last}"), 15, Muted);

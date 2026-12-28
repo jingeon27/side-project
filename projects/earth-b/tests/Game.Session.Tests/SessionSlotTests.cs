@@ -115,5 +115,28 @@ public sealed class SessionSlotTests : IDisposable
         Assert.Single(Directory.GetFiles(folder));
     }
 
+    [Fact]
+    public void AutoSaveRequiresAnOwnedSlotAtANewBoundaryAndPreservesThePreviousWorld()
+    {
+        var game = new GameSession(7, 10);
+        game.Original.AdvanceTo(256);
+        Assert.False(game.AutoSave(Slot));
+        Assert.False(File.Exists(Slot));
+        game.Save(Slot);
+        Assert.False(game.AutoSave(Slot));
+        game.Original.AdvanceTo(511);
+        Assert.False(game.AutoSave(Slot));
+        game.Original.Step();
+        Assert.True(game.AutoSave(Slot));
+        Assert.Equal(512, GameSession.Load(Slot).Original.Tick);
+        Assert.Equal(256, GameSession.Load(Slot + ".bak").Original.Tick);
+        Assert.False(game.AutoSave(Slot));
+        var other = new GameSession(22, 10);
+        other.Save(Slot);
+        game.Original.AdvanceTo(768);
+        Assert.False(game.AutoSave(Slot));
+        Assert.Equal(other.WorldId, GameSession.Load(Slot).WorldId);
+    }
+
     public void Dispose() => Directory.Delete(folder, recursive: true);
 }
