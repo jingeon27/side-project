@@ -16,6 +16,32 @@ public static class HeadlessApp
 public class PlayTests
 {
     [Fact]
+    public void ExtendingTheRecordedFutureAlsoSavesAtTheCrossedBoundary()
+    {
+        var folder = Directory.CreateTempSubdirectory("EarthB-extend-");
+        try
+        {
+            var play = new Play(folder.FullName);
+            while (play.Tick < 230) play.Next();
+            play.Seek(230);
+            play.Save();
+            play.Extend();
+            Assert.Equal(285, play.Tick);
+            Assert.Equal(230, play.ChoiceTick);
+            var saved = EarthB.Session.GameSession.Load(play.SavePath);
+            Assert.Equal(256, saved.CursorTick);
+            Assert.Equal(256, saved.Original.Tick);
+            Assert.Equal(230, EarthB.Session.GameSession.Load(play.SavePath + ".bak").Original.Tick);
+            saved.Original.AdvanceTo(285);
+            Assert.Equal(play.Selected.Fingerprint(), saved.Original.Fingerprint());
+        }
+        finally
+        {
+            folder.Delete(true);
+        }
+    }
+
+    [Fact]
     public void RainNeverExtendsOrRewindsTheOriginalAtALateTick()
     {
         var play = new Play(Path.GetTempPath());

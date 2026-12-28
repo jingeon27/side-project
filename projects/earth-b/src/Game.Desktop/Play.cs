@@ -149,7 +149,8 @@ internal sealed class Play
         Preview = false;
         Playing = false;
         Session.CursorTick = Math.Clamp(tick, Selected.OldestTick, Selected.Tick);
-        if (IsOriginal && Session.CursorTick != ChoiceTick && (!Session.Prepared || Tick != Session.Original.Tick))
+        var tutorialEnd = Session.Prepared && Tick == Scenario.ComparisonTick && Tick == Session.Original.Tick;
+        if (IsOriginal && Tick != ChoiceTick && !tutorialEnd)
             UpdateChoices(Tick);
     }
 
@@ -171,9 +172,10 @@ internal sealed class Play
 
     public void Extend()
     {
+        if (!IsOriginal || Tick != Selected.Tick) throw new InvalidOperationException();
         Playing = false;
-        Session.Original.AdvanceTo(Tick + 55);
-        Session.CursorTick = Session.Original.Tick;
+        // Use the regular advance path so a jump past a save boundary still protects that tick.
+        for (var i = 0; i < 55; i++) Next();
     }
 
     public void Rain()
