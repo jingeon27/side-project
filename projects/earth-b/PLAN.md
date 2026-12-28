@@ -4,7 +4,9 @@
 
 플레이어가 신이 되어 세계의 변화를 관찰하는 PC용 싱글플레이 샌드박스 게임이다. 플레이어는 자연환경과 일부 사건을 바꾼다. 어떤 행동을 배우고 누구와 협력할지는 주민들이 결정한다. 플레이어가 결과를 이해하고 다음 실험을 직접 떠올리는 것이 핵심이다.
 
-**상태** · 설계 단계. 아래 기능, 성능, 일정, 판매가는 검증할 가정이다. Steam에서 Windows x64용으로 시작한다. 키보드·마우스 조작과 한국어·영어를 우선 지원한다. 로컬 시뮬레이션과 저장을 기본으로 하고 별도 계정이나 유료 추론 API에 의존하지 않는다.
+**상태** · [로컬 플레이 빌드와 검증 기록](README.md)을 제공한다. 100명 세계에서 첫 강우, 두 역사 비교와 저장 복구를 구현했다. [30개 시드 실험](docs/research/README.md)에서 학습과 전승 모두 07장의 투자 기준을 충족하지 못했다. Unity 플레이어 대조, Windows 실기기와 외부 첫 플레이 검증은 남아 있다.
+
+**출시 목표** · 첫 판매 대상은 Steam의 Windows x64다. 키보드·마우스 조작과 한국어·영어를 우선 지원한다. 로컬 시뮬레이션과 저장을 기본으로 하고 별도 계정이나 유료 추론 API에 의존하지 않는다. 아래 일정과 판매가는 검증할 가정이다.
 
 **병렬 개발 목표** · 착수 후 **72시간 안에 시뮬레이션 시제품**, **1주 안에 플레이 가능한 MVP**, **2~4주 안에 Steam 무료 체험판 후보**를 만든다. **1~3개월 안에 유료 얼리 액세스 출시 여부를 검토**한다. [에이전트별 작업과 통합 순서](#parallel), [단계별 완료 조건](#roadmap)을 함께 본다.
 
@@ -224,12 +226,12 @@ C# 콘솔에서 학습과 평가를 끝낼 수 있게 만든다. Unity에서는 
 
 ### 실행 명령 계약
 
-아래는 앞으로 구현할 CLI의 사용 예시다. 보고서는 입력 설정과 실행 식별자를 함께 보관한다.
+Earth B 프로젝트 디렉터리에서 .NET 10 SDK로 실행한다. 비교할 묶음마다 새 출력 디렉터리를 쓴다. 보고서는 입력 설정과 실행 식별자를 함께 보관한다.
 
-```text
-earth run --config discovery.json --seed 1001 --save-replay
-earth batch --config transfer.json --seeds 1001..1030
-earth compare --runs results/ --by worldSeed
+```sh
+dotnet run -c Release --project src/Experiments.Cli -- run --config configs/discovery.json --seed 1001 --save-replay --out results/replay
+dotnet run -c Release --project src/Experiments.Cli -- batch --config configs/transfer.json --seeds 1001..1030 --out results/study
+dotnet run -c Release --project src/Experiments.Cli -- compare --runs results/study --by worldSeed
 ```
 
 처음에는 개인별 상태를 배열로 보관하고 지역별 요청을 모아 처리한다. 한 세계 안의 병렬화는 실행 순서 독립성 검사를 통과한 뒤 검토한다. 기존의 단순 행동 벤치마크로 이번 학습 비용을 추정하지 않는다.
