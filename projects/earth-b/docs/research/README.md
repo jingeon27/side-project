@@ -40,3 +40,14 @@ dotnet run --file docs/research/Summarize.cs -- results/reproduction results/rep
 ```
 
 생성된 CSV 3개를 이 디렉터리의 결과표와 비교한다. 원시 실행별 설정, 시범 기록, 사건 로그와 누적 성공 곡선은 로컬 결과 디렉터리에서 확인할 수 있다.
+
+## 성장을 끈 추가 대조 실험
+
+주 실험을 마친 뒤 [성장 비활성 설정](../../configs/no-growth.json)으로 같은 시드 30개에 대해 P2를 반복했다. 각 정책에서 평가한 주민 틱 7,680,000개 중 포만도가 0인 비율은 학습 93.5542%, 무작위 90.3670%, 반응형 88.1884%였다. 시드별 차이의 평균은 학습군이 무작위보다 3.1872%p, 반응형보다 5.3658%p 높았다. 성장 기회가 없는 조건이므로 반복 재배율은 해석하지 않는다.
+
+[시드별 부족 틱](no-growth.csv)은 각 실행의 `summary.csv`에서 평가 회차 10000~10009의 `hungryTicks`를 조건별로 합한 값이다. 열마다 한 시드의 분모는 256,000이다. 모든 회차의 성숙 사건이 0건임을 확인했다.
+
+```sh
+dotnet run -c Release --project src/Experiments.Cli -- batch --config configs/no-growth.json --seeds 1001..1030 --out results/no-growth
+dotnet run -c Release --project src/Experiments.Cli -- compare --runs results/no-growth --by worldSeed
+```
