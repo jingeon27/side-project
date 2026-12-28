@@ -40,11 +40,17 @@ public sealed partial class GameSession
             var payload = Encode();
             using var sha = SHA256.Create();
             var checksum = sha.ComputeHash(payload);
-            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            try
             {
+                using var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
                 stream.Write(payload, 0, payload.Length);
                 stream.Write(checksum, 0, DigestLength);
                 stream.Flush(true);
+            }
+            catch (ArgumentOutOfRangeException error)
+            {
+                // FileStream maps the OS file-size limit (EFBIG) to a range error on Unix.
+                throw new IOException("The save exceeds the file size limit.", error);
             }
             // Verify the entire proposed slot, including deterministic reconstruction, before promotion.
             ReadSlot(temporary);
