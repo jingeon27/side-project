@@ -1,5 +1,121 @@
 [
   {
+    "category": "engineering",
+    "tags": ["nextjs", "turbopack", "build-cache", "tailwind", "typescript"],
+    "publishedAt": "2026-12-28",
+    "coverImage": "/images/covers/nextjs-build-time.avif",
+    "socialImage": "/images/covers/nextjs-build-time-og.jpg",
+    "title": "Next.js 빌드 시간을 245초에서 26초로 줄인 과정",
+    "description": "배포 로그에서 시간이 걸리는 단계를 찾아 Next.js 빌드를 245초에서 26초로 줄였어요. Turbopack 전환, pnpm 심볼릭 링크를 따라가던 Tailwind 설정, TypeScript 7 타입 검사, self-hosted 러너의 빌드 캐시를 차례로 다뤄요.",
+    "slug": "nextjs-빌드-시간을-245초에서-26초로-줄인-과정",
+    "keywords": [
+      "Next.js",
+      "Turbopack",
+      "빌드 시간",
+      "Tailwind CSS",
+      "pnpm",
+      "TypeScript 7",
+      "GitHub Actions"
+    ],
+    "id": "nextjs-build-time",
+    "locale": "ko",
+    "toc": [
+      {
+        "id": "turbopack으로-바꾼-뒤-css-때문에-빌드가-실패했어요",
+        "title": "Turbopack으로 바꾼 뒤 CSS 때문에 빌드가 실패했어요",
+        "level": 2
+      },
+      {
+        "id": "98초-중-59초가-타입-검사였어요",
+        "title": "98초 중 59초가 타입 검사였어요",
+        "level": 2
+      },
+      {
+        "id": "순서를-바꾸면서-라우트-타입-검사가-빠졌어요",
+        "title": "순서를 바꾸면서 라우트 타입 검사가 빠졌어요",
+        "level": 3
+      },
+      {
+        "id": "빌드-캐시는-체크아웃할-때-지워지고-있었어요",
+        "title": "빌드 캐시는 체크아웃할 때 지워지고 있었어요",
+        "level": 2
+      },
+      {
+        "id": "캐시는-앱과-배포-환경마다-따로-둬요",
+        "title": "캐시는 앱과 배포 환경마다 따로 둬요",
+        "level": 3
+      },
+      {
+        "id": "줄어든-시간은-대부분-컴파일에서-나왔어요",
+        "title": "줄어든 시간은 대부분 컴파일에서 나왔어요",
+        "level": 3
+      }
+    ],
+    "readingMinutes": 7,
+    "translations": {
+      "ko": "nextjs-빌드-시간을-245초에서-26초로-줄인-과정",
+      "en": "cutting-a-nextjs-build-from-245-to-26-seconds"
+    }
+  },
+  {
+    "category": "engineering",
+    "tags": ["nextjs", "turbopack", "build-cache", "tailwind", "typescript"],
+    "publishedAt": "2026-12-28",
+    "coverImage": "/images/covers/nextjs-build-time.avif",
+    "socialImage": "/images/covers/nextjs-build-time-og.jpg",
+    "title": "Cutting a Next.js build from 245 seconds to 26",
+    "description": "Deployment logs showed where a Next.js build spent its 245 seconds. Moving to Turbopack, keeping Tailwind out of pnpm symlinks, type checking with TypeScript 7, and keeping the build cache on a self-hosted runner brought it down to 26.",
+    "slug": "cutting-a-nextjs-build-from-245-to-26-seconds",
+    "keywords": [
+      "Next.js",
+      "Turbopack",
+      "build time",
+      "Tailwind CSS",
+      "pnpm",
+      "TypeScript 7",
+      "GitHub Actions"
+    ],
+    "id": "nextjs-build-time",
+    "locale": "en",
+    "toc": [
+      {
+        "id": "after-the-move-to-turbopack-css-made-a-build-fail",
+        "title": "After the move to Turbopack, CSS made a build fail",
+        "level": 2
+      },
+      {
+        "id": "59-of-the-98-seconds-were-type-checking",
+        "title": "59 of the 98 seconds were type checking",
+        "level": 2
+      },
+      {
+        "id": "changing-the-order-dropped-the-route-type-check",
+        "title": "Changing the order dropped the route type check",
+        "level": 3
+      },
+      {
+        "id": "checkout-was-deleting-the-build-cache",
+        "title": "Checkout was deleting the build cache",
+        "level": 2
+      },
+      {
+        "id": "each-app-and-environment-gets-its-own-cache",
+        "title": "Each app and environment gets its own cache",
+        "level": 3
+      },
+      {
+        "id": "most-of-the-time-came-off-compilation",
+        "title": "Most of the time came off compilation",
+        "level": 3
+      }
+    ],
+    "readingMinutes": 7,
+    "translations": {
+      "ko": "nextjs-빌드-시간을-245초에서-26초로-줄인-과정",
+      "en": "cutting-a-nextjs-build-from-245-to-26-seconds"
+    }
+  },
+  {
     "category": "til",
     "tags": ["unicode", "encoding", "javascript"],
     "publishedAt": "2026-11-28",

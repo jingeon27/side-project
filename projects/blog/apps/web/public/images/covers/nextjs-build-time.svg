@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Build time of one Next.js app in four stages: 245, 98, 54 and 26 seconds</title>
+  <desc>Four horizontal bars share one baseline and one scale. webpack takes 245 seconds, Turbopack 98 seconds, tsgo 54 seconds and a restored cache 26 seconds. An editorial illustration, not a product screenshot.</desc>
+  <rect width="1200" height="630" fill="#f3f5f9"/>
+  <rect x="36" y="36" width="1128" height="558" rx="26" fill="#ffffff" stroke="#dde3ec" stroke-width="2"/>
+  <path d="M 330 92 V 538" stroke="#cfd7e4" stroke-width="2"/>
+  <g fill="#2f66d0">
+    <path d="M 330 118 H 1012 a 8 8 0 0 1 8 8 V 158 a 8 8 0 0 1 -8 8 H 330 Z"/>
+    <path d="M 330 234 H 598 a 8 8 0 0 1 8 8 V 274 a 8 8 0 0 1 -8 8 H 330 Z"/>
+    <path d="M 330 350 H 474 a 8 8 0 0 1 8 8 V 390 a 8 8 0 0 1 -8 8 H 330 Z"/>
+    <path d="M 330 466 H 395 a 8 8 0 0 1 8 8 V 506 a 8 8 0 0 1 -8 8 H 330 Z"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="34" font-weight="600" fill="#1b2f5b" text-anchor="end">
+    <text x="304" y="154">webpack</text>
+    <text x="304" y="270">Turbopack</text>
+    <text x="304" y="386">tsgo</text>
+    <text x="304" y="502">cache</text>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="42" font-weight="700" fill="#1b2f5b">
+    <text x="1040" y="157">245s</text>
+    <text x="626" y="273">98s</text>
+    <text x="502" y="389">54s</text>
+    <text x="423" y="505">26s</text>
+  </g>
+</svg>
