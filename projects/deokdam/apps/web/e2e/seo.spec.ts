@@ -924,6 +924,20 @@ const recentStoryCards = [
     ],
     shareMessage: /아빠, 코끝이 딱 맞닿는 거 봤어\? 나 그 장면이 제일 좋아/,
   },
+  {
+    slug: 'eomma-beolsseo-mun-dadasseo',
+    title: '엄마, 벌써 문 닫았어?',
+    action: '팻말을 붙인 뒤 문을 여닫고 밖에서 다시 읽어 보기',
+    clues: [
+      '면접에서 떨어진 준호가 엄마 국숫집 앞에 섰어요',
+      '엄마 쪽에선 팻말에 ‘영업 중’이라고 적혀 있었어요',
+      '문을 여는 순간, 바람에 또 뒤집혔어요',
+      '팻말 아래 두 귀퉁이를 테이프로 붙이고',
+      '이번엔 문을 여닫아도 ‘영업 중’이 그대로였어요',
+      '첫 손님에게 창가 자리를 내줬어요',
+    ],
+    shareMessage: /엄마, 나 오늘 창가 자리로 줘\. 국수 먹으면서 얘기할게/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
