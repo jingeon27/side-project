@@ -84,6 +84,13 @@ public sealed partial class World
         accepted = new bool[population];
     }
 
+    public static World CreateClustered(int seed, int population = 100)
+    {
+        var world = new World(seed, population, mode: Mode.Game);
+        foreach (var person in world.people) person.Cell = world.people[0].Cell;
+        return world;
+    }
+
     public static World Fixture(bool wet, bool growth = true, int population = 1, Mode mode = Mode.Research)
     {
         var world = new World(1, population, 0, mode, growth, 12, true);

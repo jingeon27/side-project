@@ -75,6 +75,17 @@ public class WorldReplayTests
     }
 
     [Fact]
+    public void ClusteredWorkloadOnlyChangesTheStartingPositions()
+    {
+        var regular = new World(73, mode: Mode.Game);
+        var dense = World.CreateClustered(73);
+        Assert.Single(dense.People.Select(p => p.Cell).Distinct());
+        Assert.Equal(regular.Cells.Select(c => (c.Wet, c.Grain)), dense.Cells.Select(c => (c.Wet, c.Grain)));
+        Assert.Equal(regular.People.SelectMany(p => p.Bag), dense.People.SelectMany(p => p.Bag));
+        dense.CheckLedger();
+    }
+
+    [Fact]
     public void RejectTruncatedWorld()
     {
         var bytes = Snapshot(new World(1));
