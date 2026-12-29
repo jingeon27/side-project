@@ -67,6 +67,23 @@ test('열린 메뉴 바깥을 누르면 닫혀야 한다', async ({ page }) => {
   expect(offsets).toEqual([0]);
 });
 
+test('메뉴가 열린 동안 카드의 링크 자리를 눌러도 이동하지 않고 메뉴만 닫아야 한다', async ({ page }) => {
+  const { feed, trigger, menu } = await scrollToCardMenu(page, { spaceBelow: 300 });
+  const url = page.url();
+  const link = feed
+    .getByRole('article', { name: cardName, exact: true })
+    .getByRole('link', { name: '테스트 그룹', exact: true });
+  const box = await link.boundingBox();
+  expect(box).not.toBeNull();
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  // 배경이 링크를 덮어 locator.click()은 기다리기만 하므로 링크가 있는 좌표를 누른다.
+  await page.mouse.click((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+  await expect(menu).toBeHidden();
+  expect(page.url()).toBe(url);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('삭제 항목을 누르면 메뉴가 닫히고 해당 게시물의 확인 대화상자가 열려야 한다', async ({ page }) => {
   const { feed, trigger, menu, offsets } = await scrollToCardMenu(page);
   await trigger.click();
