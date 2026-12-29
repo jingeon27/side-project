@@ -393,8 +393,8 @@
         "level": 3
       },
       {
-        "id": "메뉴를-누른-클릭이-카드로-버블링되는지-확인하기",
-        "title": "메뉴를 누른 클릭이 카드로 버블링되는지 확인하기",
+        "id": "메뉴-안을-누른-클릭이-바탕까지-올라가는지-확인하기",
+        "title": "메뉴 안을 누른 클릭이 바탕까지 올라가는지 확인하기",
         "level": 3
       },
       {
@@ -413,7 +413,7 @@
         "level": 2
       }
     ],
-    "readingMinutes": 14,
+    "readingMinutes": 13,
     "translations": {
       "ko": "무한-스크롤과-드롭다운-상태별로-테스트하기",
       "en": "testing-infinite-scroll-and-dropdown-states"
@@ -507,8 +507,8 @@
         "level": 3
       },
       {
-        "id": "check-whether-menu-clicks-bubble-to-the-card",
-        "title": "Check whether menu clicks bubble to the card",
+        "id": "check-whether-clicks-inside-the-menu-reach-the-page-behind-it",
+        "title": "Check whether clicks inside the menu reach the page behind it",
         "level": 3
       },
       {
@@ -527,7 +527,7 @@
         "level": 2
       }
     ],
-    "readingMinutes": 19,
+    "readingMinutes": 17,
     "translations": {
       "ko": "무한-스크롤과-드롭다운-상태별로-테스트하기",
       "en": "testing-infinite-scroll-and-dropdown-states"

@@ -1,6 +1,6 @@
 <Summary>
 
-I looked at how libraries test their components, then used those tests to fill gaps in Photo Contest's infinite scroll and dropdown tests. I also reconsidered which interactions to test separately and checked whether clicks inside the menu reach the card.
+I looked at how libraries test their components, then used those tests to fill gaps in Photo Contest's infinite scroll and dropdown tests. I also reconsidered which interactions to test separately and checked that clicks inside the menu do not close it when they reach the page behind it.
 
 </Summary>
 
@@ -255,74 +255,56 @@ Each test scrolls to the same card before opening its menu. The trigger and menu
 | Click target | What the test checks |
 | --- | --- |
 | Background outside the menu | The popup closes and `aria-expanded` becomes `false`. No confirmation appears, and the list-query log stays unchanged |
-| The group link behind the menu background | Only the menu closes, and the page does not navigate to the group |
+| Padding and separator inside the menu | The menu stays open |
 | Delete item | The menu closes and a confirmation dialog opens. Cancelling closes the dialog and leaves that post present |
 | The trigger that opened the menu | A second click closes it. A third click opens it again |
 
-At first, the outside-click test pressed only an empty spot in the top-left corner. It still passed when I set `modal={false}` on the menu to remove the background. I added [a test that clicks where the card's group link sits](https://github.com/jingeon27/side-project/commit/1e903f7036ac939f2840335d751831f541593870) and confirmed that the same change makes it fail by navigating to the group page. While the background covers the link, Playwright's [`locator.click()` waits instead of clicking it](https://playwright.dev/docs/actionability), so the test finds the link's coordinates and uses `page.mouse.click()`.
-
 The offset log covers list queries only. Checking that cancellation sends no deletion request would require watching the delete mutation before clicking. A confirmation test could also check that the correct post id is sent exactly once. A card that remains on screen does not prove that no deletion request was sent.
 
-### Check whether menu clicks bubble to the card
+### Check whether clicks inside the menu reach the page behind it
 
-A menu rendered through `Menu.Portal` sits outside the card's `<article>` in the DOM, but it is still the card's child in React. [Events from a portal bubble through the React tree](https://react.dev/reference/react-dom/createPortal#caveats), so clicking a menu item also runs the card's `onClick`. If clicking a card opened its detail page, choosing Delete could open that page too.
+A hand-built menu that closes on an outside click usually listens for clicks on `document`, the page behind it. Clicks inside the menu bubble up to `document` too. Unless the listener checks where the click started, clicking inside the menu also closes it.
 
-Photo Contest avoids this because its cards have no click action of their own. To see how far each click travels, I temporarily added an `onClick` to the `<article>` and counted the calls.
+The Delete test can miss this because choosing an item closes the menu anyway. I added [a test that clicks the popup's padding and separator](https://github.com/jingeon27/side-project/commit/8ac93f48d8af4224092d3447913a1fa16ca7ea7d), where a click should do nothing.
 
-| Click target | The card's `onClick` | `currentTarget.contains(target)` |
-| --- | --- | --- |
-| More icon | Once | `true` |
-| Delete item in the menu | Twice | `false` |
-| Background outside the menu | Not called | Not applicable |
-| Cancel in the delete confirmation | Not called | Not applicable |
-
-A single click on Delete ran the card's `onClick` twice because Base UI [creates two portals](https://github.com/mui/base-ui/blob/ad7ecda5296b0295b41a51ecb01fce6204acd099/packages/react/src/floating-ui-react/components/FloatingPortal.tsx#L136-L141). It first puts an empty `div` into the container, `#pc-main`, then renders the menu into that `div`. React listens for events on every element that hosts a portal, and these two portals are siblings in the React tree. The click is therefore delivered to the card once as it passes the `div` and again as it passes `#pc-main`. A button rendered with a single `createPortal` ran the card's `onClick` once. On a card that expands and collapses with each click, two calls could cancel each other out.
-
-The confirmation dialog opens through `overlay.open`, which renders it under `OverlayProvider` instead of the card. Clicking Cancel never passes through the card.
-
-The background is inside the portal, so its `pointerdown` does reach the card. That press closes the menu and removes the background, which means the pointer is released over whatever lies beneath. The browser then dispatches `click` on `#pc-main`, the element that contains both the pressed and released targets, and the card's `onClick` does not run. A card using `onPointerDown` would still react whenever someone dismissed the menu.
-
-If the whole card needs to be clickable, stop the click at both the trigger and the popup.
-
-```tsx
-<article onClick={onOpen}>
-  <Menu.Root>
-    <Menu.Trigger aria-label="More" onClick={(event) => event.stopPropagation()} />
-    <Menu.Portal>
-      <Menu.Positioner>
-        <Menu.Popup onClick={(event) => event.stopPropagation()}>
-          <Menu.Item onClick={onDelete}>Delete</Menu.Item>
-        </Menu.Popup>
-      </Menu.Positioner>
-    </Menu.Portal>
-  </Menu.Root>
-</article>
-```
-
-The card could also ignore clicks for which `currentTarget.contains(target)` is `false`. That filters out the menu items, but the trigger lives inside the card and returns `true`, so it still needs separate handling.
-
-I put the structure above into a small `ClickableCard` example and clicked the menu, then the card.
-
-```tsx
-it('does not run the card onClick when the menu is used', async () => {
-  const user = userEvent.setup();
-  const onOpen = vi.fn();
-  const onDelete = vi.fn();
-  render(<ClickableCard onOpen={onOpen} onDelete={onDelete} />);
-
-  await user.click(screen.getByRole('button', { name: 'More' }));
-  await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
-  expect(onDelete).toHaveBeenCalledTimes(1);
-  expect(onOpen).not.toHaveBeenCalled();
-
-  await user.click(screen.getByRole('article'));
-  expect(onOpen).toHaveBeenCalledTimes(1);
+```typescript
+test('keeps the menu open when a click on its padding or separator reaches the page', async ({ page }) => {
+  const { trigger, menu } = await scrollToCardMenu(page);
+  await trigger.click();
+  await menu.click({ position: { x: 3, y: 3 } });
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await menu.getByRole('separator').click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu).not.toHaveAttribute('data-ending-style');
 });
 ```
 
-Removing either `stopPropagation` makes this test fail. The final click on the card is there because the earlier checks would also pass if the card had no `onClick` at all.
+Base UI [does not close the menu for events that start inside it](https://github.com/mui/base-ui/blob/ad7ecda5296b0295b41a51ecb01fce6204acd099/packages/react/src/floating-ui-react/hooks/useDismiss.ts#L387-L402). To see whether the test fails without that check, I temporarily added code to Photo Contest's menu that closes it from `document`. All three versions ignore presses on the trigger.
 
-The double call from a menu item also happens in jsdom, so I ran this test with Vitest. The outside click needs a real browser. user-event does not work out whether the background covers the link, so in jsdom the link's `onClick` ran even with the menu open. That is why the test that clicks the group link's position uses Playwright.
+| When `document` closes the menu | Delete test | Padding and separator test |
+| --- | --- | --- |
+| On any `click` | Passes | Fails |
+| On any `pointerdown` | Fails | Fails |
+| On a `click` outside the menu | Passes | Passes |
+
+With `click`, the Delete item's `onClick` runs before the menu closes, so everything looks normal. With `pointerdown`, the menu closes before the pointer is released, and choosing Delete never opens the confirmation dialog.
+
+If you build the menu yourself, check whether the click landed inside it before closing.
+
+```tsx
+useEffect(() => {
+  if (!open) return;
+  const closeOnOutsideClick = ({ target }: MouseEvent) => {
+    if (!(target instanceof Node)) return;
+    if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+    setOpen(false);
+  };
+  document.addEventListener('click', closeOnOutsideClick);
+  return () => document.removeEventListener('click', closeOnOutsideClick);
+}, [open]);
+```
+
+The trigger needs to be excluded as well. When I removed that condition, a menu opened with Enter closed immediately because the click that opened it also reached `document`.
 
 ### Keyboard interaction and focus
 

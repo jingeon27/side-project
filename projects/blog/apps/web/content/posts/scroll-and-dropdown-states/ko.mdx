@@ -1,6 +1,6 @@
 <Summary>
 
-라이브러리 테스트를 읽고 피식의 무한 스크롤과 드롭다운 테스트를 고쳤어요. 다음 페이지를 기다리는 동안 목록을 다시 스크롤하고, 닫히는 메뉴에서 삭제를 눌러 봤어요. 메뉴를 누른 클릭이 카드까지 올라가는지도 확인했어요.
+라이브러리 테스트를 읽고 피식의 무한 스크롤과 드롭다운 테스트를 고쳤어요. 다음 페이지를 기다리는 동안 목록을 다시 스크롤하고, 닫히는 메뉴에서 삭제를 눌러 봤어요. 메뉴 안을 누른 클릭이 바탕까지 올라가 메뉴를 닫지 않는지도 확인했어요.
 
 </Summary>
 
@@ -235,74 +235,56 @@ worker.use(galleryHandler(endpoint, posts, { 24: Promise.resolve('error') }));
 | 누르는 곳 | 확인한 결과 |
 | --- | --- |
 | 메뉴 바깥 배경 | 메뉴가 닫히고 `aria-expanded`가 `false`로 바뀌어요. 대화상자는 뜨지 않고 목록 조회도 늘지 않아요 |
-| 메뉴 뒤에 있는 그룹 링크 자리 | 메뉴만 닫히고 그룹 페이지로 이동하지 않아요 |
+| 메뉴 안의 여백과 구분선 | 메뉴가 그대로 열려 있어요 |
 | 삭제 항목 | 메뉴가 닫히고 삭제 확인 대화상자가 열려요. 취소하면 대화상자가 닫히고 게시물은 남아요 |
 | 더보기 아이콘 | 다시 누르면 메뉴가 닫히고, 한 번 더 누르면 열려요 |
 
-처음에는 바깥을 누를 때 화면 왼쪽 위의 빈 곳만 눌렀어요. 메뉴에 `modal={false}`를 넣어 배경을 없애 봤는데도 이 테스트는 통과했어요. 그래서 [카드의 그룹 링크가 있는 자리를 누르는 테스트](https://github.com/jingeon27/side-project/commit/1e903f7036ac939f2840335d751831f541593870)를 추가했고, 같은 변경을 넣으면 그룹 페이지로 이동해 실패하는 것까지 확인했어요. 배경이 링크를 덮고 있으면 Playwright의 [`locator.click()`은 링크를 누르지 않고 기다려요](https://playwright.dev/docs/actionability). 그래서 링크의 좌표를 구해 `page.mouse.click()`으로 눌렀어요.
-
 offset 기록에는 목록 조회만 남아요. 취소할 때 삭제 요청이 없었는지까지 보려면 클릭 전에 삭제 mutation을 감시해야 해요. 삭제를 확정하는 경우라면 그 게시물의 id가 한 번만 전달되는지도 볼 수 있고요.
 
-### 메뉴를 누른 클릭이 카드로 버블링되는지 확인하기
+### 메뉴 안을 누른 클릭이 바탕까지 올라가는지 확인하기
 
-`Menu.Portal`로 띄운 메뉴는 DOM에서는 카드의 `<article>` 바깥에 있지만, React에서는 여전히 카드의 자식이에요. [포털 안에서 생긴 이벤트는 React 트리를 따라 버블링돼서](https://react.dev/reference/react-dom/createPortal#caveats) 메뉴 항목을 눌러도 카드의 `onClick`이 실행돼요. 카드를 누르면 상세가 열리는 화면에서는 삭제를 눌렀는데 상세까지 열릴 수 있어요.
+바깥을 누르면 닫히는 메뉴를 직접 만들 때는 보통 바탕인 `document`에서 클릭을 듣고 메뉴를 닫아요. 그런데 메뉴 안을 누른 클릭도 버블링돼서 `document`까지 올라가요. 어디를 눌렀는지 구분하지 않으면 메뉴 안을 눌러도 메뉴가 닫혀요.
 
-피식 카드에는 카드 전체를 누르는 동작이 없어서 이 문제가 생기지 않아요. 그래도 어디까지 올라가는지 보려고 `<article>`에 `onClick`을 잠깐 달고 실행 횟수를 세어 봤어요.
+삭제 항목을 누르는 테스트로는 이 문제를 놓칠 수 있어요. 항목을 누르면 원래 메뉴가 닫히니까요. 그래서 눌러도 아무 일이 없어야 하는 팝업의 여백과 구분선을 누르는 [테스트를 추가했어요](https://github.com/jingeon27/side-project/commit/8ac93f48d8af4224092d3447913a1fa16ca7ea7d).
 
-| 누르는 곳 | 카드의 `onClick` | `currentTarget.contains(target)` |
-| --- | --- | --- |
-| 더보기 아이콘 | 한 번 | `true` |
-| 메뉴의 삭제 항목 | 두 번 | `false` |
-| 메뉴 바깥 배경 | 실행되지 않음 | 해당 없음 |
-| 삭제 확인 대화상자의 취소 버튼 | 실행되지 않음 | 해당 없음 |
-
-삭제는 한 번만 눌렀는데 카드의 `onClick`이 두 번 실행됐어요. Base UI가 [포털을 두 번 만들기](https://github.com/mui/base-ui/blob/ad7ecda5296b0295b41a51ecb01fce6204acd099/packages/react/src/floating-ui-react/components/FloatingPortal.tsx#L136-L141) 때문이에요. 먼저 컨테이너인 `#pc-main`에 빈 `div`를 넣고, 메뉴는 그 `div` 안에 넣어요. React는 포털을 붙인 요소마다 이벤트를 듣는데, 두 포털은 React 트리에서 형제예요. 그래서 클릭이 `div`와 `#pc-main`을 지날 때 각각 한 번씩 카드에 전달돼요. `createPortal`을 한 번만 쓴 버튼으로 바꾸니 카드의 `onClick`도 한 번만 실행됐어요. 누를 때마다 펼치고 접는 카드라면 두 번 실행돼 제자리로 돌아올 수 있어요.
-
-확인 대화상자는 `overlay.open`으로 열어서 카드가 아닌 `OverlayProvider` 아래에 그려져요. 취소를 눌러도 이벤트가 카드를 지나지 않아요.
-
-메뉴 바깥의 배경은 포털 안에 있어서, 누르는 순간의 `pointerdown`은 카드까지 올라가요. 이때 메뉴가 닫히면서 배경도 사라져요. 손을 뗀 곳에는 이미 카드나 링크가 드러나 있어서 `click`은 누른 요소와 뗀 요소를 함께 감싸는 `#pc-main`에서 발생하고, 카드의 `onClick`은 실행되지 않아요. 카드에 `onClick` 대신 `onPointerDown`을 달았다면 바깥을 눌러 메뉴를 닫을 때도 실행돼요.
-
-카드 전체를 누를 수 있게 만든다면 더보기 버튼과 팝업에서 클릭이 더 올라가지 않게 막으면 돼요.
-
-```tsx
-<article onClick={onOpen}>
-  <Menu.Root>
-    <Menu.Trigger aria-label="더보기" onClick={(event) => event.stopPropagation()} />
-    <Menu.Portal>
-      <Menu.Positioner>
-        <Menu.Popup onClick={(event) => event.stopPropagation()}>
-          <Menu.Item onClick={onDelete}>삭제</Menu.Item>
-        </Menu.Popup>
-      </Menu.Positioner>
-    </Menu.Portal>
-  </Menu.Root>
-</article>
-```
-
-카드에서 `currentTarget.contains(target)`이 `false`인 클릭을 무시하는 방법도 있어요. 메뉴 항목은 걸러지지만 카드 안에 있는 더보기 버튼은 `true`라서 따로 막아야 해요.
-
-위 구조를 `ClickableCard`라는 예제로 만들어 메뉴와 카드를 차례로 눌러 봤어요.
-
-```tsx
-it('메뉴를 눌러도 카드의 onClick을 실행하지 않아야 한다', async () => {
-  const user = userEvent.setup();
-  const onOpen = vi.fn();
-  const onDelete = vi.fn();
-  render(<ClickableCard onOpen={onOpen} onDelete={onDelete} />);
-
-  await user.click(screen.getByRole('button', { name: '더보기' }));
-  await user.click(await screen.findByRole('menuitem', { name: '삭제' }));
-  expect(onDelete).toHaveBeenCalledTimes(1);
-  expect(onOpen).not.toHaveBeenCalled();
-
-  await user.click(screen.getByRole('article'));
-  expect(onOpen).toHaveBeenCalledTimes(1);
+```typescript
+test('메뉴 안의 여백과 구분선을 누른 클릭은 바탕까지 올라가도 메뉴를 닫지 않아야 한다', async ({ page }) => {
+  const { trigger, menu } = await scrollToCardMenu(page);
+  await trigger.click();
+  await menu.click({ position: { x: 3, y: 3 } });
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await menu.getByRole('separator').click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu).not.toHaveAttribute('data-ending-style');
 });
 ```
 
-두 `stopPropagation` 중 하나만 지워도 이 테스트는 실패해요. 마지막에 카드를 직접 누르는 건 카드에 `onClick`을 달지 않아도 앞의 검사가 모두 통과하기 때문이에요.
+Base UI는 [메뉴 안에서 시작한 이벤트면 메뉴를 닫지 않아요](https://github.com/mui/base-ui/blob/ad7ecda5296b0295b41a51ecb01fce6204acd099/packages/react/src/floating-ui-react/hooks/useDismiss.ts#L387-L402). 이 구분이 없을 때 테스트가 실패하는지 보려고, 피식 메뉴에 `document`에서 메뉴를 닫는 코드를 잠깐 넣어 봤어요. 더보기 버튼을 누른 경우는 모두 제외했어요.
 
-항목을 누를 때 두 번 올라가는 동작은 jsdom에서도 똑같이 나와서 이 테스트는 Vitest로 실행했어요. 메뉴 바깥을 누르는 테스트는 jsdom으로 대신할 수 없어요. user-event는 배경이 링크를 덮고 있는지 계산하지 않아서, 메뉴가 열려 있어도 링크의 `onClick`이 실행됐어요. 앞에서 그룹 링크 자리를 누르는 테스트를 Playwright로 작성한 이유예요.
+| `document`에서 메뉴를 닫는 조건 | 삭제 항목 테스트 | 여백과 구분선 테스트 |
+| --- | --- | --- |
+| `click`이면 닫기 | 통과 | 실패 |
+| `pointerdown`이면 닫기 | 실패 | 실패 |
+| `click`이고 메뉴 밖이면 닫기 | 통과 | 통과 |
+
+`click`으로 닫으면 삭제 항목의 `onClick`이 먼저 실행되고 메뉴가 닫혀서 겉으로는 정상처럼 보여요. `pointerdown`으로 닫으면 손을 떼기 전에 메뉴가 먼저 닫혀요. 삭제를 눌러도 확인 대화상자가 열리지 않아요.
+
+메뉴를 직접 만든다면 닫기 전에 누른 곳이 메뉴 안인지 확인해요.
+
+```tsx
+useEffect(() => {
+  if (!open) return;
+  const closeOnOutsideClick = ({ target }: MouseEvent) => {
+    if (!(target instanceof Node)) return;
+    if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+    setOpen(false);
+  };
+  document.addEventListener('click', closeOnOutsideClick);
+  return () => document.removeEventListener('click', closeOnOutsideClick);
+}, [open]);
+```
+
+더보기 버튼도 함께 제외해야 해요. 버튼 조건을 빼 보니 Enter로 연 메뉴가 곧바로 닫혔어요. 메뉴를 연 클릭도 `document`까지 올라가거든요.
 
 ### 키보드 조작과 포커스 확인하기
 
