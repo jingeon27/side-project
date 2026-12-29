@@ -46,6 +46,7 @@
         "component testing",
         "infinite scroll",
         "dropdown menus",
+        "event bubbling",
         "Playwright",
         "browser testing",
         "loading states"
