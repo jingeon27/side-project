@@ -67,6 +67,17 @@ test('열린 메뉴 바깥을 누르면 닫혀야 한다', async ({ page }) => {
   expect(offsets).toEqual([0]);
 });
 
+test('메뉴 안의 여백과 구분선을 누른 클릭은 바탕까지 올라가도 메뉴를 닫지 않아야 한다', async ({ page }) => {
+  const { trigger, menu } = await scrollToCardMenu(page);
+  await trigger.click();
+  // 항목은 바깥 클릭으로 잘못 처리돼도 똑같이 닫히므로 눌러도 아무 일이 없는 자리를 누른다.
+  await menu.click({ position: { x: 3, y: 3 } });
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await menu.getByRole('separator').click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu).not.toHaveAttribute('data-ending-style');
+});
+
 test('삭제 항목을 누르면 메뉴가 닫히고 해당 게시물의 확인 대화상자가 열려야 한다', async ({ page }) => {
   const { feed, trigger, menu, offsets } = await scrollToCardMenu(page);
   await trigger.click();
