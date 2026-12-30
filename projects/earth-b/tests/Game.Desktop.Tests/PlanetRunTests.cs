@@ -10,6 +10,42 @@ public sealed class PlanetRunTests : IDisposable
     private readonly Metrics metrics = new();
 
     [Fact]
+    public void UnattendedGrowthSurvivesAnHourOfSimulatedTimeAndTenRestarts()
+    {
+        var run = new PlanetRun(Slot, metrics);
+        var reference = new Biosphere();
+        var initialPeople = reference.Population;
+        var initialTowns = reference.Villages;
+        for (var cycle = 0; cycle < 10; cycle++)
+        {
+            for (var second = 0; second < 360; second++)
+            {
+                run.Advance(1);
+                for (var tick = 0; tick < 4; tick++) reference.Step();
+            }
+            run.Flush();
+            run = new PlanetRun(Slot, metrics);
+            Assert.Equal(PlanetStorage.Ready, run.Storage);
+            Assert.Equal(reference.Tick, run.World.Tick);
+            Assert.Equal(State(reference), State(run.World));
+        }
+        Assert.Equal(14_400, run.World.Tick);
+        Assert.True(run.World.Population > initialPeople);
+        Assert.True(run.World.Villages > initialTowns);
+        Assert.Equal(10, metrics.Results(Intent.Restore, Failure.None));
+        Assert.Equal(0, metrics.Count(Intent.Power, false));
+
+        static byte[] State(Biosphere world)
+        {
+            using var buffer = new MemoryStream();
+            using var writer = new BinaryWriter(buffer);
+            world.Write(writer);
+            writer.Flush();
+            return buffer.ToArray();
+        }
+    }
+
+    [Fact]
     public void RestoringViewSettingsDoesNotCountAsInputOrStopGrowth()
     {
         var run = new PlanetRun(Slot, metrics, orbit: false);
