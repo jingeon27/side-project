@@ -29,8 +29,12 @@ public sealed class App : Application
                     var original = game.Session.Original.Fingerprint();
                     game.Prepare();
                     game.Rain();
-                    if (game.Alternate?.MatureTick != 57 || original != game.Session.Original.Fingerprint())
+                    if (game.Tick != 58 || game.Alternate?.MatureTick != 57 || original != game.Session.Original.Fingerprint())
                         throw new InvalidDataException("Prepared branch did not replay.");
+                    game.TryOther();
+                    game.Cancel();
+                    if (!game.Pair || game.Tick != 58 || game.Selected.Id != 1)
+                        throw new InvalidDataException("Cancel did not return to the comparison.");
                     var research = new ResearchWindow(ResearchWindow.Bundled(), false);
                     research.Show(main);
                     research.Seek(256);

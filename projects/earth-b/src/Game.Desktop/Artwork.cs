@@ -9,7 +9,7 @@ namespace EarthB.Desktop;
 internal sealed partial class Artwork(DrawingContext context, Play game)
 {
     public const string Ink = "#101F22", Paper = "#F2F0DE", Light = "#B1C8BD", Muted = "#8BA8A3",
-        Accent = "#FFDA85", Water = "#82DBE0", Line = "#30474A", Panel = "#1A3033";
+        Accent = "#FFDA85", Water = "#82DBE0", Line = "#385452", Panel = "#203839", Peach = "#FFAE85";
     private static readonly Dictionary<string, IBrush> Brushes = new();
     private static readonly FontFamily Sans = new(OperatingSystem.IsMacOS() ? "Apple SD Gothic Neo" : "Malgun Gothic");
     private static readonly FontFamily Serif = new("Georgia");
@@ -101,8 +101,25 @@ internal sealed partial class Artwork(DrawingContext context, Play game)
     }
 
     public const int MapX = 352, MapY = 85, Tile = 20;
-    private static (int X, int Y) Position(int cell) =>
-        (MapX + cell % 32 * Tile + 10, MapY + cell / 32 * Tile + 10);
+    private static (int X, int Y) Position(MapCamera camera, int cell)
+    {
+        var (x, y) = camera.Position(cell);
+        return (MapX + x * Tile + 10, MapY + y * Tile + 10);
+    }
+
+    public static readonly Rect MapArea = new(MapX, MapY, 640, 640);
+    public static int TileAt(MapCamera camera, Point p) =>
+        camera.Cell((int)((p.X - MapX) / (Tile * camera.Scale)), (int)((p.Y - MapY) / (Tile * camera.Scale)));
+
+    private void SingleMap()
+    {
+        var camera = game.Camera;
+        var scale = camera.Scale;
+        Box(MapX - 5, MapY - 5, 650, 650, "#0C181B", 6, "#4C665C");
+        using (context.PushClip(MapArea))
+        using (context.PushTransform(new Matrix(scale, 0, 0, scale, MapX * (1 - scale), MapY * (1 - scale))))
+            Board(game.Selected, camera);
+    }
 
     public const int PairLeft = 358, PairGap = 325, PairTop = 135, PairSize = 304;
 
@@ -117,8 +134,10 @@ internal sealed partial class Artwork(DrawingContext context, Play game)
             Label(left, 91, side == 0 ? T("원본", "Original") : T("비가 내린 역사", "Rain history"), 21, tint, true);
             Label(left + PairSize, 95, T($"{game.Tick}틱", $"Tick {game.Tick}"), 16, Light, right: true);
             const double scale = PairSize / 640.0;
+            Box(left - 4, PairTop - 4, PairSize + 8, PairSize + 8, "#0C181B", 5, Line);
+            using (context.PushClip(new Rect(left, PairTop, PairSize, PairSize)))
             using (context.PushTransform(new Matrix(scale, 0, 0, scale, left - MapX * scale, PairTop - MapY * scale)))
-                Board(history);
+                Board(history, new MapCamera(0, false));
             if (game.Selected.RainCell is not int center) continue;
             var tile = frame.Cells[center];
             var state = tile.Stage switch
@@ -149,14 +168,14 @@ internal sealed partial class Artwork(DrawingContext context, Play game)
         }
     }
 
-    private void Board(History history)
+    private void Board(History history, MapCamera camera)
     {
         var frame = history.At(game.Tick);
-        Box(MapX - 5, MapY - 5, 650, 650, "#0C181B", 5, "#486053");
         for (var i = 0; i < frame.Cells.Count; i++)
         {
             var cell = frame.Cells[i];
-            var (x, y) = Position(i);
+            var (x, y) = Position(camera, i);
+            if (x >= MapX + Tile * camera.Span || y >= MapY + Tile * camera.Span) continue;
             var salt = EarthB.Core.Draw.At(game.Session.Seed, 0, i, 0, 110);
             var wet = cell.Wet;
             var soil = wet ? Damp : Soil;
@@ -165,9 +184,11 @@ internal sealed partial class Artwork(DrawingContext context, Play game)
             var b = (int)(salt / 521 % 12) - 7;
             if (wet)
             {
-                Box(x + a, y + b, 5, 1.5, "#88B092");
-                Box(x + a + 1, y + b - 2, 2, 2, "#88B092");
-                if (i < 32 || !frame.Cells[i - 32].Wet) Box(x - 10, y - 10, 20, 2, "#496C56");
+                Box(x + a, y + b, 5, 1.5, "#9AC197");
+                Box(x + a + 1, y + b - 2, 2, 2, "#9AC197");
+                if (!frame.Cells[(i + 992) % 1024].Wet) Box(x - 10, y - 10, 20, 2, "#426751");
+                if (!frame.Cells[(i + 32) % 1024].Wet) Box(x - 10, y + 8, 20, 2, "#809D6A");
+                if (salt % 3 == 0) Box(x - a, y - b, 2, 3, "#4D7752");
             }
             else
             {
@@ -179,11 +200,11 @@ internal sealed partial class Artwork(DrawingContext context, Play game)
             Crop(x, y, cell.Stage);
         }
         var focus = frame.People[game.Person.Id];
-        var (fx, fy) = Position(focus.Cell);
+        var (fx, fy) = Position(camera, focus.Cell);
         for (var t = Math.Max(history.OldestTick, game.Tick - 15); t < game.Tick; t++)
         {
-            var prior = Position(history.At(t).People[focus.Id].Cell);
-            var next = Position(history.At(t + 1).People[focus.Id].Cell);
+            var prior = Position(camera, history.At(t).People[focus.Id].Cell);
+            var next = Position(camera, history.At(t + 1).People[focus.Id].Cell);
             if (Math.Abs(prior.X - next.X) + Math.Abs(prior.Y - next.Y) != Tile) continue;
             context.DrawLine(new Pen(Paint("#A9FFF1B7"), 2.5), new Point(prior.X, prior.Y), new Point(next.X, next.Y));
             Disc(prior.X, prior.Y, 2, Paper);
@@ -191,32 +212,43 @@ internal sealed partial class Artwork(DrawingContext context, Play game)
         foreach (var person in frame.People)
         {
             if (person.Id == focus.Id) continue;
-            var (x, y) = Position(person.Cell);
+            var (x, y) = Position(camera, person.Cell);
             Person(x, y, person.Id, 1, (frame.Tick + person.Id) % 2 == 0);
         }
-        Disc(fx, fy, 14, "#86121E25", Paper, 2);
+        Disc(fx, fy, 15, "#B2121E25", Ink, 3);
+        Disc(fx, fy, 14, "#38121E25", Paper, 2.5);
         Person(fx, fy, focus.Id, 1.25);
         if (game.IsOriginal && game.Tick == game.ChoiceTick)
         {
             if (game.Preview)
                 foreach (var drop in game.Choices)
                 {
-                    var pos = Position(drop.Cell);
+                    var pos = Position(camera, drop.Cell);
                     Box(pos.X - 9, pos.Y - 9, 18, 18, "#2000FFFF", 3, Water, 1.5);
                 }
             for (var n = 0; n < Math.Min(game.Choices.Count, 2); n++)
             {
                 var drop = game.Choices[n];
-                var (x, y) = Position(drop.Cell);
+                var (x, y) = Position(camera, drop.Cell);
                 var ty = y > MapY + 30 ? y - 24 : y + 24;
-                Disc(x, ty, 10, Ink, Accent, 1.5);
-                Label(x - 4.6, ty - 8, n == 0 ? "A" : "B", 14, Accent, true, family: Mono);
+                var picked = drop.Grain == game.Target?.Grain;
+                var color = game.Preview ? Water : Accent;
+                Disc(x, ty, 12, picked ? color : Ink, picked ? Ink : color, 2);
+                Label(x - 4.6, ty - 9, n == 0 ? "A" : "B", 15, picked ? Ink : color, true, family: Mono);
             }
         }
         if (game.Target is not { } chosen || game.IsOriginal && game.Tick != game.ChoiceTick) return;
-        var center = Position(chosen.Cell);
-        var tint = game.Preview || !game.IsOriginal ? Water : Accent;
+        var center = Position(camera, chosen.Cell);
+        var tint = game.Preview || history.Id != 0 ? Water : Accent;
         Box(center.X - 10, center.Y - 10, 20, 20, "#2000FFFF", 2, Ink, 4);
         Box(center.X - 10, center.Y - 10, 20, 20, "#2000FFFF", 2, tint, 2);
+        if (game.Preview)
+        {
+            // Leave the crop visible. The confirmation changes only this one tile.
+            var dx = center.X > MapX + 500 ? -132 : 18;
+            var top = Math.Clamp(center.Y - 17, MapY + 2, MapY + 604);
+            Box(center.X + dx, top, 114, 34, Ink, 7, Water, 1.5);
+            Label(center.X + dx + 12, top + 7, T("강우  1칸 / 4틱", "Rain  4 ticks"), 14, Water, true, max: 91);
+        }
     }
 }

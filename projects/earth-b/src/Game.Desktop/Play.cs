@@ -7,7 +7,7 @@ namespace EarthB.Desktop;
 // The cursor is a read-only view of the past. Only advancing the frontier or confirming rain runs the engine.
 internal sealed class Play
 {
-    private readonly Metrics metrics = new();
+    private readonly Metrics metrics;
     private Fact? target;
     private IReadOnlyList<Fact> choices = Array.Empty<Fact>();
     public GameSession Session { get; private set; }
@@ -16,7 +16,18 @@ internal sealed class Play
     private bool showPair = true;
     public bool CanPair => Alternate != null && Tick >= Session.Original.OldestTick && Tick <= CompareEnd;
     public bool Pair => CanPair && showPair;
-    public void TogglePair() { showPair = !showPair; Playing = false; }
+    private (int Branch, int Tick, int Person, bool Pair)? returnTo;
+
+    public void TogglePair()
+    {
+        if (Alternate == null) throw new InvalidOperationException();
+        showPair = !Pair;
+        if (showPair && !CanPair) Seek(Alternate.HighlightFrame(Selected.ForkTick));
+        Playing = false;
+    }
+    public bool Following { get; private set; }
+    public void ToggleFollow() => Following = !Following;
+    public MapCamera Camera => new(Person.Cell, Following && !Pair && !Preview);
     public bool Preview { get; private set; }
     public Intent? Pending { get; private set; }
     public bool Dialog => NewWorld || Pending.HasValue;
@@ -37,12 +48,14 @@ internal sealed class Play
     public Outcome? Alternate { get; private set; }
     public string SavePath { get; }
     public string Notice { get; private set; } = "";
+    public bool ShowExportFolder { get; private set; }
     public string Text(string ko, string en) => English ? en : ko;
     public string Name(int person) => Scenario.Name(person, English);
     public int CompareEnd => Math.Min(Session.Original.Tick, Selected.Tick);
 
-    public Play(string directory)
+    public Play(string directory, Metrics? recorder = null)
     {
+        metrics = recorder ?? new Metrics();
         SavePath = Path.Combine(directory, "world.eb");
         Session = Scenario.Create();
         Session.CursorTick = Session.Original.Tick;
@@ -53,6 +66,7 @@ internal sealed class Play
     public void Run(Intent intent, Action action)
     {
         metrics.Click(intent);
+        ShowExportFolder = false;
         Notice = "";
         try
         {
@@ -120,7 +134,11 @@ internal sealed class Play
         if (Preview)
         {
             var drop = choices.FirstOrDefault(x => x.Cell == cell);
-            if (drop.Grain != 0) target = drop;
+            if (drop.Grain != 0)
+            {
+                target = drop;
+                Session.FocusPerson = drop.Person;
+            }
             else Notice = Text("마른 땅에 남은 낱알을 골라 주세요.", "Select a dropped grain on dry soil.");
             return;
         }
@@ -150,9 +168,19 @@ internal sealed class Play
         Playing = false;
         Session.CursorTick = Math.Clamp(tick, Selected.OldestTick, Selected.Tick);
         var tutorialEnd = Session.Prepared && Tick == Scenario.ComparisonTick && Tick == Session.Original.Tick;
-        if (IsOriginal && Tick != ChoiceTick && !tutorialEnd)
-            UpdateChoices(Tick);
+        var choice = tutorialEnd ? Scenario.DecisionTick : Tick;
+        if (IsOriginal && choice != ChoiceTick) UpdateChoices(choice);
     }
+
+    public void StartScrub()
+    {
+        metrics.Click(Intent.Seek);
+        ShowExportFolder = false;
+        Notice = "";
+        Playing = false;
+    }
+
+    public void EndScrub() => metrics.Complete(Intent.Seek);
 
     public void Prepare()
     {
@@ -161,7 +189,18 @@ internal sealed class Play
         Preview = true;
     }
 
-    public void Cancel() { Preview = false; NewWorld = false; Pending = null; }
+    public void Cancel()
+    {
+        Preview = false;
+        NewWorld = false;
+        Pending = null;
+        if (returnTo is not { } prior) return;
+        returnTo = null;
+        Session.FocusPerson = prior.Person;
+        Switch(prior.Branch);
+        Seek(prior.Tick);
+        showPair = prior.Pair;
+    }
 
     public void Request(Intent intent)
     {
@@ -186,11 +225,14 @@ internal sealed class Play
         if (Tick >= end) throw new InvalidOperationException();
         var fork = Session.Fork(0, Tick, drop.Cell, Guid.NewGuid().ToString("N"), drop.Grain);
         fork.AdvanceTo(end);
+        returnTo = null;
         showPair = true;
         Session.SelectedId = fork.Id;
         Session.CursorTick = end;
         Preview = false;
         Compare();
+        // Keep both frontiers at the end, but open on visible evidence instead of two empty fields.
+        if (Alternate != null) Session.CursorTick = Alternate.HighlightFrame(fork.ForkTick);
         metrics.Complete(Intent.Compare);
     }
 
@@ -206,14 +248,29 @@ internal sealed class Play
         Alternate = Tracking.Measure(Selected, from, CompareEnd, Person.Id, grain);
     }
 
+    public Fact? OtherChoice => Alternate == null ? null :
+        choices.Where(x => x.Cell != Selected.RainCell).Cast<Fact?>().FirstOrDefault();
+
+    public void TryOther()
+    {
+        var next = OtherChoice ?? throw new InvalidOperationException();
+        returnTo = (Selected.Id, Tick, Person.Id, showPair);
+        Switch(0);
+        Choose(next);
+        Prepare();
+    }
+
     public void Switch(int id)
     {
         var tick = id == 0 ? Selected.ForkTick : Session.Branches[id].Tick;
+        var sourceCell = id == 0 && Alternate != null ? Selected.RainCell : null;
         Session.SelectedId = id;
         Playing = false;
         Preview = false;
         Session.CursorTick = Math.Clamp(tick, Selected.OldestTick, Selected.Tick);
-        UpdateChoices(id == 0 ? Tick : Selected.ForkTick, Selected.RainCell);
+        UpdateChoices(id == 0 ? Tick : Selected.ForkTick, sourceCell ?? Selected.RainCell);
+        if (id == 0 && target is { } source) Session.FocusPerson = source.Person;
+        showPair = true;
         Compare();
     }
 
@@ -253,6 +310,8 @@ internal sealed class Play
     {
         var next = Scenario.Create(seed);
         Session = next;
+        Following = false;
+        showPair = true;
         OwnsSlot = false;
         Session.CursorTick = Session.Original.Tick;
         NewWorld = false;
@@ -278,14 +337,21 @@ internal sealed class Play
         if (loaded.Population != 100) throw new NotSupportedException();
         if (loaded.FocusPerson < 0) loaded.FocusPerson = 0;
         Session = loaded;
+        Following = false;
+        showPair = true;
         OwnsSlot = !loaded.Recovered;
         Preview = false;
         NewWorld = false;
-        UpdateChoices(IsOriginal ? Tick : Selected.ForkTick, Selected.RainCell);
+        var opening = loaded.Prepared && IsOriginal && Tick == Scenario.ComparisonTick && Tick == Selected.Tick;
+        UpdateChoices(opening ? Scenario.DecisionTick : IsOriginal ? Tick : Selected.ForkTick, Selected.RainCell);
         Compare();
         Notice = loaded.Recovered ? Text("정상 백업을 복원했습니다.", "Restored from backup.") :
             Text("저장한 역사를 불러왔습니다.", "History restored.");
     }
 
-    public void Exported(string path) => Notice = Text("비교 카드 저장  ", "Comparison saved  ") + path;
+    public void Exported()
+    {
+        ShowExportFolder = true;
+        Notice = Text("비교 카드를 PNG로 저장했습니다.", "Comparison saved as PNG.");
+    }
 }
