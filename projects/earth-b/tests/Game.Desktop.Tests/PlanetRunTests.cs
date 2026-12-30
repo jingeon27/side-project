@@ -48,6 +48,38 @@ public sealed class PlanetRunTests : IDisposable
     }
 
     [Fact]
+    public void ASharedViewCannotStepOrPersistTheServerWorldOrReplaceTheSoloWorld()
+    {
+        var solo = new PlanetRun(Slot, metrics);
+        solo.Advance(5);
+        solo.Flush();
+        var bytes = File.ReadAllBytes(Slot);
+        var remote = new Biosphere(42);
+        var shared = new PlanetRun(remote, metrics, false);
+        shared.Advance(20);
+        shared.Select(Blessing.Village);
+        Assert.False(shared.Apply(2413));
+        shared.ReleasePower();
+        shared.RequestRestart();
+        Assert.False(shared.FinishRestart(true));
+        Assert.Equal(0, remote.Tick);
+        Assert.Equal(-1, remote.PreferredSite);
+        Assert.Null(shared.Power);
+        var updated = new Biosphere(42);
+        updated.Step();
+        shared.Synchronize(updated, true, 16, true);
+        shared.TogglePause();
+        shared.SetSpeed(1);
+        shared.Flush();
+        Assert.True(shared.Paused);
+        Assert.Equal(16, shared.Speed);
+        Assert.Equal(1, shared.World.Tick);
+        Assert.Throws<InvalidOperationException>(() => solo.Synchronize(remote, true, 1, true));
+        Assert.Equal(bytes, File.ReadAllBytes(Slot));
+        Assert.Equal(20, solo.World.Tick);
+    }
+
+    [Fact]
     public void RestoringViewSettingsDoesNotCountAsInputOrStopGrowth()
     {
         var run = new PlanetRun(Slot, metrics, orbit: false);
@@ -61,6 +93,18 @@ public sealed class PlanetRunTests : IDisposable
     }
 
     [Theory]
+    [InlineData(Intent.Talk, "talk")]
+    [InlineData(Intent.VoiceMute, "voicemute")]
+    [InlineData(Intent.VoiceVolume, "voicevolume")]
+    [InlineData(Intent.MutePeer, "mutepeer")]
+    [InlineData(Intent.Multiplayer, "multiplayer")]
+    [InlineData(Intent.Host, "host")]
+    [InlineData(Intent.Join, "join")]
+    [InlineData(Intent.Leave, "leave")]
+    [InlineData(Intent.Invite, "invite")]
+    [InlineData(Intent.Visit, "visit")]
+    [InlineData(Intent.StopServer, "stopserver")]
+    [InlineData(Intent.Reconnect, "reconnect")]
     [InlineData(Intent.Restart, "restart")]
     [InlineData(Intent.Origins, "origins")]
     [InlineData(Intent.Migration, "migration")]

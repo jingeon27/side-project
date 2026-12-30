@@ -274,6 +274,30 @@ public sealed partial class Biosphere
         WriteOrigins(writer);
     }
 
+    // Live observers share the last migration while disk saves keep announcements session-local.
+    public static Biosphere ReadLive(BinaryReader reader)
+    {
+        var world = Read(reader);
+        var tick = reader.ReadInt32();
+        if (tick == -1) return world;
+        var origin = reader.ReadInt32();
+        var destination = reader.ReadInt32();
+        if (tick < 1 || tick > world.Tick || (uint)origin >= Count || (uint)destination >= Count ||
+            origin == destination || !world.Terrain.Habitable(origin) || world.Town[destination] == 0)
+            throw new InvalidDataException("Invalid migration.");
+        world.LastMigration = (tick, origin, destination);
+        return world;
+    }
+
+    public void WriteLive(BinaryWriter writer)
+    {
+        Write(writer);
+        writer.Write(LastMigration?.Tick ?? -1);
+        if (LastMigration is not { } trip) return;
+        writer.Write(trip.Origin);
+        writer.Write(trip.Destination);
+    }
+
     public static Biosphere Read(BinaryReader reader)
     {
         var version = reader.ReadInt32();

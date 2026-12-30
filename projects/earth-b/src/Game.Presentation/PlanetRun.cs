@@ -10,7 +10,8 @@ public enum PlanetStorage { Ready, Recovered, Retry, Conflict, Unavailable }
 // Moving the camera never changes the world. Menus stop the orbit, but time keeps running.
 public sealed class PlanetRun
 {
-    private readonly PlanetSlot slot;
+    private readonly PlanetSlot? slot;
+    public bool Shared => slot == null;
     private readonly Metrics metrics;
     private double due;
     private bool dirty;
@@ -25,6 +26,28 @@ public sealed class PlanetRun
     public bool Orbit { get; private set; } = true;
     public bool Orbiting => Orbit && !Paused && !Tools && Power == null;
     public Blessing? Power { get; private set; }
+
+    // Shared worlds are read-only projections. Only the server steps, edits and persists them.
+    public PlanetRun(Biosphere snapshot, Metrics metrics, bool orbit)
+    {
+        World = snapshot;
+        this.metrics = metrics;
+        Orbit = orbit;
+    }
+
+    public void Synchronize(Biosphere snapshot, bool stopped, int speed, bool saved)
+    {
+        if (!Shared) throw new InvalidOperationException("Cannot replace a private planet.");
+        World = snapshot;
+        paused = stopped;
+        Speed = speed;
+        Storage = saved ? PlanetStorage.Ready : PlanetStorage.Retry;
+    }
+
+    public void ReleasePower()
+    {
+        if (Shared) Power = null;
+    }
 
     public PlanetRun(string path, Metrics metrics, int seed = 7, bool orbit = true)
     {
@@ -51,7 +74,7 @@ public sealed class PlanetRun
 
     public void Advance(double deltaSeconds)
     {
-        if (Paused || deltaSeconds <= 0 || double.IsInfinity(deltaSeconds) || double.IsNaN(deltaSeconds)) return;
+        if (Shared || Paused || deltaSeconds <= 0 || double.IsInfinity(deltaSeconds) || double.IsNaN(deltaSeconds)) return;
         due += deltaSeconds * Speed * 4;
         // Limit catch-up work in a single frame. Remaining ticks stay due.
         for (var i = 0; i < 128 && due >= 1; i++)
@@ -73,11 +96,14 @@ public sealed class PlanetRun
 
     public void TogglePause()
     {
+        if (Shared) return;
         var intent = Paused ? Intent.Play : Intent.Pause;
         metrics.Click(intent);
         paused = !paused;
         metrics.Complete(intent);
     }
+
+    public void SetOrbit(bool enabled) => Orbit = enabled;
 
     public void ToggleOrbit()
     {
@@ -88,6 +114,7 @@ public sealed class PlanetRun
 
     public void SetSpeed(int speed)
     {
+        if (Shared) return;
         if (speed is not (1 or 4 or 16)) throw new ArgumentOutOfRangeException(nameof(speed));
         metrics.Click(Intent.Speed);
         Speed = speed;
@@ -113,7 +140,7 @@ public sealed class PlanetRun
 
     public bool Apply(int cell)
     {
-        if (Power is not { } power) return false;
+        if (Shared || Power is not { } power) return false;
         var intent = power switch
         {
             Blessing.Rain => Intent.Rain,
@@ -136,14 +163,14 @@ public sealed class PlanetRun
 
     public void RequestRestart()
     {
-        if (ConfirmingRestart) return;
+        if (Shared || ConfirmingRestart) return;
         metrics.Click(Intent.Restart);
         ConfirmingRestart = true;
     }
 
     public bool FinishRestart(bool confirm)
     {
-        if (!ConfirmingRestart) return false;
+        if (slot == null || !ConfirmingRestart) return false;
         ConfirmingRestart = false;
         if (!confirm)
         {
@@ -183,7 +210,7 @@ public sealed class PlanetRun
 
     public void Flush()
     {
-        if (!dirty || Storage is PlanetStorage.Conflict or PlanetStorage.Unavailable) return;
+        if (slot == null || !dirty || Storage is PlanetStorage.Conflict or PlanetStorage.Unavailable) return;
         try
         {
             if (!slot.Save(World))
