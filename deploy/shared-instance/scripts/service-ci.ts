@@ -3,13 +3,15 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-type TService = 'game-feedback' | 'photo-contest' | 'story-studio' | 'bookshop-mystery' | 'deokdam';
+type TService =
+  'game-feedback' | 'photo-contest' | 'story-studio' | 'bookshop-mystery' | 'deokdam' | 'fruit-tide';
 interface ISelection {
   gameFeedback: boolean;
   photoContest: boolean;
   storyStudio: boolean;
   bookshopMystery: boolean;
   deokdam: boolean;
+  fruitTide: boolean;
 }
 
 const COMMON_PATHS = [
@@ -58,6 +60,7 @@ export function selectServices({
     storyStudio: changed('story-studio'),
     bookshopMystery: changed('bookshop-mystery'),
     deokdam: changed('deokdam'),
+    fruitTide: changed('fruit-tide'),
   };
 }
 
@@ -67,12 +70,14 @@ export function requiredChecks({
   storyStudio,
   bookshopMystery,
   deokdam,
+  fruitTide,
 }: ISelection) {
   return [
     'selection',
     ...(storyStudio ? ['story-studio'] : []),
     ...(bookshopMystery ? ['bookshop-verify'] : []),
     ...(deokdam ? ['deokdam-verify'] : []),
+    ...(fruitTide ? ['fruit-tide-verify'] : []),
     ...(gameFeedback || photoContest ? ['shared-contract'] : []),
     ...(gameFeedback ? ['gf-verify', 'gf-integration', 'gf-components'] : []),
     ...(photoContest ? ['pc-verify', 'pc-browser', 'pc-components', 'pc-containers'] : []),
@@ -112,7 +117,7 @@ function selectFromEvent() {
   });
   appendFileSync(
     process.env.GITHUB_OUTPUT ?? '',
-    `game-feedback=${selected.gameFeedback}\nphoto-contest=${selected.photoContest}\nstory-studio=${selected.storyStudio}\nbookshop-mystery=${selected.bookshopMystery}\ndeokdam=${selected.deokdam}\nproduction=${production}\n`,
+    `game-feedback=${selected.gameFeedback}\nphoto-contest=${selected.photoContest}\nstory-studio=${selected.storyStudio}\nbookshop-mystery=${selected.bookshopMystery}\ndeokdam=${selected.deokdam}\nfruit-tide=${selected.fruitTide}\nproduction=${production}\n`,
   );
 }
 
@@ -124,7 +129,8 @@ function verifyResults() {
     !['true', 'false'].includes(String(outputs['photo-contest'])) ||
     !['true', 'false'].includes(String(outputs['story-studio'])) ||
     !['true', 'false'].includes(String(outputs['bookshop-mystery'])) ||
-    !['true', 'false'].includes(String(outputs.deokdam))
+    !['true', 'false'].includes(String(outputs.deokdam)) ||
+    !['true', 'false'].includes(String(outputs['fruit-tide']))
   )
     throw new Error('Service selection did not produce all decisions');
   const selection = {
@@ -133,6 +139,7 @@ function verifyResults() {
     storyStudio: outputs['story-studio'] === 'true',
     bookshopMystery: outputs['bookshop-mystery'] === 'true',
     deokdam: outputs.deokdam === 'true',
+    fruitTide: outputs['fruit-tide'] === 'true',
   };
   const results = Object.fromEntries(
     Object.entries(needs).map(([name, value]) => [name, String(record(value).result)]),
@@ -160,6 +167,7 @@ function verifyResults() {
     'bookshop-verify':
       'yarn workspace @side/bookshop-mystery check && yarn workspace @side/bookshop-mystery build && yarn workspace @side/bookshop-mystery test:e2e',
     'deokdam-verify': 'yarn workspace @side/deokdam check && yarn workspace @side/deokdam test:e2e',
+    'fruit-tide-verify': 'yarn workspace @side/fruit-tide check && yarn workspace @side/fruit-tide test:e2e',
     selection: 'node deploy/shared-instance/scripts/service-ci.ts select',
   };
   const commands = failed.map((name) => `- ${name}: \`${reproduce[name]}\``);
@@ -183,7 +191,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         service !== 'photo-contest' &&
         service !== 'story-studio' &&
         service !== 'bookshop-mystery' &&
-        service !== 'deokdam'
+        service !== 'deokdam' &&
+        service !== 'fruit-tide'
       )
         throw new Error('Unknown service');
       process.stdout.write(`${servicePaths(service).join('\n')}\n`);
