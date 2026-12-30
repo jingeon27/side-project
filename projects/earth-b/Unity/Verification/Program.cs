@@ -168,5 +168,5 @@ void CheckHistorySwitch(string folder)
         restored.Original.Fingerprint() == before, "Reopening H replaced the recovered branch");
     Require(new PlanetSlot(planet).Open().Tick == 4 && savedHistory.SequenceEqual(File.ReadAllBytes(slot)),
         "Planet and history autosaves must be independent");
-    Console.WriteLine("Mode switch OK: independent clocks, original, branches, backup and planet slot.");
+    Console.WriteLine("Mode switch OK: independent clocks, original, branches, backup and planet save.");
 }

@@ -192,26 +192,27 @@ namespace EarthB.Game
             var hungry = Frame.People.Count(p => p.Satiety == 0);
             Text(32, 119, 278, 30, L($"굶주린 주민 {hungry}명    시드 {Game.Seed}", $"{hungry} hungry    Seed {Game.Seed}"), 15, Ink);
             Legend(32, 160);
-            if (Press(32, 250, 264, 35, follow ? L("지도 원점으로", "Reset camera") : L("관심 인물 따라가기", "Follow resident"), follow, !ClockLocked))
+            if (ClockLocked) return;
+            if (Press(32, 250, 264, 35, follow ? L("지도 원점으로", "Reset camera") : L("관심 인물 따라가기", "Follow resident"), follow))
                 Track("Follow", () => follow = !follow);
-            if (Press(32, 294, 264, 35, L("원본으로 돌아가기", "Return to original"), false, Active.Id != 0 && !ClockLocked))
+            if (Active.Id != 0 && Press(32, 294, 264, 35, L("원본으로 돌아가기", "Return to original")))
                 ReturnOriginal();
-            if (Press(32, 338, 264, 35, L("다음 분기", "Next branch") + "   " + Active.Id + " / " + (Game.Branches.Count - 1),
-                false, Game.Branches.Count > 1 && !ClockLocked))
+            if (Game.Branches.Count > 1 && Press(32, Active.Id == 0 ? 294 : 338, 264, 35,
+                L("다음 분기", "Next branch") + "   " + Active.Id + " / " + (Game.Branches.Count - 1)))
                 Track("Switch", () =>
                 {
                     var id = (Active.Id + 1) % Game.Branches.Count;
                     Switch(id, Game.Branches[id].Tick);
                 });
             var exists = File.Exists(slot) || File.Exists(slot + ".bak") || File.Exists(slot + ".bak.2");
-            if (Press(32, 385, 128, 37, L("저장", "Save"), false, !ClockLocked))
+            if (Press(32, 385, 128, 37, L("저장", "Save")))
             {
                 playing = false;
                 void Save() => Attempt(Intent.Save, () => { Game.Save(slot); ownsSlot = true; }, L("저장했습니다. 256틱마다 자동 저장합니다.", "Saved. Autosave every 256 ticks."));
-                if (exists && !ownsSlot) Confirm(L("한 개뿐인 저장 슬롯을 이 세계로 교체할까요?", "Replace the save slot with this world?"), Save);
+                if (exists && !ownsSlot) Confirm(L("이전 기록을 덮어쓰고 지금의 역사를 저장할까요?", "Overwrite your saved history with this one?"), Save);
                 else Save();
             }
-            if (Press(168, 385, 128, 37, L("복원", "Restore"), false, exists && !ClockLocked))
+            if (exists && Press(168, 385, 128, 37, L("복원", "Restore")))
                 Confirm(L("저장한 세계로 돌아갈까요? 저장하지 않은 진행은 사라집니다.", "Load the saved world? Unsaved progress will be lost."),
                     () => Attempt(Intent.Restore, () =>
                     {
@@ -222,11 +223,11 @@ namespace EarthB.Game
             Text(32, 427, 264, 32, L($"복원 가능 시점   {First}~{Last}틱", $"Restorable   T{First}–{Last}"), 15, Muted);
             Text(32, 468, 264, 29, L("새 세계의 지형 시드", "Terrain seed for a new world"), 15, Muted);
             GUI.SetNextControlName("seed");
-            if (!ClockLocked) seedField = GUI.TextField(new Rect(32, 503, 116, 37), seedField, 11);
+            seedField = GUI.TextField(new Rect(32, 503, 116, 37), seedField, 11);
             var valid = int.TryParse(seedField, out var seed);
-            if (Press(156, 503, 140, 37, L("직접 만들기", "Create world"), false, valid && !ClockLocked))
+            if (Press(156, 503, 140, 37, L("직접 만들기", "Create world"), false, valid))
                 NewGame(seed);
-            if (Press(32, 550, 264, 37, L("마지막 한 줌 다시 시작", "Restart last handful"), false, !ClockLocked))
+            if (Press(32, 550, 264, 37, L("마지막 한 줌 다시 시작", "Restart last handful")))
                 NewGame(null);
         }
 
@@ -356,8 +357,8 @@ namespace EarthB.Game
             }
             if (Press(449, 532, 190, 44, L("분기 계속 보기", "Continue branch")))
                 Track("Switch", () => board.Comparison(false));
-            if (Press(649, 532, 192, 44, L("비교 카드 내보내기", "Export comparison")))
-                Attempt(Intent.Export, Export, L("저장 폴더에 비교 카드를 남겼습니다.", "Comparison saved beside the game slot."));
+            if (Press(649, 532, 192, 44, L("비교 결과 내보내기", "Export comparison")))
+                Attempt(Intent.Export, Export, L("저장 폴더에 비교 결과를 내보냈습니다.", "Comparison exported to the save folder."));
             PersonPicker(907, 83, Game.Population, ResidentName(person));
             var label = board.Grain > 0 ? L($"낱알 #{board.Grain}의 기록", $"Grain #{board.Grain} history")
                 : L("개입 당시 빈 칸", "Empty tile at intervention");

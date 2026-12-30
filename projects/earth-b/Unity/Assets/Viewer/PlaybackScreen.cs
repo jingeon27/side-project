@@ -10,7 +10,7 @@ namespace EarthB.Viewer
         protected static readonly Color Ink = new Color32(238, 239, 217, 255);
         protected static readonly Color Muted = new Color32(165, 189, 177, 255);
         protected static readonly Color Accent = new Color32(181, 235, 161, 255);
-        protected static readonly Color Panel = new Color32(31, 52, 54, 255);
+        private static readonly Color Inactive = new Color32(124, 150, 143, 255);
         protected static readonly Color Dark = new Color32(18, 36, 39, 255);
         protected static readonly Color Gold = new Color32(255, 215, 137, 255);
         protected static readonly Color Water = new Color32(156, 223, 244, 255);
@@ -168,8 +168,17 @@ namespace EarthB.Viewer
         {
             var area = new Rect(x, y, w, h);
             var hover = enabled && area.Contains(Event.current.mousePosition);
-            Fill(area, !enabled ? Panel : active ? Accent : hover ? new Color32(68, 95, 92, 255) : Button);
-            Text(x + 3, y, w - 6, h, text, size, !enabled ? Muted : active ? Dark : Ink, true, TextAnchor.MiddleCenter);
+            var row = w >= 240;
+            var color = !enabled ? Inactive : hover ? Gold : active ? Accent : Water;
+            if (enabled && (active || hover))
+            {
+                var mark = row ? new Rect(x, y + h * .26f, 2, h * .48f)
+                    : new Rect(x + w * .33f, y + h - 3, w * .34f, 2);
+                Fill(mark, color);
+            }
+            var inset = row ? 10 : 3;
+            Text(x + inset, y, w - inset - 3, h, text, size, color, enabled && (active || hover),
+                row ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter);
             var previous = GUI.enabled;
             GUI.enabled = enabled;
             var clicked = GUI.Button(area, GUIContent.none, hit);
@@ -290,9 +299,10 @@ namespace EarthB.Viewer
             Fill(new Rect(At(cursor) - 4, 643, 8, 21), Ink);
             Text(365, 668, 160, 26, First.ToString(), 14, Muted);
             Text(826, 668, 157, 26, Last.ToString(), 14, Muted, false, TextAnchor.MiddleRight);
-            var hint = playing ? L($"초당 {rate:F1}틱", $"{rate:F1} ticks/s") : L("스페이스바 재생 / 정지", "Space to play or pause");
-            Text(1018, 641, 230, 24, hint, 15, Ink);
-            Text(1018, 666, 230, 24, L("좌우 방향키 한 틱 이동", "Arrow keys to step"), 14, Muted);
+            if (ClockLocked) return;
+            var hint = playing ? L($"Space  정지    초당 {rate:F1}틱", $"Space  Pause    {rate:F1} ticks/s")
+                : L("Space  재생    ← →  한 틱", "Space  Play    ← →  Step");
+            Text(1004, 644, 242, 44, hint, 15, Muted, false, TextAnchor.MiddleRight);
         }
     }
 }
