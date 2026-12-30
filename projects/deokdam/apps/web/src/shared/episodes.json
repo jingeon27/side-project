@@ -693,5 +693,29 @@
     "alternative": "그림을 제출하기 전 가장 연한 색이 보이는지 확대해 보기",
     "image": "/images/uri-jip-bureun-wae-kkeosseo.webp",
     "postcardImage": "/images/postcards/uri-jip-bureun-wae-kkeosseo.webp"
+  },
+  {
+    "slug": "appa-geogin-chilhaji-ma",
+    "title": "아빠, 거긴 칠하지 마",
+    "topic": "job",
+    "hook": "면접을 보러 나가던 지우가 이삿날 현관에서 아빠의 롤러를 잡았어요. “아빠, 거긴 칠하지 마.”",
+    "description": "문틀에 그은 키 표시가 페인트 밑으로 사라질 뻔했어요. 맨 위 줄엔 어릴 적 지우가 적은 ‘아빠 41살’이 남아 있었어요. 두 사람은 반투명 종이 끝을 바닥에 맞대고 두 이름과 날짜를 옮겨 적었어요. 면접을 마치고 새집에 온 지우는 책 한 권을 들고 아빠를 벽 앞으로 불렀어요. 아빠가 슬쩍 뒤꿈치를 드는 바람에 둘 다 웃었어요.",
+    "action": "종이 끝을 바닥에 맞추고 키 표시 옆에 이름과 날짜 쓰기",
+    "message": "내 키만 남긴 줄 알았는데, 맨 위에 아빠가 서 있었어.",
+    "alternative": "키 선을 기록하는 자리에 오늘 날짜를 같이 적어 두기",
+    "image": "/images/appa-geogin-chilhaji-ma.webp",
+    "postcardImage": "/images/postcards/appa-geogin-chilhaji-ma.webp"
+  },
+  {
+    "slug": "wanggwani-mareul-hane",
+    "title": "왕관이 말을 하네?",
+    "topic": "job",
+    "hook": "내일 도서관 강사 면접에서 인형극을 보여 줄 은채가 동생을 맨 앞줄에 앉혔어요. 그런데 사자 왕이 안 보인대요.",
+    "description": "준우가 일어서자 금빛 왕관 아래로 사자 얼굴이 나타났어요. 다시 방석에 앉으니 왕관만 동동 떠다녔어요. 은채도 동생한테 인형을 맡기고 같은 자리에 앉아 봤어요. 밤새 칠한 파란 성벽이 사자 얼굴을 가리고 있었어요. 은채가 성벽을 뽑아 입구 옆에 세우자 맨 앞줄에서 사자 코끝까지 보였어요. “누나랑 똑같이 생기셨습니다!” “저놈을 잡아라!”",
+    "action": "공연 전 맨 앞줄에 앉아 인형 얼굴이 보이는지 확인하기",
+    "message": "다음 공연도 맨 앞줄은 비워 둘게. 네가 내 첫 관객이니까.",
+    "alternative": "앞줄에 앉은 사람에게 그 자리에서 보이는 무대 사진을 부탁하기",
+    "image": "/images/wanggwani-mareul-hane.webp",
+    "postcardImage": "/images/postcards/wanggwani-mareul-hane.webp"
   }
 ]
