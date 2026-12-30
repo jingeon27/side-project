@@ -15,7 +15,11 @@
   background: #5ec7e8;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --height: calc(100dvh - var(--safe-t) - var(--safe-b));
+  --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --width: calc(100vw - 2 * var(--safe-x));
+  --viewport: 100vh;
+  --height: calc(var(--viewport) - var(--safe-t) - var(--safe-b));
+  --field-width: min(calc(var(--width) * 0.94), calc(var(--height) * 0.506), 590px);
   --wood: linear-gradient(#fff3a7, #ffbf57 12%, #ed8746 76%, #ce5a26);
   --cream: linear-gradient(#fffdf0, #ffedc2);
   --game-shadow: 0 0.8cqw 0 #964120, 0 1.7cqw 2cqw #53300f57;
@@ -33,12 +37,16 @@ h2,
 p {
   margin: 0;
 }
+@supports (height: 100dvh) {
+  :root {
+    --viewport: 100dvh;
+  }
+}
 body {
-  height: 100vh;
-  height: 100dvh;
+  height: var(--viewport);
   overflow: hidden;
   overscroll-behavior: none;
-  padding: var(--safe-t) 0 var(--safe-b);
+  padding: var(--safe-t) var(--safe-x) var(--safe-b);
   display: grid;
   place-items: center;
   user-select: none;
@@ -94,10 +102,11 @@ strong,
   z-index: -1;
   background: #69c5ee url('/art/cove.webp') center/cover no-repeat;
 }
-@media (min-aspect-ratio: 4/5) {
+/* Switch art near the midpoint of the two native ratios, keeping every crop proportional. */
+@media (min-aspect-ratio: 11/12) {
   #shore {
     background-image: url('/art/island.webp');
-    background-size: 100% 100%;
+    background-position: center 52%;
   }
 }
 #shore i {
@@ -109,7 +118,7 @@ strong,
   animation: twinkle 4s infinite both;
 }
 main {
-  width: min(94vw, calc(var(--height) * 0.506), 590px);
+  width: var(--field-width);
   container-type: inline-size;
   display: flex;
   flex-flow: column;
@@ -608,8 +617,8 @@ dialog {
   background: var(--wood);
   padding: 9px;
   border-radius: 34px;
-  width: min(88vw, 368px);
-  max-height: 92dvh;
+  width: min(calc(var(--width) * 0.88), 368px);
+  max-height: calc(var(--height) * 0.92);
   color: #693412;
   overflow: visible;
   text-align: center;
@@ -627,7 +636,7 @@ dialog[open] {
   border-radius: 24px;
   padding: 25px 6% 14px;
   box-shadow: inset 0 4px 5px #ffcc7280;
-  max-height: calc(92dvh - 24px);
+  max-height: calc(var(--height) * 0.92 - 24px);
   overflow: auto;
 }
 h2 {
@@ -771,9 +780,11 @@ h2 {
   }
 }
 @media (orientation: landscape) and (max-height: 580px) {
+  :root {
+    --field-width: min(calc(var(--width) * 0.43), calc(var(--height) * 0.87));
+  }
   main {
-    width: min(43vw, calc(var(--height) * 0.87));
-    right: min(23.5vw, calc(var(--height) * 0.475));
+    right: calc(var(--field-width) * 0.545);
   }
   .puzzle {
     position: absolute;
@@ -792,11 +803,6 @@ h2 {
   }
   .items {
     width: 84%;
-  }
-}
-@media (max-aspect-ratio: 4/5) and (min-aspect-ratio: 3/5) {
-  #shore {
-    background-size: 100% 100%;
   }
 }
 #help {
@@ -1079,7 +1085,7 @@ main:not([data-phase='playing']) #board {
   padding: 0;
   flex: 1 1 auto;
   min-height: 0;
-  max-height: min(43dvh, 355px);
+  max-height: min(calc(var(--height) * 0.43), 355px);
   overflow: auto;
   overscroll-behavior: contain;
 }
