@@ -11,6 +11,10 @@ internal partial class Orbit : Node3D
     private readonly Image activity = Image.CreateEmpty(Biosphere.Width, Biosphere.Height, false, Image.Format.Rgba8);
     private readonly byte[] activityBytes = new byte[Biosphere.Width * Biosphere.Height * 4];
     private ImageTexture activityMap = null!;
+    private readonly Image fronts = Image.CreateEmpty(Biosphere.Width, Biosphere.Height, false, Image.Format.Rgba8);
+    private readonly byte[] skyBytes = new byte[Biosphere.Width * Biosphere.Height * 4];
+    private ImageTexture current = null!, previous = null!;
+    private float change = 1;
     private ShaderMaterial land = null!, space = null!, sky = null!;
     private MeshInstance3D clouds = null!;
     private float longitude = 119.2f, latitude = 24.5f;
@@ -76,31 +80,30 @@ internal partial class Orbit : Node3D
             DomainWarpAmplitude = 42,
             DomainWarpFrequency = .008f
         };
-        var field = weather.GetSeamlessImage(1024, 1024);
+        using var field = weather.GetSeamlessImage(1024, 1024);
         field.GenerateMipmaps();
         var noise = ImageTexture.CreateFromImage(field);
         land.SetShaderParameter("weather", noise);
         sky.SetShaderParameter("weather", noise);
         land.SetShaderParameter("albedo_atlas", GD.Load<Texture2D>("res://Atlas/earth.jpg"));
         land.SetShaderParameter("topography", Heights());
+        using var rivers = Image.CreateFromData(Hydrography.Width, Hydrography.Height, false, Image.Format.Rg8, Hydrography.ReadGrid());
+        rivers.GenerateMipmaps();
+        land.SetShaderParameter("hydrography", ImageTexture.CreateFromImage(rivers));
+        previous = ImageTexture.CreateFromImage(fronts);
+        current = ImageTexture.CreateFromImage(fronts);
         activityMap = ImageTexture.CreateFromImage(activity);
         land.SetShaderParameter("activity", activityMap);
     }
 
     private static ImageTexture Heights()
     {
-        const int w = 2880, h = 1440;
-        var values = new float[w * h];
-        Parallel.For(0, h, y =>
-        {
-            var lat = 90 - (y + .5) * 180 / h;
-            for (var x = 0; x < w; x++)
-                values[y * w + x] = PlanetTerrain.Elevation((x + .5) * 360 / w - 180, lat);
-        });
-        var bytes = new byte[values.Length * 4];
-        Buffer.BlockCopy(values, 0, bytes, 0, bytes.Length);
-        using var image = Image.CreateFromData(w, h, false, Image.Format.Rf, bytes);
-        image.Convert(Image.Format.Rh);
+        // Preserve all 5 arcminute samples. Quantizing to half-float happens only in this GPU copy.
+        var heights = PlanetTerrain.Relief;
+        var bytes = new byte[heights.Length * 2];
+        var values = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(bytes);
+        for (var i = 0; i < heights.Length; i++) values[i] = (Half)heights[i];
+        using var image = Image.CreateFromData(PlanetTerrain.Width, PlanetTerrain.Height, false, Image.Format.Rh, bytes);
         image.GenerateMipmaps();
         return ImageTexture.CreateFromImage(image);
     }
@@ -209,6 +212,7 @@ internal partial class Orbit : Node3D
         latitude = 24.5f;
         distance = desired = 33.5f;
         pulseAge = 5;
+        lastFrame = -1;
         Refresh(world);
     }
 
@@ -232,6 +236,11 @@ internal partial class Orbit : Node3D
         for (var i = 0; i < world.Forest.Length; i++)
         {
             var offset = i * 4;
+            var air = world.WeatherAt(i);
+            skyBytes[offset] = (byte)(air.Cover * 255);
+            skyBytes[offset + 1] = (byte)(air.Precipitation * 255);
+            skyBytes[offset + 2] = (byte)(Math.Clamp(air.Temperature + 64, 0, 127) * 2);
+            skyBytes[offset + 3] = (byte)(air.SnowPack * 255);
             activityBytes[offset] = (byte)(world.Forest[i] * 255 / 100);
             activityBytes[offset + 1] = world.Town[i] == 0 ? (byte)0 : world.CultureAt(i) switch
             {
@@ -244,12 +253,24 @@ internal partial class Orbit : Node3D
         }
         activity.SetData(Biosphere.Width, Biosphere.Height, false, Image.Format.Rgba8, activityBytes);
         activityMap.Update(activity);
+        fronts.SetData(Biosphere.Width, Biosphere.Height, false, Image.Format.Rgba8, skyBytes);
+        (previous, current) = (current, previous);
+        current.Update(fronts);
+        change = lastFrame < 0 || world.Tick < lastFrame || world.Tick > lastFrame + 8 ? 1 : 0;
         lastFrame = world.Tick;
+        land.SetShaderParameter("old_front", previous);
+        land.SetShaderParameter("new_front", current);
+        sky.SetShaderParameter("old_front", previous);
+        sky.SetShaderParameter("new_front", current);
     }
 
-    public void Update(Biosphere world, double dt, double elapsed, bool rotating, int hover, Blessing? power, bool markers = true)
+    public void Update(Biosphere world, double dt, double elapsed, bool rotating, int hover, Blessing? power, bool markers = true, int speed = 1)
     {
         if (lastFrame != world.Tick) Refresh(world);
+        var changeRate = Math.Clamp(4.8f * speed, 4.8f, 30);
+        change = Mathf.Min(1, change + (float)dt * changeRate);
+        land.SetShaderParameter("forecast_mix", change);
+        sky.SetShaderParameter("forecast_mix", change);
         if (routeAge < 1.35f) ApproachSettlement((float)dt);
         else
         {
@@ -264,7 +285,11 @@ internal partial class Orbit : Node3D
         camera.Position = Center * distance;
         camera.LookAt(Vector3.Zero, Vector3.Up);
         // The sun is anchored to a separate, slow visual clock so the two-second game days never flash.
-        var sunlight = PositionAt(79f - (float)(elapsed % 420) * 360 / 420, 23.4f * Mathf.Cos((float)(elapsed * .002)));
+        var season = Mathf.Tau * (world.Tick % (72 * Biosphere.TicksPerDay)) / (72 * Biosphere.TicksPerDay);
+        var sunlight = PositionAt(79f - (float)(elapsed % 420) * 360 / 420, 23.44f * Mathf.Cos(season));
+        land.SetShaderParameter("season", Mathf.Cos(season));
+        space.SetShaderParameter("time_s", (float)elapsed);
+        space.SetShaderParameter("sun_world", sunlight);
         pulseAge += (float)dt;
         land.SetShaderParameter("pulse", pulseAge);
         space.SetShaderParameter("sun", camera.Basis.Inverse() * sunlight);

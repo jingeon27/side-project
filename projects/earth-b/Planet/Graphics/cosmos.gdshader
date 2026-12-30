@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
 uniform vec3 sun;
+uniform vec3 sun_world;
+uniform float time_s;
 uniform float distance_to_center = 30.0;
 uniform float radius = 10.0;
 varying vec2 ndc;
@@ -43,10 +45,27 @@ void fragment() {
     sky += mix(vec3(.023,.06,.102),vec3(.086,.036,.13),milky)*band*pow(milky,2.5)*2.5;
     sky *= .23;
     sky += stars(uv,22.,1.45) + stars(uv+1.978,67.,.61) + stars(uv,143.,.25)*(band+.36);
+    // A single distant moon in world space. The same sunlight shades both spheres.
+    float phase = .695 + time_s*.00054;
+    vec3 moon = normalize(vec3(sin(phase),.11*cos(phase),cos(phase)));
+    vec3 away = (dir - moon) * 161.;
+    float md = length(away);
+    if (md < 1.2) {
+        vec3 lunar = normalize(away - moon*sqrt(max(0.,1.-md*md)));
+        vec2 uv_m = vec2(atan(lunar.x,lunar.z),asin(lunar.y));
+        float rock = noise(uv_m*4.)*.26+noise(uv_m*22.)*.18;
+        vec3 dust = vec3(.91,.885,.816)*(.97-rock);
+        sky = mix(sky,dust*(.028+max(0.,dot(lunar,sun_world))*1.46),1.-smoothstep(.913,1.05,md));
+    }
+    float solar_distance = length(dir-sun_world);
+    sky += vec3(1.,.84,.59)*(3.7*exp(-solar_distance*97.)+.093*exp(-solar_distance*9.));
+    sky += vec3(1.,.96,.87)*(1.-smoothstep(.0041,.0053,solar_distance))*4.;
     float edge = max(0.,length(ray.xy)*distance_to_center - radius);
     float solar = smoothstep(-.35,.65,dot(normalize(vec3(ray.xy,.04)),sun));
     vec3 scatter = mix(vec3(.025,.08,.24), vec3(.08,.38,1.2), solar);
     sky += (.19*exp(-edge*.85)+.63*exp(-edge*5.)+1.5*exp(-edge*20.))*scatter;
+    float horizon = exp(-abs(dot(dir,sun_world)-.945)*32.);
+    sky += vec3(.77,.26,.069)*exp(-edge*4.8)*horizon;
     sky += vec3(.022,.06,.12)*exp(-edge*.26);
     ALBEDO = sky;
 }
