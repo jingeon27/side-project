@@ -55,9 +55,17 @@ public sealed class PlanetSlot
         }
     });
 
-    public bool Save(Biosphere world) => Exclusive(() =>
+    public bool Save(Biosphere world) => Exclusive(() => Persist(world, world));
+
+    public Biosphere? ArchiveAndRestart(Biosphere world) => Exclusive(() =>
     {
-        if (active == null || !ReferenceEquals(world, active)) return false;
+        var next = new Biosphere(unchecked(world.Seed + 1));
+        return Persist(world, next) ? next : null;
+    });
+
+    private bool Persist(Biosphere owner, Biosphere world)
+    {
+        if (active == null || !ReferenceEquals(owner, active)) return false;
         var bytes = Encode(world);
         Directory.CreateDirectory(Path.GetDirectoryName(path) ?? ".");
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -70,6 +78,9 @@ public sealed class PlanetSlot
                 return false;
             }
 
+            // A new Earth must not replace the current one unless its latest, possibly
+            // unsaved, state can be reopened from a separate permanent archive.
+            if (!ReferenceEquals(owner, world)) Archive(owner);
             if (primary == null) File.Move(temporary, path);
             else if (repairing) File.Replace(temporary, path, QuarantinePath());
             else
@@ -80,6 +91,7 @@ public sealed class PlanetSlot
                 backup = primary;
             }
             primary = bytes;
+            active = world;
             repairing = false;
             return true;
         }
@@ -87,7 +99,24 @@ public sealed class PlanetSlot
         {
             if (File.Exists(temporary)) File.Delete(temporary);
         }
-    });
+    }
+
+    private void Archive(Biosphere world)
+    {
+        var folder = Path.Combine(Path.GetDirectoryName(path)!, "archives");
+        Directory.CreateDirectory(folder);
+        var file = Path.Combine(folder, $"planet-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.eb");
+        var pending = file + ".tmp";
+        try
+        {
+            WriteAndVerify(pending, Encode(world));
+            File.Move(pending, file);
+        }
+        finally
+        {
+            if (File.Exists(pending)) File.Delete(pending);
+        }
+    }
 
     private string QuarantinePath() => path + ".damaged-" + Guid.NewGuid().ToString("N");
 

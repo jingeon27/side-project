@@ -9,26 +9,28 @@ public sealed class PlanetRunTests : IDisposable
     private string Slot => Path.Combine(scratch.FullName, "planet.eb");
     private readonly Metrics metrics = new();
 
-    [Fact]
-    public void UnattendedGrowthSurvivesAnHourOfSimulatedTimeAndTenRestarts()
+    [Theory]
+    [InlineData(7, 1)]
+    [InlineData(7, 16)]
+    [InlineData(-12, 16)]
+    public void UnattendedGrowthSurvivesAnHourOfSimulatedTimeAndTenRestarts(int seed, int speed)
     {
-        var run = new PlanetRun(Slot, metrics);
-        var reference = new Biosphere();
+        var run = new PlanetRun(Slot, metrics, seed);
+        var reference = new Biosphere(seed);
         var initialPeople = reference.Population;
         var initialTowns = reference.Villages;
         for (var cycle = 0; cycle < 10; cycle++)
         {
-            for (var second = 0; second < 360; second++)
-            {
-                run.Advance(1);
-                for (var tick = 0; tick < 4; tick++) reference.Step();
-            }
+            run.SetSpeed(speed);
+            for (var frame = 0; frame < 360; frame++) run.Advance(1.0 / speed);
+            for (var tick = 0; tick < 1440; tick++) reference.Step();
             run.Flush();
-            run = new PlanetRun(Slot, metrics);
+            run = new PlanetRun(Slot, metrics, seed);
             Assert.Equal(PlanetStorage.Ready, run.Storage);
             Assert.Equal(reference.Tick, run.World.Tick);
             Assert.Equal(State(reference), State(run.World));
         }
+        Assert.Equal((0, 0), (initialPeople, initialTowns));
         Assert.Equal(14_400, run.World.Tick);
         Assert.True(run.World.Population > initialPeople);
         Assert.True(run.World.Villages > initialTowns);
@@ -59,6 +61,8 @@ public sealed class PlanetRunTests : IDisposable
     }
 
     [Theory]
+    [InlineData(Intent.Restart, "restart")]
+    [InlineData(Intent.Origins, "origins")]
     [InlineData(Intent.Migration, "migration")]
     [InlineData(Intent.Companion, "companion")]
     [InlineData(Intent.Move, "move")]
@@ -134,6 +138,86 @@ public sealed class PlanetRunTests : IDisposable
         Assert.Equal(1, metrics.Results(intent, Failure.Invalid));
         Assert.Equal(1, metrics.Results(intent, Failure.None));
         Assert.Equal(1, metrics.Results(Intent.Autosave, Failure.None));
+    }
+
+    [Fact]
+    public void NewEarthNeedsConfirmationAndArchivesUpToTheLastUnflushedTick()
+    {
+        var run = new PlanetRun(Slot, metrics);
+        run.SetSpeed(16);
+        for (var i = 0; i < 10; i++) run.Advance(1);
+        run.Advance(.5);
+        var original = run.World;
+        Assert.True(original.Villages > 0);
+        Assert.False(run.FinishRestart(true));
+        run.RequestRestart();
+        run.Advance(1);
+        Assert.True(run.Paused);
+        Assert.False(run.FinishRestart(false));
+        Assert.False(run.Paused);
+        Assert.Equal(672, run.World.Tick);
+        Assert.Equal(640, new PlanetSlot(Slot).Open().Tick);
+        Assert.Same(original, run.World);
+        Assert.False(Directory.Exists(Path.Combine(scratch.FullName, "archives")));
+        run.TogglePause();
+        run.ToggleTools();
+        run.RequestRestart();
+        Assert.True(run.FinishRestart(true));
+        Assert.False(run.Paused);
+        Assert.False(run.Tools);
+        Assert.Equal(1, run.Speed);
+        Assert.Equal((8, 0, 0, 0), (run.World.Seed, run.World.Tick, run.World.Population, run.World.Villages));
+        Assert.Equal(8, new PlanetSlot(Slot).Open().Seed);
+        var archive = Assert.Single(Directory.GetFiles(Path.Combine(scratch.FullName, "archives"), "*.eb"));
+        var saved = new PlanetSlot(archive).Open();
+        Assert.Equal((7, 672, original.Population), (saved.Seed, saved.Tick, saved.Population));
+        Assert.Equal(original.Residents, saved.Residents);
+        run.Advance(.25);
+        run.Flush();
+        Assert.Equal(1, new PlanetSlot(Slot).Open().Tick);
+        Assert.Equal(672, new PlanetSlot(archive).Open().Tick);
+        Assert.Equal(1, metrics.Results(Intent.Restart, Failure.None));
+        Assert.Equal(1, metrics.Results(Intent.Restart, Failure.Cancelled));
+    }
+
+    [Fact]
+    public void ArchiveFailureLeavesTheCurrentEarthPlayableAndRetryable()
+    {
+        var run = new PlanetRun(Slot, metrics);
+        var blocked = Path.Combine(scratch.FullName, "archives");
+        File.WriteAllText(blocked, "directory unavailable");
+        run.Advance(5);
+        run.Flush();
+        var bytes = File.ReadAllBytes(Slot);
+        run.RequestRestart();
+        Assert.False(run.FinishRestart(true));
+        Assert.Equal(bytes, File.ReadAllBytes(Slot));
+        Assert.Equal(1, metrics.Results(Intent.Restart, Failure.Storage));
+        run.Advance(1);
+        run.Flush();
+        Assert.Equal(24, new PlanetSlot(Slot).Open().Tick);
+        File.Delete(blocked);
+        run.RequestRestart();
+        Assert.True(run.FinishRestart(true));
+    }
+
+    [Fact]
+    public void RestartCannotOverwriteAConcurrentSaveOrAnUnreadableEarth()
+    {
+        var stale = new PlanetRun(Slot, metrics);
+        var winner = new PlanetRun(Slot, new Metrics());
+        winner.Advance(2);
+        winner.Flush();
+        stale.RequestRestart();
+        Assert.False(stale.FinishRestart(true));
+        Assert.Equal(PlanetStorage.Conflict, stale.Storage);
+        Assert.Equal(8, new PlanetSlot(Slot).Open().Tick);
+        File.WriteAllText(Slot, "unreadable");
+        var fallback = new PlanetRun(Slot, metrics);
+        fallback.RequestRestart();
+        Assert.False(fallback.FinishRestart(true));
+        Assert.Equal("unreadable", File.ReadAllText(Slot));
+        Assert.False(Directory.Exists(Path.Combine(scratch.FullName, "archives")));
     }
 
     [Fact]

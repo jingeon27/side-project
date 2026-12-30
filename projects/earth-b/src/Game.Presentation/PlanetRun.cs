@@ -15,9 +15,11 @@ public sealed class PlanetRun
     private double due;
     private bool dirty;
 
-    public Biosphere World { get; }
+    public Biosphere World { get; private set; }
     public PlanetStorage Storage { get; private set; }
-    public bool Paused { get; private set; }
+    private bool paused;
+    public bool ConfirmingRestart { get; private set; }
+    public bool Paused => paused || ConfirmingRestart;
     public int Speed { get; private set; } = 1;
     public bool Tools { get; private set; }
     public bool Orbit { get; private set; } = true;
@@ -73,7 +75,7 @@ public sealed class PlanetRun
     {
         var intent = Paused ? Intent.Play : Intent.Pause;
         metrics.Click(intent);
-        Paused = !Paused;
+        paused = !paused;
         metrics.Complete(intent);
     }
 
@@ -130,6 +132,53 @@ public sealed class PlanetRun
         metrics.Complete(intent);
         Flush();
         return true;
+    }
+
+    public void RequestRestart()
+    {
+        if (ConfirmingRestart) return;
+        metrics.Click(Intent.Restart);
+        ConfirmingRestart = true;
+    }
+
+    public bool FinishRestart(bool confirm)
+    {
+        if (!ConfirmingRestart) return false;
+        ConfirmingRestart = false;
+        if (!confirm)
+        {
+            metrics.Complete(Intent.Restart, Failure.Cancelled);
+            return false;
+        }
+        if (Storage is PlanetStorage.Conflict or PlanetStorage.Unavailable)
+        {
+            metrics.Complete(Intent.Restart, Failure.Storage);
+            return false;
+        }
+        try
+        {
+            var next = slot.ArchiveAndRestart(World);
+            if (next == null)
+            {
+                Storage = PlanetStorage.Conflict;
+                metrics.Complete(Intent.Restart, Failure.Invalid);
+                return false;
+            }
+            World = next;
+            Storage = PlanetStorage.Ready;
+            due = 0;
+            Speed = 1;
+            paused = Tools = dirty = false;
+            Power = null;
+            metrics.Complete(Intent.Restart);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException)
+        {
+            // A failure to create an archive need not prevent saving the current Earth.
+            metrics.Complete(Intent.Restart, Failure.Storage);
+            return false;
+        }
     }
 
     public void Flush()
