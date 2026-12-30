@@ -1134,9 +1134,26 @@ main:not([data-phase='playing']) #board {
 }
 @media (max-height: 440px) {
   #leaders .paper {
-    display: block;
+    padding: 6px 4%;
   }
-  #leaders #rank-list {
-    max-height: none;
+  #rank-title {
+    font-size: 1.35rem;
+  }
+  .rank-tabs {
+    margin-top: 4px;
+    padding: 2px;
+  }
+  #rank-status {
+    margin-block: 5px;
+    font-size: 1rem;
+  }
+  #rank-list {
+    margin-bottom: 0;
+  }
+  #close-ranks {
+    margin: 4px auto 6px;
+    padding: 4px 0;
+    min-height: 44px;
+    font-size: 1.25rem;
   }
 }

@@ -74,3 +74,29 @@ test('화면 크기와 방향이 바뀌어도 배경은 화면을 채우고 게�
     });
   }
 });
+
+test('가로로 돌린 뒤 긴 랭킹을 내려도 게임 선택과 닫기 버튼이 보인다', async ({ page }) => {
+  const entries = Array.from({ length: 20 }, (_, index) => ({
+    name: '포포' + index,
+    rank: index + 1,
+    score: 2000 - index * 50,
+    mine: false,
+  }));
+  await page.route('**/api/ranking?*', (route) =>
+    route.fulfill({ json: { entries, me: null, total: entries.length } }),
+  );
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  await page.locator('#ranking').click();
+  const rows = page.locator('#rank-list li');
+  await expect(rows).toHaveCount(entries.length);
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(rows.first()).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator('#close-ranks')).toBeInViewport({ ratio: 0.99 });
+  await rows.last().scrollIntoViewIfNeeded();
+  await expect(rows.last()).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator('#rank-catch')).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator('#close-ranks')).toBeInViewport({ ratio: 0.99 });
+  await page.locator('#close-ranks').click();
+  await expect(page.locator('#leaders')).toBeHidden();
+});
