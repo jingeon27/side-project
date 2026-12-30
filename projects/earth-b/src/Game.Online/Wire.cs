@@ -20,7 +20,8 @@ public static partial class Wire
 {
     public const int RequestLimit = 512, PacketLimit = 262144;
     public const string Path = "/earth";
-    private const byte Version = 1;
+    // Version 2 requires the snowpack-aware live snapshot on both peers.
+    private const byte Version = 2;
     private const int CellCount = Biosphere.Width * Biosphere.Height;
     private static readonly JsonSerializerOptions Format = new()
     {

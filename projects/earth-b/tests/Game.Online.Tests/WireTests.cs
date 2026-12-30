@@ -19,6 +19,35 @@ public sealed class WireTests
     }
 
     [Fact]
+    public void LateJoinSeesTheSameWinterAndThaw()
+    {
+        var world = new Biosphere();
+        for (var i = 0; i < 308; i++) world.Step();
+        Assert.True(world.WeatherAt(2413).SnowPack > .15f);
+        var copy = Wire.Restore(Wire.Snapshot(world));
+        for (var i = 0; i < Biosphere.Width * Biosphere.Height; ++i)
+            Assert.Equal(world.WeatherAt(i), copy.WeatherAt(i));
+        for (var i = 0; i < 52; i++)
+        {
+            world.Step();
+            copy.Step();
+        }
+        Assert.Equal(0, copy.WeatherAt(2413).SnowPack);
+        Assert.Equal(Wire.Snapshot(world), Wire.Snapshot(copy));
+    }
+
+    [Fact]
+    public void RejectPreWeatherPeersBeforeAcceptingInputsOrSharedState()
+    {
+        var request = Wire.Encode(new Request(1, RoomAction.Rain, 123));
+        var packet = Wire.Encode(new ServerPacket(1, 1, 1, false, 1, true,
+            [new Peer(1, -1)], [], Wire.Snapshot(new Biosphere())));
+        request[0] = packet[0] = 1;
+        Assert.Throws<InvalidDataException>(() => Wire.ReadRequest(request));
+        Assert.Throws<InvalidDataException>(() => Wire.ReadPacket(packet));
+    }
+
+    [Fact]
     public void IncompleteOrExcessiveSnapshotsCannotBeRestored()
     {
         var bytes = Wire.Snapshot(new Biosphere());
