@@ -717,5 +717,17 @@
     "alternative": "앞줄에 앉은 사람에게 그 자리에서 보이는 무대 사진을 부탁하기",
     "image": "/images/wanggwani-mareul-hane.webp",
     "postcardImage": "/images/postcards/wanggwani-mareul-hane.webp"
+  },
+  {
+    "slug": "nae-eolgureul-wae-beoryeo",
+    "title": "내 얼굴을 왜 버려?",
+    "topic": "admission",
+    "hook": "한 해의 마지막 날, 수아가 삼월에 멈춘 달력을 빼 들자 엄마가 외쳤어요. “내 얼굴을 왜 버려?”",
+    "description": "삼월 달력 위에는 수아가 그린 엄마가 있었어요. 미대 수시에 떨어진 뒤로는 그림을 볼 때마다 짝짝이로 그린 두 눈만 보였어요. 엄마가 그림 속 국자를 똑같이 들었어요. “아, 아. 뒷자리 잘 들리세요?” 웃으니까 정말 한쪽 눈이 쏙 감겼어요. 수아는 달력에서 그림만 오려 냉장고에 붙이고 스케치북을 폈어요. “가수님, 앙코르요!” “뭐 불러 드려요?” “방금 그 웃음이요.”",
+    "action": "지난 달력에서 간직하고 싶은 그림을 오려 냉장고에 붙이기",
+    "message": "엄마, 그때처럼 한 번만 더 웃어 줘. 오늘은 그 웃음부터 그릴래.",
+    "alternative": "다시 그리고 싶은 표정을 부탁하고 눈과 입이 어떻게 달라지는지 살펴보기",
+    "image": "/images/nae-eolgureul-wae-beoryeo.webp",
+    "postcardImage": "/images/postcards/nae-eolgureul-wae-beoryeo.webp"
   }
 ]
