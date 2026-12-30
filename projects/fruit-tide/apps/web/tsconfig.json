@@ -1,0 +1,11 @@
+{
+  "extends": "@side/config/typescript",
+  "compilerOptions": {
+    "moduleResolution": "bundler",
+    "module": "ESNext",
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "types": ["vite/client", "node"],
+    "noEmit": true
+  },
+  "include": ["db", "src", "e2e", "scripts", "*.config.ts"]
+}
