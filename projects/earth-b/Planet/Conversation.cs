@@ -91,6 +91,15 @@ public partial class Earth
         speaking.Visible = false;
     }
 
+    private bool ConversationActive()
+    {
+        if (voice.Talking) return true;
+        if (room == null || voice.Volume == 0) return false;
+        foreach (var player in room.Players)
+            if (voice.Hearing(player.Id, clock)) return true;
+        return false;
+    }
+
     private void PollVoice()
     {
         if (room == null || client?.State != LinkState.Online || reconnecting)

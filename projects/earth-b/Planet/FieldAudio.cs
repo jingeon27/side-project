@@ -1,4 +1,5 @@
 using Godot;
+using EarthB.Session;
 
 namespace EarthB.Planet;
 
@@ -15,14 +16,24 @@ internal sealed class FieldAudio(Node owner)
         {
             player.Stop();
             player.Stream = null;
+            player.QueueFree();
         }
         channels.Clear();
     }
 
-    public void Mix(Biome? climate, float showers, float dt)
+    private float ambience = 1;
+
+    public void Mix(Meadow? meadow, Biosphere world, float time, float dt, bool talking)
     {
-        var volume = !Muted && climate.HasValue ? .68f : 0;
-        var rain = climate == Biome.Alpine ? 0 : showers;
+        var climate = meadow?.Habitat;
+        ambience = Mathf.MoveToward(ambience, talking ? .31f : 1, (talking ? 5 : 1.5f) * dt);
+        var volume = !Muted && climate.HasValue ? .63f * ambience : 0;
+        var weather = meadow == null ? default : world.WeatherAt(meadow.Cell);
+        var rain = meadow?.Rain ?? 0;
+        var snow = meadow?.Snow ?? 0;
+        var wind = Mathf.SmoothStep(3, 16, new Vector2(weather.WindX, weather.WindZ).Length());
+        var evening = Mathf.SmoothStep(.28f, .91f, .5f - .5f * Mathf.Cos(time * Mathf.Tau / 240));
+        var warm = Mathf.SmoothStep(1, 17, weather.Temperature);
         var breeze = climate switch
         {
             Biome.Savanna => .62f,
@@ -30,11 +41,17 @@ internal sealed class FieldAudio(Node owner)
             Biome.Alpine or Biome.Desert => 1,
             _ => .13f
         };
-        var dry = volume * (1 - .75f * rain);
-        Blend("wind", dry * breeze);
-        Blend("jungle", climate == Biome.Rainforest ? dry : 0);
-        Blend("meadow", climate is Biome.Rainforest or Biome.Alpine or Biome.Desert ? 0 : dry * (1 - .64f * breeze));
+        var dry = volume * (1 - .76f * Mathf.Max(rain, snow));
+        var birds = dry * (.17f + .83f * warm) * (1 - .87f * evening);
+        Blend("wind", dry * Mathf.Lerp(breeze, 1, wind * .81f));
+        Blend("jungle", climate == Biome.Rainforest ? birds : 0);
+        Blend("meadow", climate is Biome.Rainforest or Biome.Alpine or Biome.Desert ? 0 : birds * (1 - .64f * breeze));
         Blend("rain", volume * rain);
+        Blend("thunder", weather.Kind == SkyKind.Storm ? volume * .87f : 0);
+        Blend("snow", volume * snow * (.48f + wind * .5f));
+        Blend("shore", dry * (meadow?.ShoreProximity ?? 0) * (.25f + .29f * warm));
+        Blend("fire", dry * (meadow?.CampProximity ?? 0) * (.61f + .28f * evening));
+        Blend("evening", dry * evening * warm * .57f * (1 - wind * .54f));
 
         void Blend(string id, float target)
         {

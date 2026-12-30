@@ -18,6 +18,8 @@ public partial class Earth : Node3D
     private ImageTexture? localNoise;
     private (int Cell, Intent Intent, ulong ReadyFrame)? arrival;
     private bool moving, closing;
+    private ulong quitAfter, quitFrame;
+    private int exitCode;
     private int hovered = -1;
     private double elapsed;
     private Settlement observedEpoch;
@@ -503,7 +505,14 @@ public partial class Earth : Node3D
 
     public override void _Process(double delta)
     {
-        if (closing) return;
+        if (closing)
+        {
+            // Godot queues decoder release on the mixer thread. A long terrain build can
+            // consume a frame timer in one update, so wait for both real time and idle frames.
+            if (Engine.GetProcessFrames() >= quitFrame && Time.GetTicksMsec() >= quitAfter)
+                GetTree().Quit(exitCode);
+            return;
+        }
         var dt = capture == null ? delta : 1.0 / 60;
         clock += dt;
         PollRoom();
@@ -518,6 +527,7 @@ public partial class Earth : Node3D
         if (game.Shared)
         {
             var target = game.World.Tick * .25;
+        if (closing) return;
             if (game.Paused || reconnecting || Math.Abs(elapsed - target) > 3) elapsed = target;
             else elapsed = Math.Min(target + .25 * game.Speed, elapsed + dt * game.Speed);
         }
@@ -551,7 +561,7 @@ public partial class Earth : Node3D
             }
             meadow.Update(game.World, dt, elapsed, game.Paused || reconnecting, rotate, orbit.ShowClouds);
         }
-        sounds.Mix(meadow?.Habitat, meadow?.Rain ?? 0, (float)dt);
+        sounds.Mix(meadow, game.World, (float)elapsed, (float)dt, ConversationActive());
         hud.ObserveMigration(clock, meadow == null && !pressed.HasValue);
         hud.ShowState(english, meadow != null, orbit.ShowClouds, sounds.Muted, meadow?.Following == true,
             meadow?.Cell ?? orbit.Selected, hovered,
@@ -585,9 +595,9 @@ public partial class Earth : Node3D
         if (game?.ConfirmingRestart == true) game.FinishRestart(false);
         game?.Flush();
         sounds?.Stop();
-        // Let the mixer release the last Ogg buffers before the engine tears down its audio thread.
-        var tree = GetTree();
-        tree.CreateTimer(.15, true, false, true).Timeout += () => tree.Quit(status);
+        exitCode = status;
+        quitFrame = Engine.GetProcessFrames() + 6;
+        quitAfter = Time.GetTicksMsec() + 250;
     }
 
     public override void _ExitTree()
