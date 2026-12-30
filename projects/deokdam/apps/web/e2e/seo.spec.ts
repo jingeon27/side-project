@@ -996,6 +996,21 @@ const recentStoryCards = [
     ],
     shareMessage: /다음 공연도 맨 앞줄은 비워 둘게\. 네가 내 첫 관객이니까/,
   },
+  {
+    slug: 'nae-eolgureul-wae-beoryeo',
+    title: '내 얼굴을 왜 버려?',
+    action: '지난 달력에서 간직하고 싶은 그림을 오려 냉장고에 붙이기',
+    clues: [
+      '수아가 삼월에 멈춘 달력을 빼 들자',
+      '삼월 달력 위에는 수아가 그린 엄마가 있었어요',
+      '짝짝이로 그린 두 눈만 보였어요',
+      '엄마가 그림 속 국자를 똑같이 들었어요',
+      '정말 한쪽 눈이 쏙 감겼어요',
+      '냉장고에 붙이고 스케치북을 폈어요',
+      '방금 그 웃음이요',
+    ],
+    shareMessage: /엄마, 그때처럼 한 번만 더 웃어 줘\. 오늘은 그 웃음부터 그릴래\./,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
