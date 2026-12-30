@@ -43,6 +43,7 @@ async function openIsland(page: Page) {
   });
   await page.goto('/');
   await expect(page.locator('#start')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
 }
 
 async function play(page: Page, mode: TMode) {
@@ -267,12 +268,13 @@ test('등록 실패 후 같은 토큰과 동작으로 다시 제출한다', asyn
   await expect(page.locator('#place')).toContainText(name);
 });
 
-test('화면 회전 뒤에도 퍼즐, 바구니와 조작 버튼이 시야 안에 남는다', async ({ page }) => {
-  await openIsland(page);
-  for (const mode of ['link', 'catch'] as const) {
+for (const mode of ['link', 'catch'] as const) {
+  const title = mode === 'link' ? '과일 잇기' : '바다 캐치';
+  test(title + '에서 화면을 돌려도 게임판과 조작 버튼이 시야 안에 남는다', async ({ page }) => {
+    await openIsland(page);
     await play(page, mode);
     const area = mode === 'link' ? '#board' : '#catch-game';
-    const tools = mode === 'link' ? ['#hammer', '#shuffle', '#rainbow'] : [];
+    const tools = mode === 'link' ? ['#hammer', '#shuffle', '#rainbow'] : ['#pad'];
     for (const [width, height] of [
       [320, 568],
       [390, 844],
@@ -286,5 +288,6 @@ test('화면 회전 뒤에도 퍼즐, 바구니와 조작 버튼이 시야 안�
     }
     await page.locator('#pause').click();
     await page.locator('#quit').click();
-  }
-});
+    await expect(page.locator('main')).toHaveAttribute('data-phase', 'ready');
+  });
+}
