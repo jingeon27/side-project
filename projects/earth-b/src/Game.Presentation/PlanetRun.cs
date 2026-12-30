@@ -24,9 +24,10 @@ public sealed class PlanetRun
     public bool Orbiting => Orbit && !Paused && !Tools && Power == null;
     public Blessing? Power { get; private set; }
 
-    public PlanetRun(string path, Metrics metrics, int seed = 7)
+    public PlanetRun(string path, Metrics metrics, int seed = 7, bool orbit = true)
     {
         this.metrics = metrics;
+        Orbit = orbit;
         slot = new PlanetSlot(path);
         var exists = File.Exists(path);
         try

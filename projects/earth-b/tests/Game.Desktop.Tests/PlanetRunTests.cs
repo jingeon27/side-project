@@ -10,6 +10,38 @@ public sealed class PlanetRunTests : IDisposable
     private readonly Metrics metrics = new();
 
     [Fact]
+    public void RestoringViewSettingsDoesNotCountAsInputOrStopGrowth()
+    {
+        var run = new PlanetRun(Slot, metrics, orbit: false);
+        run.Advance(.5);
+        Assert.False(run.Orbiting);
+        Assert.Equal(2, run.World.Tick);
+        Assert.Equal(0, metrics.Count(Intent.Orbit, false));
+        run.ToggleOrbit();
+        Assert.True(run.Orbiting);
+        Assert.Equal(1, metrics.Results(Intent.Orbit, Failure.None));
+    }
+
+    [Theory]
+    [InlineData(Intent.Companion, "companion")]
+    [InlineData(Intent.Move, "move")]
+    [InlineData(Intent.Explore, "explore")]
+    [InlineData(Intent.Approach, "approach")]
+    [InlineData(Intent.Sound, "sound")]
+    public void NavigationEventsDistinguishIntentFromResult(Intent action, string name)
+    {
+        var sent = new List<Metric>();
+        var events = new Metrics("test", true, sent.Add);
+        events.Click(action);
+        events.Complete(action, Failure.Invalid);
+        Assert.Equal(new[] { $"earth_{name}_clicked", $"earth_{name}_completed" }, sent.Select(e => e.EventName));
+        Assert.Null(sent[0].Success);
+        Assert.False(sent[1].Success);
+        Assert.Equal(Failure.Invalid, sent[1].Error);
+        Assert.All(sent, item => Assert.Equal("game", item.Mode));
+    }
+
+    [Fact]
     public void ToolsAndTargetingSuspendOrbitButOnlyPauseStopsTime()
     {
         var run = new PlanetRun(Slot, metrics);
