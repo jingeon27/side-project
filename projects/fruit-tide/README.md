@@ -2,7 +2,7 @@
 
 [포포의 과일섬 플레이](https://popos-fruit-island.observantsun5.chatgpt.site)에서 로그인 없이 **과일 잇기**나 **바다 캐치**를 고르고 **게임 시작**을 누른다. 두 게임은 제한 시간 안에 얻은 점수로 각각 순위를 매긴다.
 
-Android 앱의 빌드·테스트·서명 방법은 [Android 배포 가이드](apps/android/README.md)에 정리했다. 게임 화면과 조작 코드는 웹과 앱이 공유한다.
+앱 빌드와 스토어 출시 절차는 [iPhone·iPad 배포 가이드](apps/ios/README.md)와 [Android 배포 가이드](apps/android/README.md)에 정리했다. 게임 화면과 조작 코드는 웹과 두 앱이 공유한다.
 
 ## 과일 잇기 (60초)
 
