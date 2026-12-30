@@ -16,6 +16,14 @@ public partial class Earth
         while (game.World.Tick < tick) game.Advance(.25);
     }
 
+    private void TourWeather(SkyKind kind)
+    {
+        var destination = FindWeather(kind);
+        if (destination < 0) throw new InvalidOperationException($"No {kind} at tick {game.World.Tick}.");
+        GD.Print($"Survey {kind} at {game.World.Tick} in {Ecoregions.At(game.World, destination)}");
+        Travel(destination);
+    }
+
     private void Tour(double now, double dt)
     {
         bool Crossed(double cut) => previousTime < cut && now >= cut;
@@ -58,9 +66,28 @@ public partial class Earth
         }
         if (Crossed(26.9)) Follow();
         if (Crossed(30.8)) Follow();
-        if (Crossed(31) || Crossed(33.8) || Crossed(36.6) || Crossed(39.4) || Crossed(42.2) || Crossed(45))
+        if (Crossed(31) || Crossed(33.8) || Crossed(36.6) || Crossed(39.4) || Crossed(42.2))
             Travel(Ecoregions.Next(game.World, meadow!.Cell));
-        if (Crossed(45)) elapsed = 114;
+        if (Crossed(45))
+        {
+            AdvanceTo(677);
+            TourWeather(SkyKind.Dust);
+        }
+        if (Crossed(48)) TourWeather(SkyKind.Snow);
+        if (Crossed(51)) TourWeather(SkyKind.Blizzard);
+        if (Crossed(54)) TourWeather(SkyKind.Storm);
+        if (Crossed(57))
+        {
+            AdvanceTo(876);
+            Travel(Home);
+        }
+        if (Crossed(60))
+        {
+            AdvanceTo(1120);
+            elapsed = 114;
+            meadow!.FrameLandscape();
+        }
+        if (Crossed(63)) elapsed = 151;
         if (meadow != null && !meadow.Following)
         {
             var rate = now is >= 13.8 and < 25 ? -5f : meadow.Habitat switch
@@ -72,10 +99,10 @@ public partial class Earth
                 _ => 12f
             };
             meadow.Drag(new Vector2(rate * (float)dt, 0));
-            if (now > 31) meadow.Zoom((float)dt * .67f);
+            if (now > 31) meadow.Zoom((float)dt * (now > 63 ? -.37f : .67f));
         }
-        if (Crossed(47.8)) sounds.Muted = true;
-        if (Crossed(48)) CloseGame();
+        if (Crossed(65.8)) sounds.Muted = true;
+        if (Crossed(66)) CloseGame();
         previousTime = now;
     }
 }
