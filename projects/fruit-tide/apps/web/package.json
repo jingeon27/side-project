@@ -1,0 +1,32 @@
+{
+  "name": "@fruit-tide/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 43862 --strictPort",
+    "build": "vite build && vite build --ssr src/worker.ts",
+    "build:offline": "VITE_AMPLITUDE_API_KEY= vite build && node scripts/export-offline.ts",
+    "lint": "eslint --max-warnings 0 .",
+    "typecheck": "tsc7 -p tsconfig.json",
+    "test": "vitest run --project unit",
+    "test:e2e": "VITE_AMPLITUDE_API_KEY= yarn build && playwright test",
+    "check": "yarn lint && yarn typecheck && yarn test && yarn test:integration",
+    "test:integration": "vitest run --project integration",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@amplitude/analytics-browser": "catalog:",
+    "ts-pattern": "catalog:"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@side/config": "workspace:*",
+    "@types/node": "catalog:",
+    "drizzle-kit": "0.31.10",
+    "drizzle-orm": "0.45.2",
+    "eslint": "catalog:",
+    "jiti": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
