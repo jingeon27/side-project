@@ -13,7 +13,6 @@ internal sealed class Landscape
     private readonly float basin;
     private readonly int seed;
     public Biome Habitat { get; }
-    public bool Settled { get; }
     public float Dryness { get; }
     public float Snowline { get; }
     public ShaderMaterial Material { get; }
@@ -25,7 +24,6 @@ internal sealed class Landscape
     public Landscape(Biosphere world, int cell)
     {
         Habitat = Ecoregions.At(world, cell);
-        Settled = world.Town[cell] > 0;
         seed = cell * 631 + world.Seed;
         region = Orbit.Coordinates(Orbit.CellNormal(cell));
         basin = PlanetTerrain.Elevation(region.X, region.Y);
@@ -61,7 +59,7 @@ internal sealed class Landscape
         Material.SetShaderParameter("snowline", Snowline);
         Material.SetShaderParameter("dryness", Dryness);
         Material.SetShaderParameter("biome", (int)Habitat);
-        Material.SetShaderParameter("trail", world.Town[cell] > 0);
+        Material.SetShaderParameter("trail", world.CultureAt(cell) >= Settlement.Farming);
     }
 
     public static Texture2D Atlas(string name) => GD.Load<Texture2D>($"res://Atlas/{name}_1k.jpg");

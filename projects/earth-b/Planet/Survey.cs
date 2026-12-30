@@ -9,6 +9,13 @@ public partial class Earth
     private bool survey;
     private double previousTime = -1;
 
+    // Skip playback time only. Visits, crops and population still require actual simulation steps.
+    private void AdvanceTo(int tick)
+    {
+        if (game.Paused || game.Speed != 1) throw new InvalidOperationException("Expected the normal simulation clock.");
+        while (game.World.Tick < tick) game.Advance(.25);
+    }
+
     private void Tour(double now, double dt)
     {
         bool Crossed(double cut) => previousTime < cut && now >= cut;
@@ -26,18 +33,37 @@ public partial class Earth
         }
         if (Crossed(4)) Travel(Home);
         if (Crossed(6.2)) Follow();
-        if (Crossed(9.9)) Follow();
+        if (Crossed(9.9))
+        {
+            Follow();
+            game.Select(Blessing.Village);
+            UsePower(Home);
+        }
         if (Crossed(10.9))
         {
             game.Select(Blessing.Rain);
             UsePower(Home);
         }
-        if (Crossed(13.8) || Crossed(17.3) || Crossed(20.6) || Crossed(23.9) || Crossed(27.2) || Crossed(30.5))
+        if (Crossed(13.8))
+        {
+            AdvanceTo(112);
+            meadow!.FrameCamp();
+        }
+        if (Crossed(17.8)) AdvanceTo(222);
+        if (Crossed(21.6)) AdvanceTo(344);
+        if (Crossed(25))
+        {
+            AdvanceTo(536);
+            meadow!.FrameLandscape();
+        }
+        if (Crossed(26.9)) Follow();
+        if (Crossed(30.8)) Follow();
+        if (Crossed(31) || Crossed(33.8) || Crossed(36.6) || Crossed(39.4) || Crossed(42.2) || Crossed(45))
             Travel(Ecoregions.Next(game.World, meadow!.Cell));
-        if (Crossed(30.5)) elapsed = 114;
+        if (Crossed(45)) elapsed = 114;
         if (meadow != null && !meadow.Following)
         {
-            var rate = meadow.Habitat switch
+            var rate = now is >= 13.8 and < 25 ? -5f : meadow.Habitat switch
             {
                 Biome.Desert => -16f,
                 Biome.Alpine => 13f,
@@ -46,10 +72,10 @@ public partial class Earth
                 _ => 12f
             };
             meadow.Drag(new Vector2(rate * (float)dt, 0));
-            if (now > 13.8) meadow.Zoom((float)dt * .67f);
+            if (now > 31) meadow.Zoom((float)dt * .67f);
         }
-        if (Crossed(33.8)) sounds.Muted = true;
-        if (Crossed(34)) CloseGame();
+        if (Crossed(47.8)) sounds.Muted = true;
+        if (Crossed(48)) CloseGame();
         previousTime = now;
     }
 }

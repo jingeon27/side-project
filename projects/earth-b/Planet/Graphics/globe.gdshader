@@ -5,6 +5,7 @@ uniform sampler2D albedo_atlas : source_color, repeat_enable, filter_linear_mipm
 uniform sampler2D topography : repeat_enable, filter_linear_mipmap;
 uniform sampler2D activity : repeat_enable, filter_linear;
 uniform vec3 target;
+uniform vec3 camp_site;
 uniform vec3 blessing;
 uniform vec3 blessing_color : source_color;
 uniform float pulse=5.;
@@ -83,6 +84,10 @@ void fragment() {
     diffuse += vec3(.075,.36,.94)*rim*(.15+1.25*daylight);
     diffuse += vec3(.28,.69,1.)*pow(1.-facing,13.)*(.42+daylight);
     diffuse += vec3(.94,.56,.22)*town*.85*core*coast;
+    float camp = length(n - camp_site);
+    float breath = .5 + .5 * sin(time_s * 3.4);
+    diffuse += vec3(1.,.72,.26) * (1.35 + breath) * exp(-camp * camp * 16800.);
+    diffuse += vec3(1.,.83,.48) * .49 * (1.-breath) * (1.-smoothstep(.001,.003,abs(camp - .01 - .031*breath)));
     float d = length(n-target);
     float ring = (1.-smoothstep(.0005,.003,abs(d-.025)))*.9+.85*exp(-d*d*25000.);
     diffuse += marker*ring*focus;

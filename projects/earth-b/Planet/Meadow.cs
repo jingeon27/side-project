@@ -30,31 +30,45 @@ internal partial class Meadow : Node3D
     private float yaw = .018f, pitch = .042f, range = 12.7f, targetRange = 12.7f;
     private float raining, eyeLevel = 1.22f, targetLevel = 1.22f;
     private Vector3? destination;
+    private float trackingSide;
     private bool Freezing => ground.Habitat == Biome.Alpine;
     private int town = -1;
+    private Settlement? stage;
+    private WildDeer? deer;
+    private Settlers? people;
+    private FirstCamp? camp;
+    public bool HasDeer => deer != null;
+    public bool HasDog => herd.DogPosition.HasValue;
+    private Vector3? Animal => deer?.FocusPosition ?? herd.DogPosition;
     private MultiMeshInstance3D showers = null!;
     public int Cell { get; private set; }
     public Biome Habitat => ground.Habitat;
     public float Rain => raining;
     public bool Following { get; private set; }
-    public Vector2? DogScreen => herd.DogPosition is { } dog && !camera.IsPositionBehind(dog)
-        ? camera.UnprojectPosition(dog + Vector3.Up * .48f) : null;
+    public Vector2? AnimalScreen => Animal is { } animal && !camera.IsPositionBehind(animal)
+        ? camera.UnprojectPosition(animal + Vector3.Up * (HasDeer ? .70f : .48f)) : null;
 
-    public bool HitDog(Vector2 screen)
+    public bool HitAnimal(Vector2 screen)
     {
-        if (DogScreen is not { } position || herd.DogPosition is not { } dog) return false;
-        var edge = camera.UnprojectPosition(dog + Vector3.Up * .97f);
+        if (AnimalScreen is not { } position || Animal is not { } animal) return false;
+        var edge = camera.UnprojectPosition(animal + Vector3.Up * (HasDeer ? 1.43f : .97f));
         return position.DistanceTo(screen) <= Mathf.Max(13, position.DistanceTo(edge) * 1.22f);
     }
 
     public bool Follow()
     {
-        if (herd.DogPosition == null) return false;
+        if (Animal == null) return false;
         Following = !Following;
         destination = null;
-        targetRange = Following ? 2.45f : 8;
-        targetLevel = Following ? .54f : 1.22f;
-        if (Following) pitch = .085f;
+        targetRange = Following ? HasDeer ? 3.15f : 2.45f : 8;
+        targetLevel = Following ? HasDeer ? .73f : .54f : 1.22f;
+        if (Following)
+        {
+            pitch = .085f;
+            // Approach the nearest side of the dog's muzzle. Dragging hands control back to the player.
+            var angle = Mathf.AngleDifference(herd.DogHeading, yaw);
+            trackingSide = HasDog ? angle < 0 ? -1 : 1 : 0;
+        }
         return true;
     }
 
@@ -112,8 +126,8 @@ internal partial class Meadow : Node3D
         life.AddChild(herd);
         life.AddChild(insects);
         insects.Build(ground);
-        herd.Populate(ground.Height, new Vector3(-1.5f, 0, 1.75f), ground.Seed, world.Town[cell] > 0);
         Precipitation();
+        if (world.CultureAt(cell) is Settlement.Camp or Settlement.Hamlet or Settlement.Farming) FrameCamp();
         Activate();
         Update(world, 0, 0, false, false, true);
     }
@@ -144,8 +158,24 @@ internal partial class Meadow : Node3D
 
     public float HeightAt(float x, float z) => ground.Height(x, z);
     public void Activate() => camera.MakeCurrent();
+
+    public void FrameLandscape() => Frame(new Vector3(0, 0, 1), .018f, .042f, 12.7f, 1.22f);
+    public void FrameCamp() => Frame(new Vector3(4, 0, -3), -.43f, .126f, 9, 1.03f);
+
+    private void Frame(Vector3 center, float angle, float tilt, float distance, float elevation)
+    {
+        Following = false;
+        destination = null;
+        anchor = center;
+        yaw = angle;
+        pitch = tilt;
+        range = targetRange = distance;
+        eyeLevel = targetLevel = elevation;
+    }
+
     public void Drag(Vector2 d)
     {
+        trackingSide = 0;
         yaw -= d.X * .0048f;
         pitch = Math.Clamp(pitch + d.Y * .0035f, .0f, 1.43f);
     }
@@ -178,18 +208,70 @@ internal partial class Meadow : Node3D
         anchor.Z = Math.Clamp(anchor.Z + change.Z, -34, 34);
     }
 
+    private void Succession(Biosphere world)
+    {
+        var current = world.CultureAt(Cell);
+        var center = new Vector3(TownX, ground.Height(TownX, TownZ), TownZ);
+        if (current != stage)
+        {
+            var hasDog = current >= Settlement.Farming;
+            if (stage == null || HasDog != hasDog)
+                herd.Populate(ground.Height, new Vector3(-1.5f, 0, 1.75f), ground.Seed, hasDog);
+            RemoveScenery(deer);
+            RemoveScenery(camp);
+            RemoveScenery(people);
+            deer = null;
+            camp = null;
+            people = null;
+            if (current == Settlement.Wilderness)
+            {
+                if (Habitat is Biome.Meadow or Biome.Boreal)
+                {
+                    deer = new WildDeer();
+                    life.AddChild(deer);
+                    deer.Build(ground.Height, ground.Seed);
+                }
+            }
+            else
+            {
+                if (current < Settlement.Village)
+                {
+                    camp = new FirstCamp();
+                    life.AddChild(camp);
+                    camp.Build(ground.Height, center, (int)current, ground.Seed);
+                }
+                people = new Settlers();
+                life.AddChild(people);
+                people.Build(ground.Height, (int)current, ground.Seed);
+            }
+            if (Following && Animal == null)
+            {
+                Following = false;
+                targetRange = 11;
+                targetLevel = 1.22f;
+            }
+            ground.Material.SetShaderParameter("trail", current >= Settlement.Farming);
+            grove.Settle(current);
+            settlement.Visible = current == Settlement.Village;
+            stage = current;
+            town = -1;
+        }
+        if (current != Settlement.Village || world.Town[Cell] == town) return;
+        town = world.Town[Cell];
+        settlement.Build(ground.Height, center, town, ground.Seed);
+
+        static void RemoveScenery(Node3D? scenery)
+        {
+            if (scenery == null) return;
+            scenery.Visible = false;
+            scenery.ProcessMode = ProcessModeEnum.Disabled;
+            scenery.QueueFree();
+        }
+    }
+
     public void Update(Biosphere world, double delta, double elapsed, bool paused, bool orbiting, bool clouds)
     {
-        if (town != world.Town[Cell])
-        {
-            if (town >= 0 && (town == 0) != (world.Town[Cell] == 0))
-                herd.Populate(ground.Height, new Vector3(-1.5f, 0, 1.75f), ground.Seed, world.Town[Cell] > 0);
-            town = world.Town[Cell];
-            ground.Material.SetShaderParameter("trail", town > 0);
-            grove.Settle(town > 0);
-            settlement.Visible = town > 0;
-            if (town > 0) settlement.Build(ground.Height, new Vector3(TownX, ground.Height(TownX, TownZ), TownZ), town, ground.Seed);
-        }
+        Succession(world);
         life.ProcessMode = paused ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
         grove.Grow(world.Forest[Cell]);
         grove.Animate((float)elapsed);
@@ -203,7 +285,7 @@ internal partial class Meadow : Node3D
             Biome.Desert => .0038f,
             Biome.Boreal => .0041f,
             Biome.Alpine => .0023f,
-            _ => .0029f
+            _ => .0024f
         };
         var air = new Color(ground.Habitat switch
         {
@@ -224,6 +306,9 @@ internal partial class Meadow : Node3D
         climate.GlowIntensity = .12f + .23f * dusk;
         settlement.LightWindows(Mathf.Max(dusk, raining * .83f));
         herd.Weather(raining);
+        deer?.Weather(raining);
+        camp?.Weather(raining, dusk);
+        people?.Weather(raining, dusk);
         insects.Weather(raining, dusk);
         sky.SetShaderParameter("dusk", dusk);
         sky.SetShaderParameter("solar", sun.Position.Normalized());
@@ -241,10 +326,10 @@ internal partial class Meadow : Node3D
             var fall = (float)(elapsed * (Freezing ? 1.04 : 18) % 13);
             showers.Position = anchor + new Vector3(Freezing ? Mathf.Sin((float)elapsed) : .15f * fall, -fall, 0);
         }
-        if (Following && herd.DogPosition is { } dog)
+        if (Following && Animal is { } animal)
         {
-            anchor.X = Mathf.Lerp(anchor.X, dog.X, 1 - Mathf.Exp(-8 * dt));
-            anchor.Z = Mathf.Lerp(anchor.Z, dog.Z, 1 - Mathf.Exp(-8 * dt));
+            anchor.X = Mathf.Lerp(anchor.X, animal.X, 1 - Mathf.Exp(-8 * dt));
+            anchor.Z = Mathf.Lerp(anchor.Z, animal.Z, 1 - Mathf.Exp(-8 * dt));
         }
         else if (Following) Following = false;
         if (destination is { } goal)
@@ -254,7 +339,9 @@ internal partial class Meadow : Node3D
             anchor.Z = Mathf.Lerp(anchor.Z, goal.Z, weight);
             if (Mathf.Abs(anchor.X - goal.X) + Mathf.Abs(anchor.Z - goal.Z) < .02f) destination = null;
         }
-        if (orbiting) yaw += dt * .019f;
+        if (Following && HasDog && trackingSide != 0)
+            yaw = Mathf.LerpAngle(yaw, herd.DogHeading + trackingSide * 1.04f, 1 - Mathf.Exp(-3.8f * dt));
+        else if (orbiting && !Following) yaw += dt * .019f;
         range = Mathf.Lerp(range, targetRange, 1 - Mathf.Exp(-8 * dt));
         eyeLevel = Mathf.Lerp(eyeLevel, targetLevel, 1 - Mathf.Exp(-8 * dt));
         anchor.Y = Math.Max(.2f, ground.Height(anchor.X, anchor.Z)) + eyeLevel;

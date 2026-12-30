@@ -19,6 +19,8 @@ public partial class Earth : Node3D
     private bool moving, closing;
     private int hovered = -1;
     private double elapsed;
+    private Settlement observedEpoch;
+    private int observedCamp;
     private double clock;
     private double messageUntil, guideUntil = 12, cameraUntil;
     private string notice = "";
@@ -36,6 +38,8 @@ public partial class Earth : Node3D
         orbit.ShowClouds = preferences.GetValue("world", "clouds", true).AsBool();
         sounds = new FieldAudio(this) { Muted = preferences.GetValue("world", "muted", false).AsBool() };
         game = new PlanetRun(Path.Combine(root, "planet.eb"), metrics, orbit: preferences.GetValue("world", "orbit", true).AsBool());
+        observedEpoch = game.World.Epoch;
+        observedCamp = game.World.Camp;
         AddChild(orbit);
         orbit.Update(game.World, 0, 0, false, -1, null);
         var layer = new CanvasLayer();
@@ -141,24 +145,65 @@ public partial class Earth : Node3D
         metrics.Complete(trip.Intent, Failure.Cancelled);
     }
 
+    private void ObserveDawn()
+    {
+        var world = game.World;
+        var epoch = world.Epoch;
+        if (epoch == observedEpoch && world.Camp == observedCamp) return;
+        var moved = observedCamp >= 0 && world.Camp >= 0;
+        var advanced = epoch > observedEpoch;
+        observedEpoch = epoch;
+        observedCamp = world.Camp;
+        if (survey || world.Villages > 1) return;
+        // At high speed a message about a campsite can outlive the campsite itself.
+        notice = "";
+        if (game.Tools || game.Power.HasValue || !advanced && !moved) return;
+        var message = epoch switch
+        {
+            Settlement.Camp when moved => T("첫 무리가 더 나은 터전을 찾아 옮겨 갔습니다.", "The band moved in search of a better home."),
+            Settlement.Camp => T($"첫 무리 {Biosphere.Pioneers}명이 모닥불을 피웠습니다.", $"The first {Biosphere.Pioneers} people have made camp."),
+            Settlement.Hamlet => T("먹을거리가 모였습니다. 첫 움막을 짓습니다.", "Food stores are ready. The first huts are going up."),
+            Settlement.Farming => T("첫 정착지 주변에 밭이 생겼습니다.", "The first fields have been planted."),
+            Settlement.Village => T("첫 정착지가 마을로 자랐습니다.", "The first settlement has grown into a village."),
+            _ => ""
+        };
+        Say(message, 3.6);
+    }
+
     private void VisitMigration()
     {
-        metrics.Click(Intent.Migration);
-        if (hud.RecentTrip is not { } trip || game.World.Town[trip.Destination] == 0)
+        var recent = hud.RecentTrip;
+        var intent = recent.HasValue ? Intent.Migration : Intent.Origins;
+        metrics.Click(intent);
+        var destination = recent?.Destination ?? game.World.FocusSite;
+        if (destination < 0 || recent.HasValue && game.World.Town[destination] == 0)
         {
-            Say(T("주민들이 새 마을을 세우면 이곳에서 볼 수 있습니다.", "Look here when families settle a new village."));
-            metrics.Complete(Intent.Migration, Failure.Invalid);
+            Say(T("아직 사람이 없습니다. 첫 무리가 나타나면 알려 드립니다.", "The first people have yet to arrive."));
+            metrics.Complete(intent, Failure.Invalid);
             return;
         }
         game.Cancel();
         if (moving) { metrics.Complete(Intent.Move); moving = false; }
         if (meadow != null) ReturnToOrbit();
-        orbit.TraceMigration(trip.Origin, trip.Destination);
         cameraUntil = clock + 15;
-        var day = trip.Tick / Biosphere.TicksPerDay + 1;
-        Say(T($"{day:N0}일째에 주민 {Biosphere.Migrants}명이 이주한 곳입니다.", $"{Biosphere.Migrants} people settled here on day {day:N0}."), 7.5);
-        hud.DismissTrip(clock);
-        metrics.Complete(Intent.Migration);
+        if (recent is { } trip)
+        {
+            orbit.TraceMigration(trip.Origin, trip.Destination);
+            var day = trip.Tick / Biosphere.TicksPerDay + 1;
+            Say(T($"{day:N0}일째에 주민 {Biosphere.Migrants}명이 이주한 곳입니다.", $"{Biosphere.Migrants} people settled here on day {day:N0}."), 7.5);
+            hud.DismissTrip(clock);
+        }
+        else
+        {
+            orbit.FrameSite(destination);
+            Say(game.World.Epoch switch
+            {
+                Settlement.Wilderness => T("첫 무리를 이끌 장소입니다.", "The first band will look here for a home."),
+                Settlement.Camp => T("첫 무리가 식량을 모으고 있습니다.", "The first band is gathering food."),
+                _ => T("첫 정착지를 지켜봅니다.", "Watching the first settlement.")
+            }, 5);
+        }
+        metrics.Complete(intent);
     }
 
     private void History()
@@ -199,18 +244,42 @@ public partial class Earth : Node3D
         metrics.Click(Intent.Companion);
         if (meadow == null || !meadow.Follow())
         {
-            Say(T("마을에 내려가면 개를 따라갈 수 있습니다.", "Visit an inhabited village to follow its dog."));
+            Say(T("초원의 노루나 마을의 개를 가까이서 볼 수 있습니다.", "Look for deer in a meadow or a dog in a village."));
             metrics.Complete(Intent.Companion, Failure.Invalid);
             return;
         }
         game.Cancel();
         cameraUntil = clock + 12;
-        if (meadow.Following) Say(T("개를 따라갑니다. 이동하거나 Esc로 놓아주세요.", "Following the dog. Move or press Esc to leave."), 2.4);
+        if (meadow.Following) Say(meadow.HasDeer ? T("노루를 따라갑니다. 이동하거나 Esc로 놓아주세요.", "Following the deer. Move or press Esc to leave.") :
+            T("개를 따라갑니다. 이동하거나 Esc로 놓아주세요.", "Following the dog. Move or press Esc to leave."), 2.4);
         metrics.Complete(Intent.Companion);
+    }
+
+    private void DecideRestart(Key key)
+    {
+        if (key == Key.Escape) { game.FinishRestart(false); return; }
+        if (key is not (Key.Enter or Key.KpEnter)) return;
+        if (!game.FinishRestart(true))
+        {
+            Say(T("이전 지구를 보관할 수 없어 현재 지구를 유지합니다.", "Couldn't archive this Earth. Your current world is unchanged."), 5);
+            return;
+        }
+        if (meadow != null) ReturnToOrbit();
+        previousTerrain?.QueueFree();
+        previousTerrain = null;
+        elapsed = 0;
+        observedEpoch = game.World.Epoch;
+        observedCamp = game.World.Camp;
+        orbit.BeginWorld(game.World);
+        hud.BeginWorld();
+        guideUntil = clock + 7;
+        cameraUntil = clock + 8;
+        Say(T("이전 지구를 보관하고 인류 이전부터 시작합니다.", "Previous Earth archived. A new wilderness awaits."), 4);
     }
 
     private void Command(Key key)
     {
+        if (game.ConfirmingRestart) { DecideRestart(key); return; }
         notice = "";
         if (key is Key.Tab or Key.R or Key.F or Key.V or Key.Escape or Key.J) hud.Visible = true;
         switch (key)
@@ -221,6 +290,13 @@ public partial class Earth : Node3D
                 else if (meadow != null) Travel();
                 else if (orbit.Selected >= 0) Inspect(Vector3.Zero);
                 else if (DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen) Command(Key.F11);
+                break;
+            case Key.B:
+                pressed = null;
+                if (dragged) metrics.Complete(Intent.Rotate);
+                dragged = false;
+                hud.Visible = true;
+                game.RequestRestart();
                 break;
             case Key.Space: game.TogglePause(); break;
             case Key.Tab: game.ToggleTools(); break;
@@ -277,7 +353,9 @@ public partial class Earth : Node3D
         {
             Say(cell < 0 || !game.World.Terrain.Habitable(cell)
                 ? T("극지와 바다를 피해 육지를 선택하세요.", "Choose temperate land away from the sea and polar ice.")
-                : T("이곳은 이미 사용 중입니다. 다른 땅을 고르세요.", "That ground is occupied. Select another site."), 2.5);
+                : power == Blessing.Village && game.World.Town[cell] == 0
+                    ? T("다른 터전이 필요하거나 이주할 주민이 부족합니다.", "Choose a new site when enough people can leave.")
+                    : T("이곳은 이미 사용 중입니다. 다른 땅을 고르세요.", "That ground is occupied. Select another site."), 2.5);
             return;
         }
         if (meadow == null) orbit.Select(Orbit.CellNormal(cell));
@@ -290,7 +368,8 @@ public partial class Earth : Node3D
                 T("고산 지역에 이틀 동안 눈이 내립니다.", "Snow will fall here for two days."),
             Blessing.Rain => T("이곳에 이틀 동안 비가 내립니다.", "Rain will fall for two days."),
             Blessing.Forest => T("새 숲이 뿌리를 내렸습니다.", "A new forest has taken root."),
-            _ => T("첫 주민이 마을에 정착했습니다.", "The first settlers have arrived.")
+            _ when game.World.Villages == 0 => T("첫 무리를 이쪽으로 이끕니다. 정착하려면 물과 식량이 필요합니다.", "The band will look here for water and food."),
+            _ => T("주민 15명이 이곳으로 이주했습니다.", "15 people moved here from another village.")
         });
     }
 
@@ -334,6 +413,15 @@ public partial class Earth : Node3D
         if (ev is InputEventKey { Pressed: true, Echo: false } key)
         {
             if (!key.AltPressed && !key.CtrlPressed && !key.MetaPressed) Command(key.PhysicalKeycode == Key.None ? key.Keycode : key.PhysicalKeycode);
+            return;
+        }
+        if (game.ConfirmingRestart)
+        {
+            if (ev is InputEventMouseButton { Pressed: true } button)
+            {
+                if (button.ButtonIndex == MouseButton.Right) DecideRestart(Key.Escape);
+                else if (button.ButtonIndex == MouseButton.Left) DecideRestart(hud.At(button.Position));
+            }
             return;
         }
         if (ev is InputEventMagnifyGesture pinch)
@@ -392,7 +480,7 @@ public partial class Earth : Node3D
             var point = meadow != null ? Orbit.CellNormal(meadow.Cell) : orbit.Hit(mouse.Position);
             if (game.Power.HasValue) UsePower(point == Vector3.Zero ? -1 : Orbit.CellAt(point));
             else if (meadow == null) Inspect(point);
-            else if (meadow.HitDog(mouse.Position)) Follow();
+            else if (meadow.HitAnimal(mouse.Position)) Follow();
         }
     }
 
@@ -410,6 +498,7 @@ public partial class Earth : Node3D
         if (survey) Tour(clock, dt);
         if (!game.Paused) elapsed += Math.Min(.25, dt);
         game.Advance(dt);
+        ObserveDawn();
         dt = Math.Min(.15, dt);
         var rotate = game.Orbiting && pressed == null && clock > cameraUntil;
         if (meadow == null)
@@ -426,7 +515,7 @@ public partial class Earth : Node3D
             if (Input.IsPhysicalKeyPressed(Key.D)) move.X++;
             if (Input.IsPhysicalKeyPressed(Key.A)) move.X--;
             hovered = meadow.Cell;
-            var walking = !survey && !arrival.HasValue && !game.Tools && move.LengthSquared() > .01f;
+            var walking = !survey && !game.ConfirmingRestart && !arrival.HasValue && !game.Tools && move.LengthSquared() > .01f;
             if (walking && !moving) metrics.Click(Intent.Move);
             if (!walking && moving) metrics.Complete(Intent.Move);
             moving = walking;
@@ -463,6 +552,7 @@ public partial class Earth : Node3D
         if (closing) return;
         closing = true;
         CancelArrival();
+        if (game?.ConfirmingRestart == true) game.FinishRestart(false);
         game?.Flush();
         sounds?.Stop();
         // Let the mixer release the last Ogg buffers before the engine tears down its audio thread.

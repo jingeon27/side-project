@@ -20,6 +20,7 @@ internal partial class Orbit : Node3D
     private float routeAge = 8;
     private Vector2 departure, flight;
     private float startDistance;
+    private bool route;
     public bool ShowClouds { get; set; } = true;
     public bool Close => desired < 12.2f;
     public int Selected { get; private set; } = -1;
@@ -163,15 +164,21 @@ internal partial class Orbit : Node3D
 
     public void TraceMigration(int origin, int destination)
     {
+        FrameSite(destination);
+        route = true;
+        land.SetShaderParameter("origin", CellNormal(origin));
+        land.SetShaderParameter("destination", Focus);
+    }
+
+    public void FrameSite(int destination)
+    {
         Select(CellNormal(destination));
-        var start = CellNormal(origin);
+        route = false;
         departure = new Vector2(longitude, latitude);
         // A village just across the date line is a short hop, not a full revolution.
         flight = Coordinates(Focus) - departure;
         flight.X = Mathf.PosMod(flight.X + 180, 360) - 180;
         startDistance = distance;
-        land.SetShaderParameter("origin", start);
-        land.SetShaderParameter("destination", Focus);
         routeAge = 0;
     }
 
@@ -185,6 +192,16 @@ internal partial class Orbit : Node3D
         // Pull back on a long flight and descend for the last part of the journey.
         desired = Mathf.Lerp(startDistance, 17.5f, t) + 8 * Mathf.Sin(t * Mathf.Pi);
     }
+    public void BeginWorld(Biosphere world)
+    {
+        Select(Vector3.Zero);
+        longitude = 119.2f;
+        latitude = 24.5f;
+        distance = desired = 33.5f;
+        pulseAge = 5;
+        Refresh(world);
+    }
+
     public void Reset() => desired = 33.5f;
     public void Activate() => camera.MakeCurrent();
 
@@ -206,7 +223,12 @@ internal partial class Orbit : Node3D
         {
             var offset = i * 4;
             activityBytes[offset] = (byte)(world.Forest[i] * 255 / 100);
-            activityBytes[offset + 1] = (byte)(world.Town[i] * 255 / 4);
+            activityBytes[offset + 1] = world.Town[i] == 0 ? (byte)0 : world.CultureAt(i) switch
+            {
+                Settlement.Hamlet => (byte)16,
+                Settlement.Farming => (byte)50,
+                _ => (byte)(world.Town[i] * 255 / 4)
+            };
             activityBytes[offset + 2] = world.BlessedUntil[i] > world.Tick ? (byte)255 : (byte)0;
             activityBytes[offset + 3] = world.Farms[i] ? (byte)255 : (byte)0;
         }
@@ -224,7 +246,9 @@ internal partial class Orbit : Node3D
             routeAge += (float)dt;
             if (rotating) longitude += (float)dt * 1.02f;
         }
-        land.SetShaderParameter("route_age", markers && power == null ? routeAge : 8f);
+        land.SetShaderParameter("route_age", route && markers && power == null ? routeAge : 8f);
+        var beacon = world.PreferredSite >= 0 ? world.PreferredSite : world.Camp;
+        land.SetShaderParameter("camp_site", markers && beacon >= 0 ? CellNormal(beacon) : Vector3.Zero);
         distance = Mathf.Lerp(distance, desired, 1 - Mathf.Exp(-9 * (float)dt));
         camera.Position = Center * distance;
         camera.LookAt(Vector3.Zero, Vector3.Up);

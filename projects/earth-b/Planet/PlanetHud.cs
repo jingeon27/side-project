@@ -29,7 +29,7 @@ internal partial class PlanetHud : Control
     private double bannerUntil, nextAnnouncement;
     private bool showingTrip;
     internal (int Tick, int Origin, int Destination)? RecentTrip { get; private set; }
-    private (bool, bool, bool, bool, Blessing?, int, int, PlanetStorage, Vector2) last;
+    private (bool, bool, bool, bool, bool, Blessing?, int, int, PlanetStorage, Vector2) last;
     private string T(string ko, string en) => english ? en : ko;
     private float Edge => Size.X - 395;
     private readonly GradientTexture2D veil = new()
@@ -76,6 +76,15 @@ internal partial class PlanetHud : Control
         showingTrip = visible;
     }
 
+    public void BeginWorld()
+    {
+        RecentTrip = null;
+        announcedAt = 0;
+        nextAnnouncement = bannerUntil = 0;
+        showingTrip = false;
+        QueueRedraw();
+    }
+
     public void DismissTrip(double now)
     {
         announcedAt = run.World.LastMigration?.Tick ?? 0;
@@ -93,7 +102,7 @@ internal partial class PlanetHud : Control
     public void ShowState(bool en, bool meadow, bool weather, bool silence, bool tracking, int cell, int over, string message, bool hint)
     {
         var next = At(GetLocalMousePosition());
-        var state = (run.Tools, run.Paused, run.Orbit, Visible, run.Power, run.Speed, run.World.Tick, run.Storage, Size);
+        var state = (run.Tools, run.Paused, run.Orbit, Visible, run.ConfirmingRestart, run.Power, run.Speed, run.World.Tick, run.Storage, Size);
         var aimed = run.Power.HasValue ? over : -1;
         if (state == last && selected == cell && english == en && ground == meadow && clouds == weather &&
             silence == muted && tracking == following && message == notice && hint == instructions && hover == next && aimed == target) return;
@@ -149,8 +158,10 @@ internal partial class PlanetHud : Control
         Section(y + 138, T("자연과 정착", "Land & life"));
         Command(Key.R, x, y + 209, 350, T("이틀 동안 비 내리기", "Bring two days of rain"), "R");
         Command(Key.F, x, y + 251, 350, T("주변까지 숲 가꾸기", "Grow a forest"), "F");
-        Command(Key.V, x, y + 293, 350, T("첫 주민 18명 정착시키기", "Settle 18 people"), "V");
+        Command(Key.V, x, y + 293, 350, w.Villages == 0 ? T("첫 무리 이끌기", "Guide the first band") :
+            T("주민 15명 이주시키기", "Relocate 15 people"), "V");
         Section(y + 320, T("시간", "Time"));
+        Command(Key.B, x + 185, y + 350, 165, T("새 지구 시작", "New Earth"), "B");
         Command(Key.Space, x, y + 391, 350, run.Paused ? T("계속하기", "Resume") : T("일시 정지", "Pause"), "Space");
         Command(Key.Key1, x, y + 435, 89, "1×", "1", run.Speed == 1);
         Command(Key.Key2, x + 130, y + 435, 89, "4×", "2", run.Speed == 4);
@@ -164,8 +175,14 @@ internal partial class PlanetHud : Control
         Command(Key.F11, x, y + 696, 191, T("전체 화면", "Fullscreen"), "F11");
         Command(Key.L, x + 238, y + 696, 112, T("English", "한국어"), "L");
         Command(Key.M, x, y + 737, 169, muted ? T("환경음 켜기", "Unmute") : T("환경음 끄기", "Mute"), "M");
-        if (ground && selected >= 0 && w.Town[selected] > 0)
-            Command(Key.P, x + 202, y + 737, 148, following ? T("따라가기 해제", "Stop tracking") : T("개 따라가기", "Follow dog"), "P");
+        if (ground && selected >= 0)
+        {
+            var level = w.CultureAt(selected);
+            var deer = level == Settlement.Wilderness && Ecoregions.At(w, selected) is Biome.Meadow or Biome.Boreal;
+            if (deer || level >= Settlement.Farming)
+                Command(Key.P, x + 202, y + 737, 148, following ? T("추적 해제", "Stop tracking") :
+                    deer ? T("노루 따라가기", "Follow deer") : T("개 따라가기", "Follow dog"), "P");
+        }
         Text(x, y + 782, T("I  화면 숨기기       Esc  취소 또는 돌아가기", "I   Hide the HUD      Esc   Cancel or return"), 15, Quiet);
     }
 
@@ -189,19 +206,22 @@ internal partial class PlanetHud : Control
             ? T("     눈", "     Snow") : T("     비", "     Rain") : "";
         Text(38, h - 65, place + rain, 21, Paper, true);
         var status = ground && !run.Tools
-            ? following ? T("개 따라가는 중       Esc 해제", "Following dog       Esc to leave") : w.Residents[selected] > 0 ? T($"주민 {w.Residents[selected]:N0}명", $"Population {w.Residents[selected]:N0}")
+            ? following ? T("따라가는 중       Esc 해제", "Tracking       Esc to leave") : w.PeopleAt(selected) > 0 ? T($"주민 {w.PeopleAt(selected):N0}명", $"Population {w.PeopleAt(selected):N0}")
                 : T($"수분 {w.Moisture[selected]}%    숲 {w.Forest[selected]}%", $"Moisture {w.Moisture[selected]}%    Forest {w.Forest[selected]}%")
             : $"{lat}   {lon}     {PlanetTerrain.Elevation(location.X, location.Y):N0} m";
         Text(38, h - 37, status, 16, Paper, true);
         if (run.Tools && w.Terrain.Habitable(selected))
-            Text(38, h - 108, T($"주민 {w.Residents[selected]:N0}명    수분 {w.Moisture[selected]}%    수목 {w.Forest[selected]}%",
-                $"People {w.Residents[selected]:N0}    Moisture {w.Moisture[selected]}%    Trees {w.Forest[selected]}%"), 16, Mint, true);
+            Text(38, h - 108, T($"주민 {w.PeopleAt(selected):N0}명    수분 {w.Moisture[selected]}%    수목 {w.Forest[selected]}%",
+                $"People {w.PeopleAt(selected):N0}    Moisture {w.Moisture[selected]}%    Trees {w.Forest[selected]}%"), 16, Mint, true);
     }
 
     private string PowerHint(Blessing power)
     {
         if (target < 0) return T("지구에서 육지를 가리키세요", "Point at land on Earth");
         if (!run.World.Terrain.Habitable(target)) return T("바다와 극지, 높은 산을 피해 주세요", "Choose lower land away from the sea and polar ice");
+        if (!run.World.CanApply(power, target) && power == Blessing.Village)
+            return run.World.Villages == 0 ? T("이미 무리가 향하는 곳입니다", "The band is already heading here") :
+                T("주민 35명 이상인 마을과 빈터가 필요합니다", "Choose open land once a village has 35 people");
         if (!run.World.CanApply(power, target))
             return run.World.Town[target] > 0 ? T("마을이 있습니다. 다른 땅을 고르세요", "A town already stands here") :
                 run.World.Farms[target] ? T("농경지는 그대로 둡니다", "This land is cultivated") : T("숲이 무성합니다", "This forest is fully grown");
@@ -209,7 +229,8 @@ internal partial class PlanetHud : Control
         {
             Blessing.Rain => T("클릭해 이틀 동안 비 내리기", "Click for two days of rain"),
             Blessing.Forest => T("클릭해 주변까지 숲 가꾸기", "Click to grow a forest"),
-            _ => T("클릭해 18명이 살 마을 세우기", "Click to settle 18 people")
+            _ when run.World.Villages == 0 => T("클릭해 첫 무리가 향할 곳 정하기", "Click to guide the first band here"),
+            _ => T("클릭해 주민 15명 이주시키기", "Click to relocate 15 people")
         };
     }
 
@@ -218,6 +239,17 @@ internal partial class PlanetHud : Control
         actions.Clear();
         var w = Size.X;
         var h = Size.Y;
+        if (run.ConfirmingRestart)
+        {
+            DrawRect(new Rect2(0, 0, w, h), new Color("03111cd2"));
+            var middle = h * .5f;
+            Text(0, middle - 55, T("인류 이전부터 시작할까요?", "Start again before humans?"), 30, Paper, true, w);
+            Text(0, middle - 10, T("지금까지의 지구를 별도 파일로 보관한 뒤 새 지구를 엽니다.",
+                "Your current Earth will be archived before a new world opens."), 18, Quiet, false, w);
+            Command(Key.Escape, w * .5f - 199, middle + 61, 130, T("돌아가기", "Go back"), "Esc");
+            Command(Key.Enter, w * .5f + 12, middle + 61, 188, T("보관하고 시작", "Archive & start"), "Enter", true);
+            return;
+        }
         if (arriving != null)
         {
             DrawRect(new Rect2(Vector2.Zero, Size), new Color("020e1a68"));
@@ -236,13 +268,40 @@ internal partial class PlanetHud : Control
         }
         var day = run.World.Tick / Biosphere.TicksPerDay + 1;
         var state = run.Paused ? T("일시 정지", "Paused") : run.Speed == 1 ? "" : $"{run.Speed}×";
-        Text(38, 53, T($"{day:N0}일째     {state}", $"Day {day:N0}     {state}"), 17, run.Paused ? Gold : Paper, true);
+        var world = run.World;
+        var era = world.Epoch switch
+        {
+            Settlement.Wilderness => T("인류 이전", "Before humans"),
+            Settlement.Camp => T("수렵과 채집", "Hunting and gathering"),
+            Settlement.Hamlet => T("첫 정착", "First settlement"),
+            Settlement.Farming => T("농경의 시작", "Early farming"),
+            _ => T("마을의 시대", "Village life")
+        };
+        Text(38, 53, T($"{day:N0}일째     {era}     {state}", $"Day {day:N0}     {era}     {state}"), 17, run.Paused ? Gold : Paper, true);
         if (showingTrip && RecentTrip is { } trip)
         {
             var biome = Ecoregions.Name(Ecoregions.At(run.World, trip.Destination), english);
             var label = T($"새 마을  ·  {biome}", $"New village  ·  {biome}");
             var width = bold.GetStringSize(label, fontSize: 17).X + 38;
             Command(Key.J, 38, 91, width, label, "J", true);
+        }
+        else if (RecentTrip == null && world.FocusSite >= 0 && !run.Power.HasValue &&
+            (run.Tools || world.FocusSite != selected && (world.Villages < 2 || instructions)))
+        {
+            var text = world.Epoch switch
+            {
+                Settlement.Wilderness => T("무리가 향할 곳", "Chosen site"),
+                Settlement.Camp => T("첫 야영지 찾기", "Find the first camp"),
+                _ => T("정착지 찾기", "Find a settlement")
+            };
+            Command(Key.J, 38, 91, bold.GetStringSize(text, fontSize: 17).X + 38, text, "J", true);
+        }
+        if (run.Tools && world.Villages == 0)
+        {
+            var description = world.Camp < 0
+                ? T($"첫 무리의 서식 여건    {world.WildProgress}%", $"Habitat readiness    {world.WildProgress}%")
+                : T($"첫 무리  {Biosphere.Pioneers}명    식량 비축  {world.CampProgress}%", $"First band    {Biosphere.Pioneers} people    Food stores    {world.CampProgress}%");
+            Text(38, 132, description, 16, Quiet, true);
         }
         Location();
         if (run.Tools) ToolPanel();
