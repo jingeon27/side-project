@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 
 import { defineConfig, type PreviewServer, type ViteDevServer } from 'vite';
@@ -27,8 +28,18 @@ function configureApi(server: ViteDevServer | PreviewServer) {
   });
 }
 
-export default defineConfig(({ isSsrBuild }) => ({
+export default defineConfig(({ isSsrBuild, mode }) => ({
   plugins: [
+    // Native insets are handled by GameActivity. WebView 103 predates container units.
+    mode === 'android' && {
+      name: 'fruit-tide-webview-units',
+      enforce: 'pre',
+      transform(source, id) {
+        if (!id.endsWith('/src/style.css')) return;
+        const fallback = readFileSync(new URL('./src/webview.css', import.meta.url), 'utf8');
+        return (source + '\n' + fallback).replace(/(-?[\d.]+)cqw/g, 'calc($1 * var(--field-width) / 100)');
+      },
+    },
     { name: 'fruit-tide-local-api', configureServer: configureApi, configurePreviewServer: configureApi },
   ],
   build: isSsrBuild

@@ -71,8 +71,9 @@ function entry(row: IStanding, mine: boolean) {
 export async function openRanks(mode: TMode) {
   selected.mode = mode;
   selected.request.abort();
-  selected.request = new AbortController();
-  const { signal } = selected.request;
+  const request = new AbortController();
+  selected.request = request;
+  const { signal } = request;
   element('rank-link').setAttribute('aria-pressed', String(mode === 'link'));
   element('rank-catch').setAttribute('aria-pressed', String(mode === 'catch'));
   reload.hidden = true;
@@ -83,9 +84,11 @@ export async function openRanks(mode: TMode) {
     status.textContent = '온라인으로 접속하면 전체 랭킹을 볼 수 있어요.';
     return;
   }
+  // Android WebView 103 lacks AbortSignal.any. A timeout should still offer a retry.
+  const timeout = window.setTimeout(() => request.abort(), 6000);
   try {
     const response = await fetch('/api/ranking?mode=' + mode, {
-      signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
+      signal,
       cache: 'no-store',
     });
     if (!response.ok) throw new Error('ranking unavailable');
@@ -104,9 +107,11 @@ export async function openRanks(mode: TMode) {
     list.scrollTop = 0;
     void track('game_ranking_viewed', mode, { entry_count: data.entries.length, has_rank: Boolean(data.me) });
   } catch {
-    if (signal.aborted) return;
+    if (selected.request !== request || !leaders.open) return;
     status.textContent = '순위를 불러오지 못했어요.';
     reload.hidden = false;
+  } finally {
+    window.clearTimeout(timeout);
   }
 }
 

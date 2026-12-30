@@ -1,0 +1,31 @@
+/* Older WebViews draw the stroke over the face of HTML text, hiding the letters. */
+h1 span,
+h1 b,
+#tip,
+.items button,
+#combo,
+.gain,
+#practice,
+#pad span {
+  --edge: #fff8dd;
+  --rim: 0.43cqw;
+  --lift: #d28a48;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    var(--rim) 0 var(--edge),
+    calc(-1 * var(--rim)) 0 var(--edge),
+    0 var(--rim) var(--edge),
+    0 calc(-1 * var(--rim)) var(--edge),
+    var(--rim) var(--rim) var(--edge),
+    calc(-1 * var(--rim)) var(--rim) var(--edge),
+    var(--rim) calc(-1 * var(--rim)) var(--edge),
+    calc(-1 * var(--rim)) calc(-1 * var(--rim)) var(--edge),
+    0 calc(1.45 * var(--rim)) var(--lift);
+}
+h1 span,
+h1 b,
+.gain {
+  --edge: #753317;
+  --rim: 0.72cqw;
+  --lift: #ec7717;
+}

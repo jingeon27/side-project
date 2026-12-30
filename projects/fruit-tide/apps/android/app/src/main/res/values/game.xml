@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">포포의 과일섬</string>
+    <color name="lagoon">#06657C</color>
+    <style name="GameTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/lagoon</item>
+        <item name="android:statusBarColor">@color/lagoon</item>
+        <item name="android:navigationBarColor">@color/lagoon</item>
+        <item name="android:colorAccent">#FFC543</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

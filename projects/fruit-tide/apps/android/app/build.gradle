@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+def web = rootProject.file('../web')
+def gameAssets = layout.buildDirectory.dir('game-assets')
+def buildGame = tasks.register('buildGame', Exec) {
+    workingDir web
+    environment 'VITE_AMPLITUDE_API_KEY', ''
+    inputs.files(fileTree(web) {
+        include 'index.html', 'src/**', 'public/**', 'package.json', 'vite.config.ts'
+    }, rootProject.file('../../../../yarn.lock'))
+    outputs.dir(gameAssets)
+    commandLine 'yarn', 'exec', 'vite', 'build', '--mode', 'android',
+        '--outDir', gameAssets.get().asFile.absolutePath, '--emptyOutDir'
+}
+
+android {
+    namespace 'com.jingeon.fruitisland'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.jingeon.fruitisland'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir(gameAssets)
+}
+
+tasks.named('preBuild').configure { dependsOn(buildGame) }
