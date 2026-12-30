@@ -83,19 +83,6 @@ internal sealed partial class Artwork
             }
     }
 
-    private void Logo()
-    {
-        Disc(46, 33, 18, "#357572", "#8DCDAC", 1.5);
-        Box(33, 23, 13, 5, "#BAE2A4");
-        Box(32, 28, 17, 6, "#91CE92");
-        Box(40, 33, 13, 6, "#91CE92");
-        Box(44, 39, 6, 7, "#91CE92");
-        Box(55, 26, 6, 5, "#B3DF98");
-        Box(54, 12, 4, 7, Accent);
-        Box(52, 14, 8, 3, Accent);
-        Label(76, 13, "Earth B", 30, Paper, true, family: Serif);
-    }
-
     private void Portrait(double x, double y, int id)
     {
         using var clip = context.PushClip(new RoundedRect(new Rect(x, y, 88, 88), 12));

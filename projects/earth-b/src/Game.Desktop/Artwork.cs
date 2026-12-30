@@ -12,7 +12,6 @@ internal sealed partial class Artwork(DrawingContext context, Play game)
         Accent = "#FFDA85", Water = "#82DBE0", Line = "#385452", Panel = "#203839", Peach = "#FFAE85";
     private static readonly Dictionary<string, IBrush> Brushes = new();
     private static readonly FontFamily Sans = new(OperatingSystem.IsMacOS() ? "Apple SD Gothic Neo" : "Malgun Gothic");
-    private static readonly FontFamily Serif = new("Georgia");
     private static readonly FontFamily Mono = new(OperatingSystem.IsMacOS() ? "Menlo" : "Consolas");
     private static readonly string[] Soil = { "#C09B65", "#B8925F", "#C7A46F", "#BD9864", "#B6905E", "#C59F69" };
     private static readonly string[] Damp = { "#658C74", "#65886E", "#547D6D", "#5D896F", "#61846B", "#648972" };

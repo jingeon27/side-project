@@ -14,15 +14,14 @@ internal sealed partial class Artwork
         Box(1008, 66, 432, 680, "#132728");
         Box(0, 0, 1440, 66, "#193032");
         Bar(0, 66, 1440);
-        Logo();
-        Box(218, 20, 1, 26, "#43605C");
-        Label(237, 22, game.Session.Prepared ? T("마지막 한 줌", "The Last Handful") : T("자유 세계", "Open world"), 17, Light, true);
+        Label(24, 18, game.Session.Prepared ? T("마지막 한 줌", "The Last Handful") : T("자유 세계", "Open world"), 22, Paper, true, max: 192);
+        Box(236, 20, 1, 26, "#43605C");
         var tint = game.IsOriginal ? Accent : Water;
-        Disc(463, 33, 4.5, tint);
-        Label(478, 22, game.IsOriginal ? T("원본 역사", "Original") :
+        Disc(265, 33, 4.5, tint);
+        Label(280, 22, game.IsOriginal ? T("원본 역사", "Original") :
             T($"강우 분기 #{game.Selected.Id}", $"Rain #{game.Selected.Id}"), 17, tint, true, max: 166);
-        Label(662, 22, T($"{game.Tick / 4 + 1}일째", $"Day {game.Tick / 4 + 1}"), 17, Paper, true, max: 78);
-        Label(760, 22, T($"{game.Tick}틱", $"Tick {game.Tick}"), 17, Light, max: 121);
+        Label(492, 22, T($"{game.Tick / 4 + 1}일째", $"Day {game.Tick / 4 + 1}"), 17, Paper, true, max: 78);
+        Label(590, 22, T($"{game.Tick}틱", $"Tick {game.Tick}"), 17, Light, max: 121);
 
         if (card || game.Pair) CompareMaps();
         else SingleMap();
