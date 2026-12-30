@@ -6,6 +6,8 @@ uniform sampler2D topography : repeat_enable, filter_linear_mipmap;
 uniform sampler2D activity : repeat_enable, filter_linear;
 uniform vec3 target;
 uniform vec3 camp_site;
+uniform vec3 visitors[7];
+uniform int visitor_count;
 uniform vec3 blessing;
 uniform vec3 blessing_color : source_color;
 uniform float pulse=5.;
@@ -88,6 +90,11 @@ void fragment() {
     float breath = .5 + .5 * sin(time_s * 3.4);
     diffuse += vec3(1.,.72,.26) * (1.35 + breath) * exp(-camp * camp * 16800.);
     diffuse += vec3(1.,.83,.48) * .49 * (1.-breath) * (1.-smoothstep(.001,.003,abs(camp - .01 - .031*breath)));
+    for (int i=0;i<visitor_count;i++) {
+        float separation = length(n-visitors[i]);
+        float line = 1.-smoothstep(.0004,max(.003, fwidth(separation)*1.3),abs(separation-.018));
+        diffuse += vec3(.075,.88,.93) * (.85*line + (1.+.4*breath)*exp(-separation*separation*31000.));
+    }
     float d = length(n-target);
     float ring = (1.-smoothstep(.0005,.003,abs(d-.025)))*.9+.85*exp(-d*d*25000.);
     diffuse += marker*ring*focus;

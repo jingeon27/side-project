@@ -31,6 +31,8 @@ public partial class Earth
             return ProjectSettings.GlobalizePath("user://");
         }
         Directory.CreateDirectory(capture);
+        checkHost = args.Contains("--check-local");
+        checkRoom = checkHost || args.Contains("--multiplayer");
         profile = args.Contains("--profile");
         observeOrigins = args.Contains("--origins");
         if (profile)
@@ -46,6 +48,7 @@ public partial class Earth
     {
         try
         {
+            if (checkRoom) { VerifyMultiplayer(++frames); return; }
             if (frames < 0) { SampleFrame(); return; }
             if (observeOrigins) { VerifyOrigins(++frames); return; }
             switch (++frames)

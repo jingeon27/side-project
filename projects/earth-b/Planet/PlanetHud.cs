@@ -12,7 +12,8 @@ internal partial class PlanetHud : Control
     private readonly SystemFont sans = new() { FontNames = ["Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Arial"] };
     private readonly SystemFont bold = new() { FontNames = ["Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Arial"], FontWeight = 700 };
     private readonly List<(Rect2 Rect, Key Code)> actions = new();
-    private readonly PlanetRun run;
+    private PlanetRun run;
+    private (int Count, bool IsHost, bool Connected) room;
     private bool english, ground, clouds, instructions, muted, following;
     private int selected, target;
     private string notice = "";
@@ -50,6 +51,25 @@ internal partial class PlanetHud : Control
         run = game;
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    }
+
+    internal void Bind(PlanetRun game)
+    {
+        run = game;
+        room = default;
+        selected = target = -1;
+        arriving = null;
+        notice = "";
+        hover = Key.None;
+        actions.Clear();
+        BeginWorld();
+    }
+
+    internal void SetRoom(int count, bool isHost, bool connected)
+    {
+        if (room == (count, isHost, connected)) return;
+        room = (count, isHost, connected);
+        QueueRedraw();
     }
 
     // Hold the displayed destination steady for a click even when the game runs at 16x.
@@ -145,6 +165,15 @@ internal partial class PlanetHud : Control
             DrawLine(new Vector2(x, y + 8), new Vector2(x + width, y + 8), Gold, 1);
     }
 
+    private string RoomLabel()
+    {
+        if (!run.Shared) return T("함께하기", "Multiplayer");
+        if (!room.Connected) return T("재연결 중", "Reconnecting");
+        return room.IsHost
+            ? T($"함께 {room.Count}명 · 방장", $"{room.Count} online · Host")
+            : T($"함께 {room.Count}명 · 참여자", $"{room.Count} online · Guest");
+    }
+
     private void ToolPanel()
     {
         DrawTextureRect(veil, new Rect2(Edge - 300, 0, Size.X - Edge + 300, Size.Y), false);
@@ -161,11 +190,25 @@ internal partial class PlanetHud : Control
         Command(Key.V, x, y + 293, 350, w.Villages == 0 ? T("첫 무리 이끌기", "Guide the first band") :
             T("주민 15명 이주시키기", "Relocate 15 people"), "V");
         Section(y + 320, T("시간", "Time"));
-        Command(Key.B, x + 185, y + 350, 165, T("새 지구 시작", "New Earth"), "B");
-        Command(Key.Space, x, y + 391, 350, run.Paused ? T("계속하기", "Resume") : T("일시 정지", "Pause"), "Space");
-        Command(Key.Key1, x, y + 435, 89, "1×", "1", run.Speed == 1);
-        Command(Key.Key2, x + 130, y + 435, 89, "4×", "2", run.Speed == 4);
-        Command(Key.Key3, x + 260, y + 435, 90, "16×", "3", run.Speed == 16);
+        if (run.Shared)
+            Command(Key.T, x + 185, y + 350, 165, T("동료에게 이동", "Visit a player"), "T");
+        else
+            Command(Key.B, x + 185, y + 350, 165, T("새 지구 시작", "New Earth"), "B");
+        if (run.Shared && (!room.IsHost || !room.Connected))
+        {
+            var playback = run.Paused ? T("일시 정지", "Paused") : T("진행 중", "Playing");
+            Text(x, y + 391, $"{playback}     {run.Speed}×", 17, Mint, true);
+            Text(x, y + 435, room.Connected
+                ? T("방장만 시간을 조절할 수 있습니다.", "Only the host can control time.")
+                : T("서버에 다시 연결하고 있습니다.", "Reconnecting to the server…"), 16, Quiet);
+        }
+        else
+        {
+            Command(Key.Space, x, y + 391, 350, run.Paused ? T("계속하기", "Resume") : T("일시 정지", "Pause"), "Space");
+            Command(Key.Key1, x, y + 435, 89, "1×", "1", run.Speed == 1);
+            Command(Key.Key2, x + 130, y + 435, 89, "4×", "2", run.Speed == 4);
+            Command(Key.Key3, x + 260, y + 435, 90, "16×", "3", run.Speed == 16);
+        }
         Section(y + 463, T("관찰과 기록", "View & history"));
         Command(Key.G, x, y + 532, 350, ground ? T("지구로 돌아가기", "Return to orbit") : T("지상 내려가기", "Descend to land"), "G");
         Command(Key.O, x, y + 573, 350, run.Orbit ? T("자동 회전 끄기", "Stop orbiting") : T("자동 회전 켜기", "Start orbiting"), "O");
@@ -183,7 +226,8 @@ internal partial class PlanetHud : Control
                 Command(Key.P, x + 202, y + 737, 148, following ? T("추적 해제", "Stop tracking") :
                     deer ? T("노루 따라가기", "Follow deer") : T("개 따라가기", "Follow dog"), "P");
         }
-        Text(x, y + 782, T("I  화면 숨기기       Esc  취소 또는 돌아가기", "I   Hide the HUD      Esc   Cancel or return"), 15, Quiet);
+        Text(x, y + 782, T("I  화면 숨김    Esc  뒤로", "I  Hide HUD    Esc  Back"), 15, Quiet);
+        Command(Key.K, x + 185, y + 782, 165, RoomLabel(), "K", run.Shared && room.Connected);
     }
 
     private void Section(float y, string title)
@@ -308,6 +352,12 @@ internal partial class PlanetHud : Control
         else
         {
             Command(Key.Tab, w - 159, 53, 119, T("창조 도구", "Tools"), "Tab");
+            if (run.Shared || instructions && !run.Power.HasValue)
+            {
+                var label = RoomLabel();
+                var width = Mathf.Max(119, bold.GetStringSize(label, fontSize: 17).X + 34);
+                Command(Key.K, w - 40 - width, 95, width, label, "K", run.Shared && room.Connected);
+            }
             if (run.Power.HasValue) Command(Key.Escape, w - 144, h - 41, 104, T("취소", "Cancel"), "Esc");
             else if (selected < 0 || ground || run.World.Terrain.Habitable(selected))
                 Command(Key.G, w - 203, h - 41, 163, ground ? T("지구로 돌아가기", "Back to Earth") :

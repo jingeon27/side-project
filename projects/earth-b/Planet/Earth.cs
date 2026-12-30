@@ -46,6 +46,7 @@ public partial class Earth : Node3D
         AddChild(layer);
         hud = new PlanetHud(game);
         layer.AddChild(hud);
+        SetupRoom(layer);
         if (game.Storage == PlanetStorage.Recovered) Say(T("이전 정상 저장에서 복구했습니다.", "Recovered from a backup."));
         GD.Print($"Earth B 3D: {game.World.Population} people, {game.World.Trees} forests, {game.World.Villages} settlements");
     }
@@ -234,6 +235,7 @@ public partial class Earth : Node3D
         preferences.SetValue("world", "english", english);
         preferences.SetValue("world", "clouds", orbit.ShowClouds);
         preferences.SetValue("world", "muted", sounds.Muted);
+        preferences.SetValue("world", "voice", voice.Volume);
         preferences.SetValue("world", "orbit", game.Orbit);
         if (preferences.Save(settingsFile) != Error.Ok)
             Say(T("이번 실행에서만 설정을 유지합니다.", "Settings apply for this session only."));
@@ -264,16 +266,7 @@ public partial class Earth : Node3D
             Say(T("이전 지구를 보관할 수 없어 현재 지구를 유지합니다.", "Couldn't archive this Earth. Your current world is unchanged."), 5);
             return;
         }
-        if (meadow != null) ReturnToOrbit();
-        previousTerrain?.QueueFree();
-        previousTerrain = null;
-        elapsed = 0;
-        observedEpoch = game.World.Epoch;
-        observedCamp = game.World.Camp;
-        orbit.BeginWorld(game.World);
-        hud.BeginWorld();
-        guideUntil = clock + 7;
-        cameraUntil = clock + 8;
+        BindEarth(game, 0);
         Say(T("이전 지구를 보관하고 인류 이전부터 시작합니다.", "Previous Earth archived. A new wilderness awaits."), 4);
     }
 
@@ -281,6 +274,8 @@ public partial class Earth : Node3D
     {
         if (game.ConfirmingRestart) { DecideRestart(key); return; }
         notice = "";
+        if (key == Key.K) { OpenRoom(); return; }
+        if (game.Shared && RoomCommand(key)) return;
         if (key is Key.Tab or Key.R or Key.F or Key.V or Key.Escape or Key.J) hud.Visible = true;
         switch (key)
         {
@@ -349,6 +344,7 @@ public partial class Earth : Node3D
     private void UsePower(int cell)
     {
         var power = game.Power;
+        if (game.Shared && power.HasValue) { SharedPower(power.Value, cell); return; }
         if (!game.Apply(cell))
         {
             Say(cell < 0 || !game.World.Terrain.Habitable(cell)
@@ -358,8 +354,13 @@ public partial class Earth : Node3D
                     : T("이곳은 이미 사용 중입니다. 다른 땅을 고르세요.", "That ground is occupied. Select another site."), 2.5);
             return;
         }
+        ShowPower(cell, power!.Value);
+    }
+
+    private void ShowPower(int cell, Blessing power)
+    {
         if (meadow == null) orbit.Select(Orbit.CellNormal(cell));
-        orbit.Pulse(cell, power!.Value);
+        orbit.Pulse(cell, power);
         orbit.Refresh(game.World);
         cameraUntil = clock + 6;
         Say(power switch
@@ -394,12 +395,21 @@ public partial class Earth : Node3D
     public override void _Input(InputEvent ev)
     {
         // A real key press must not change the clock or camera of an automated capture.
-        if (capture == null) HandleInput(ev);
+        if (capture != null) return;
+        var opened = roomPanel.Visible;
+        HandleInput(ev);
+        if (opened != roomPanel.Visible) GetViewport().SetInputAsHandled();
     }
 
     private void HandleInput(InputEvent ev)
     {
         if (closing) return;
+        if (ev is InputEventKey { Pressed: false } release && (release.PhysicalKeycode == Key.Q || release.Keycode == Key.Q)) EndTalk();
+        if (roomPanel.Visible)
+        {
+            if (ev is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape }) CancelRoom();
+            return;
+        }
         if (survey)
         {
             if (ev is InputEventKey { Pressed: true, Keycode: Key.Escape }) CloseGame();
@@ -495,6 +505,8 @@ public partial class Earth : Node3D
         if (closing) return;
         var dt = capture == null ? delta : 1.0 / 60;
         clock += dt;
+        PollRoom();
+        PollVoice();
         if (arrival is { } trip && Engine.GetProcessFrames() >= trip.ReadyFrame)
         {
             arrival = null;
@@ -502,11 +514,17 @@ public partial class Earth : Node3D
             EnterTerrain(trip.Cell, trip.Intent);
         }
         if (survey) Tour(clock, dt);
-        if (!game.Paused) elapsed += Math.Min(.25, dt);
+        if (game.Shared)
+        {
+            var target = game.World.Tick * .25;
+            if (game.Paused || reconnecting || Math.Abs(elapsed - target) > 3) elapsed = target;
+            else elapsed = Math.Min(target + .25 * game.Speed, elapsed + dt * game.Speed);
+        }
+        else if (!game.Paused) elapsed += Math.Min(.25, dt);
         game.Advance(dt);
         ObserveDawn();
         dt = Math.Min(.15, dt);
-        var rotate = game.Orbiting && pressed == null && clock > cameraUntil;
+        var rotate = !roomPanel.Visible && !reconnecting && game.Orbiting && pressed == null && clock > cameraUntil;
         if (meadow == null)
         {
             var p = game.Power.HasValue ? orbit.Hit(GetViewport().GetMousePosition()) : Vector3.Zero;
@@ -521,7 +539,7 @@ public partial class Earth : Node3D
             if (Input.IsPhysicalKeyPressed(Key.D)) move.X++;
             if (Input.IsPhysicalKeyPressed(Key.A)) move.X--;
             hovered = meadow.Cell;
-            var walking = capture == null && !survey && !game.ConfirmingRestart && !arrival.HasValue && !game.Tools && move.LengthSquared() > .01f;
+            var walking = !roomPanel.Visible && capture == null && !survey && !game.ConfirmingRestart && !arrival.HasValue && !game.Tools && move.LengthSquared() > .01f;
             if (walking && !moving) metrics.Click(Intent.Move);
             if (!walking && moving) metrics.Complete(Intent.Move);
             moving = walking;
@@ -530,7 +548,7 @@ public partial class Earth : Node3D
                 meadow.Move(move.Normalized(), (float)dt * (Input.IsKeyPressed(Key.Shift) ? 2.4f : 1));
                 cameraUntil = clock + 9;
             }
-            meadow.Update(game.World, dt, elapsed, game.Paused, rotate, orbit.ShowClouds);
+            meadow.Update(game.World, dt, elapsed, game.Paused || reconnecting, rotate, orbit.ShowClouds);
         }
         sounds.Mix(meadow?.Habitat, meadow?.Rain ?? 0, (float)dt);
         hud.ObserveMigration(clock, meadow == null && !pressed.HasValue);
@@ -547,6 +565,7 @@ public partial class Earth : Node3D
         if (what == NotificationWMCloseRequest && IsInsideTree()) CloseGame();
         if (what == NotificationWMWindowFocusOut)
         {
+            EndTalk();
             pressed = null;
             if (dragged) metrics.Complete(Intent.Rotate);
             dragged = false;
@@ -557,6 +576,10 @@ public partial class Earth : Node3D
     {
         if (closing) return;
         closing = true;
+        EndTalk();
+        voice?.Clear();
+        client?.Dispose();
+        solo?.Flush();
         CancelArrival();
         if (game?.ConfirmingRestart == true) game.FinishRestart(false);
         game?.Flush();
@@ -568,6 +591,10 @@ public partial class Earth : Node3D
 
     public override void _ExitTree()
     {
+        client?.Dispose();
+        second?.Dispose();
+        voice?.Shutdown();
+        solo?.Flush();
         if (moving) metrics.Complete(Intent.Move);
         sounds?.Stop();
         game?.Flush();

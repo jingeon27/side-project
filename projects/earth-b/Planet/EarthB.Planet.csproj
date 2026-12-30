@@ -9,5 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../src/Game.Presentation/Game.Presentation.csproj" />
+    <ProjectReference Include="../src/Game.Online/Game.Online.csproj" />
   </ItemGroup>
 </Project>

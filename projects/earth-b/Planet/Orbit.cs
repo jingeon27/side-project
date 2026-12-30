@@ -192,6 +192,16 @@ internal partial class Orbit : Node3D
         // Pull back on a long flight and descend for the last part of the journey.
         desired = Mathf.Lerp(startDistance, 17.5f, t) + 8 * Mathf.Sin(t * Mathf.Pi);
     }
+    private int visitors;
+
+    public void ShowVisitors(int[] cells)
+    {
+        visitors = Math.Min(7, cells.Length);
+        var positions = new Vector3[7];
+        for (var i = 0; i < visitors; i++) positions[i] = CellNormal(cells[i]);
+        land.SetShaderParameter("visitors", positions);
+    }
+
     public void BeginWorld(Biosphere world)
     {
         Select(Vector3.Zero);
@@ -248,6 +258,7 @@ internal partial class Orbit : Node3D
         }
         land.SetShaderParameter("route_age", route && markers && power == null ? routeAge : 8f);
         var beacon = world.PreferredSite >= 0 ? world.PreferredSite : world.Camp;
+        land.SetShaderParameter("visitor_count", markers ? visitors : 0);
         land.SetShaderParameter("camp_site", markers && beacon >= 0 ? CellNormal(beacon) : Vector3.Zero);
         distance = Mathf.Lerp(distance, desired, 1 - Mathf.Exp(-9 * (float)dt));
         camera.Position = Center * distance;

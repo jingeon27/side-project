@@ -11,6 +11,9 @@ boot_splash/show_image=false
 boot_splash/bg_color=Color(0.016, 0.043, 0.094, 1)
 run/max_fps=60
 
+[audio]
+driver/enable_input=true
+
 [display]
 window/size/viewport_width=1440
 window/size/viewport_height=810
