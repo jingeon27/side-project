@@ -278,8 +278,8 @@ namespace EarthB.Game
                 }
                 holdOrbitUntil = Time.unscaledTime + 10;
                 var local = run.World;
-                Notify(L($"주민 {local.Residents[cell]}명    숲 {local.Forest[cell]}%    토양 수분 {local.Moisture[cell]}%",
-                    $"Residents {local.Residents[cell]}    Forest {local.Forest[cell]}%    Moisture {local.Moisture[cell]}%"));
+                Notify(L($"주민 {local.PeopleAt(cell)}명    숲 {local.Forest[cell]}%    토양 수분 {local.Moisture[cell]}%",
+                    $"Residents {local.PeopleAt(cell)}    Forest {local.Forest[cell]}%    Moisture {local.Moisture[cell]}%"));
                 metrics.Complete(Intent.Inspect);
                 return;
             }
@@ -295,7 +295,8 @@ namespace EarthB.Game
             {
                 Blessing.Rain => L("이틀 동안 비가 내립니다.", "Rain will fall for two days."),
                 Blessing.Forest => L("숲이 자라기 시작했습니다.", "A new forest is growing."),
-                _ => L("마을이 생겼습니다.", "A village has been founded.")
+                _ when run.World.Villages == 0 => L("첫 무리가 향할 곳을 정했습니다.", "The band will look for a home here."),
+                _ => L($"주민 {Biosphere.Migrants}명이 이주했습니다.", $"{Biosphere.Migrants} people moved here.")
             });
         }
 
@@ -362,7 +363,7 @@ namespace EarthB.Game
 
             if (Command(Row(131), L("비 내리기", "Send rain"), "R")) ChangePower(Blessing.Rain);
             if (Command(Row(167), L("숲 키우기", "Grow a forest"), "F")) ChangePower(Blessing.Forest);
-            if (Command(Row(203), L("마을 세우기", "Found a village"), "V")) ChangePower(Blessing.Village);
+            if (Command(Row(203), run.World.Villages == 0 ? L("첫 무리 이끌기", "Guide the band") : L("이주 이끌기", "Guide settlers"), "V")) ChangePower(Blessing.Village);
 
             if (Command(Row(254), run.Paused ? L("계속하기", "Resume") : L("일시 정지", "Pause"), "Space"))
                 run.TogglePause();
@@ -437,7 +438,7 @@ namespace EarthB.Game
                     {
                         Blessing.Rain => L("비 내리기", "Rain"),
                         Blessing.Forest => L("숲 키우기", "Forest"),
-                        _ => L("마을 세우기", "Village")
+                        _ => run.World.Villages == 0 ? L("첫 무리 이끌기", "Guide the band") : L("이주 이끌기", "Guide settlers")
                     };
                     Caption(width, height - 59, name + L("    육지 선택    Esc 취소", "    Choose land    Esc to cancel"), Mint);
                 }
