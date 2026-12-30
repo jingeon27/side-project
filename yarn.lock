@@ -5411,6 +5411,30 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@new-year/web@workspace:projects/new-year/apps/web":
+  version: 0.0.0-use.local
+  resolution: "@new-year/web@workspace:projects/new-year/apps/web"
+  dependencies:
+    "@amplitude/analytics-browser": "catalog:"
+    "@base-ui/react": "catalog:"
+    "@playwright/test": "catalog:"
+    "@side/config": "workspace:*"
+    "@types/node": "catalog:"
+    "@types/react": "catalog:"
+    "@types/react-dom": "catalog:"
+    eslint: "catalog:"
+    jiti: "catalog:"
+    lucide-react: "catalog:"
+    react: "catalog:"
+    react-dom: "catalog:"
+    react-hook-form: "catalog:"
+    sonner: "catalog:"
+    vite: "catalog:"
+    vitest: "catalog:"
+    zod: "catalog:"
+  languageName: unknown
+  linkType: soft
+
 "@next/env@npm:16.4.6":
   version: 16.4.6
   resolution: "@next/env@npm:16.4.6"
@@ -8831,7 +8855,7 @@ __metadata:
     react: "catalog:"
     react-dom: "catalog:"
     react-hook-form: "catalog:"
-    sonner: "npm:2.0.8"
+    sonner: "catalog:"
     storybook: "npm:10.6.3"
     tailwind-merge: "npm:^3.6.0"
     tailwindcss: "catalog:"
@@ -8866,6 +8890,12 @@ __metadata:
     ts-pattern: "catalog:"
     typescript: "catalog:"
     zod: "catalog:"
+  languageName: unknown
+  linkType: soft
+
+"@side/new-year@workspace:projects/new-year":
+  version: 0.0.0-use.local
+  resolution: "@side/new-year@workspace:projects/new-year"
   languageName: unknown
   linkType: soft
 

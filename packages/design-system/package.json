@@ -36,7 +36,7 @@
     "lottie-web": "catalog:",
     "lucide-react": "catalog:",
     "motion": "catalog:",
-    "sonner": "2.0.8",
+    "sonner": "catalog:",
     "tailwind-merge": "^3.6.0"
   },
   "peerDependencies": {
