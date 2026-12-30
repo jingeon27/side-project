@@ -669,5 +669,29 @@
     "alternative": "가게 밖에서 손님 눈높이로 안내문을 읽어 보기",
     "image": "/images/eomma-beolsseo-mun-dadasseo.webp",
     "postcardImage": "/images/postcards/eomma-beolsseo-mun-dadasseo.webp"
+  },
+  {
+    "slug": "nun-jom-namgyeo-notji",
+    "title": "눈 좀 남겨 놓지!",
+    "topic": "job",
+    "hook": "열 시까지 영화사에 눈 밟는 소리를 보내야 하는데, 아빠가 집 앞 눈을 말끔히 쓸어 버렸어요.",
+    "description": "어젯밤에 녹음한 눈길에는 트럭 경적이 섞여 있었어요. 그때 부엌에서 뽀드득, 눈 밟는 소리가 났어요. 아빠 손에 들린 건 감자 전분 봉지였어요. 서윤이는 화면 속 빨간 장화가 땅에 닿을 때마다 봉지를 눌러 달라고 했어요. 두 번 누르고 멈춘 아빠가 화면을 가리켰어요. 장갑을 주우려고 멈춘 아이가 그제야 보였어요. 서윤이는 두 발짝만 담아 보냈어요.",
+    "action": "화면 속 발이 땅에 닿을 때만 전분 봉지를 눌러 녹음해 보기",
+    "message": "아빠, 난 발만 봤는데 아빤 장갑까지 봤네. 다음 영화도 같이 볼래?",
+    "alternative": "영상의 소리를 끄고 발이 바닥에 닿는 순간에 손뼉 쳐 보기",
+    "image": "/images/nun-jom-namgyeo-notji.webp",
+    "postcardImage": "/images/postcards/nun-jom-namgyeo-notji.webp"
+  },
+  {
+    "slug": "uri-jip-bureun-wae-kkeosseo",
+    "title": "우리 집 불은 왜 껐어?",
+    "topic": "admission",
+    "hook": "미대 입시 작품을 스캔한 민재에게 할머니가 물었어요. “우리 집 불은 왜 껐어?”",
+    "description": "원화에는 꼭대기 층 창문 하나가 연노랑이었어요. 문서로 스캔한 화면에서는 그 칸만 하얬어요. 사진 모드로 다시 찍어 원화와 나란히 놓자, 늦은 밤 민재가 골목에서 올려다보던 불빛이 돌아왔어요. “할머니, 나 올려다보는 거 봤어?” “너만 창문 보니?” 그림을 제출한 민재가 스위치에 손을 얹었어요. “나 왔으니까, 이제 꺼도 돼.”",
+    "action": "옅은 색이 사라지면 원화와 사진 모드로 찍은 이미지를 나란히 비교해 보기",
+    "message": "밤마다 저 창문부터 찾았어. 할머니, 나 기다려 줘서 고마워.",
+    "alternative": "그림을 제출하기 전 가장 연한 색이 보이는지 확대해 보기",
+    "image": "/images/uri-jip-bureun-wae-kkeosseo.webp",
+    "postcardImage": "/images/postcards/uri-jip-bureun-wae-kkeosseo.webp"
   }
 ]
