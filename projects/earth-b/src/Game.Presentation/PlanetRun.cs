@@ -1,0 +1,155 @@
+using System;
+using System.IO;
+using EarthB.Session;
+
+namespace EarthB.Presentation;
+
+public enum PlanetStorage { Ready, Recovered, Retry, Conflict, Unavailable }
+
+// Both players use the same elapsed-time clock and own a claim to one local planet slot.
+// Moving the camera never changes the world. Menus stop the orbit, but time keeps running.
+public sealed class PlanetRun
+{
+    private readonly PlanetSlot slot;
+    private readonly Metrics metrics;
+    private double due;
+    private bool dirty;
+
+    public Biosphere World { get; }
+    public PlanetStorage Storage { get; private set; }
+    public bool Paused { get; private set; }
+    public int Speed { get; private set; } = 1;
+    public bool Tools { get; private set; }
+    public bool Orbit { get; private set; } = true;
+    public bool Orbiting => Orbit && !Paused && !Tools && Power == null;
+    public Blessing? Power { get; private set; }
+
+    public PlanetRun(string path, Metrics metrics, int seed = 7)
+    {
+        this.metrics = metrics;
+        slot = new PlanetSlot(path);
+        var exists = File.Exists(path);
+        try
+        {
+            World = slot.Open(seed);
+            dirty = !exists || slot.Recovered;
+            Storage = slot.Recovered ? PlanetStorage.Recovered : PlanetStorage.Ready;
+            metrics.Complete(exists || slot.Recovered ? Intent.Restore : Intent.Create);
+        }
+        catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            // A temporary world is safe to play, but must never replace an unreadable original.
+            Storage = PlanetStorage.Unavailable;
+            metrics.Complete(Intent.Restore, e is NotSupportedException || e.InnerException is NotSupportedException
+                ? Failure.Unsupported : e is InvalidDataException ? Failure.Corrupt : Failure.Storage);
+            World = new Biosphere(seed);
+        }
+    }
+
+    public void Advance(double deltaSeconds)
+    {
+        if (Paused || deltaSeconds <= 0 || double.IsInfinity(deltaSeconds) || double.IsNaN(deltaSeconds)) return;
+        due += deltaSeconds * Speed * 4;
+        // Limit catch-up work in a single frame. Remaining ticks stay due.
+        for (var i = 0; i < 128 && due >= 1; i++)
+        {
+            World.Step();
+            dirty = true;
+            due--;
+            if (World.Tick % 128 == 0) Flush();
+        }
+    }
+
+    public void ToggleTools()
+    {
+        metrics.Click(Intent.Toolkit);
+        Tools = !Tools;
+        Power = null;
+        metrics.Complete(Intent.Toolkit);
+    }
+
+    public void TogglePause()
+    {
+        var intent = Paused ? Intent.Play : Intent.Pause;
+        metrics.Click(intent);
+        Paused = !Paused;
+        metrics.Complete(intent);
+    }
+
+    public void ToggleOrbit()
+    {
+        metrics.Click(Intent.Orbit);
+        Orbit = !Orbit;
+        metrics.Complete(Intent.Orbit);
+    }
+
+    public void SetSpeed(int speed)
+    {
+        if (speed is not (1 or 4 or 16)) throw new ArgumentOutOfRangeException(nameof(speed));
+        metrics.Click(Intent.Speed);
+        Speed = speed;
+        metrics.Complete(Intent.Speed);
+    }
+
+    public void Select(Blessing power)
+    {
+        metrics.Click(Intent.Power);
+        Power = power;
+        Tools = false;
+        metrics.Complete(Intent.Power);
+    }
+
+    public void Cancel()
+    {
+        if (!Tools && Power == null) return;
+        metrics.Click(Intent.Cancel);
+        Tools = false;
+        Power = null;
+        metrics.Complete(Intent.Cancel);
+    }
+
+    public bool Apply(int cell)
+    {
+        if (Power is not { } power) return false;
+        var intent = power switch
+        {
+            Blessing.Rain => Intent.Rain,
+            Blessing.Forest => Intent.Forest,
+            Blessing.Village => Intent.Village,
+            _ => throw new ArgumentOutOfRangeException(nameof(power))
+        };
+        metrics.Click(intent);
+        if (cell < 0 || !World.Apply(power, cell))
+        {
+            metrics.Complete(intent, Failure.Invalid);
+            return false;
+        }
+        Power = null;
+        dirty = true;
+        metrics.Complete(intent);
+        Flush();
+        return true;
+    }
+
+    public void Flush()
+    {
+        if (!dirty || Storage is PlanetStorage.Conflict or PlanetStorage.Unavailable) return;
+        try
+        {
+            if (!slot.Save(World))
+            {
+                Storage = PlanetStorage.Conflict;
+                metrics.Complete(Intent.Autosave, Failure.Invalid);
+                return;
+            }
+            dirty = false;
+            Storage = PlanetStorage.Ready;
+            metrics.Complete(Intent.Autosave);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException)
+        {
+            Storage = PlanetStorage.Retry;
+            metrics.Complete(Intent.Autosave, Failure.Storage);
+        }
+    }
+}

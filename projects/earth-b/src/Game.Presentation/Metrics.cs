@@ -7,7 +7,8 @@ namespace EarthB.Presentation;
 public enum Intent
 {
     Create, Pin, Seek, Preview, Cancel, Branch, Compare, Return, Rebranch, Save, Restore,
-    Export, Play, Pause, Speed, Language, Replay, Step, Switch, Sound, View, Autosave, Follow, Alternative
+    Export, Play, Pause, Speed, Language, Replay, Step, Switch, Sound, View, Autosave, Follow, Alternative,
+    Toolkit, Orbit, Rotate, Zoom, Clouds, Rain, Forest, Village, History, Planet, Inspect, Fullscreen, Power
 }
 
 public enum Failure { None, Invalid, Storage, Corrupt, Unsupported }
