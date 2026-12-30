@@ -42,7 +42,15 @@
       "title": "라이브러리에서 배운 컴포넌트 테스트",
       "slug": "무한-스크롤과-드롭다운-상태별로-테스트하기",
       "description": "TanStack Query, Radix, Base UI의 테스트를 참고해 피식에서 무한 스크롤의 중복 요청을 찾고, 드롭다운이 닫히는 도중에 삭제를 눌러 봤어요.",
-      "keywords": ["컴포넌트 테스트", "무한 스크롤", "드롭다운", "Playwright", "브라우저 테스트", "로딩 상태"]
+      "keywords": [
+        "컴포넌트 테스트",
+        "무한 스크롤",
+        "드롭다운",
+        "이벤트 버블링",
+        "Playwright",
+        "브라우저 테스트",
+        "로딩 상태"
+      ]
     },
     "yarn-workspaces-turborepo": {
       "title": "Yarn Workspaces와 Turborepo, 패키지 연결부터 빌드 캐시까지",
