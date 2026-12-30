@@ -1,0 +1,36 @@
+{
+  "commit": "318899f22caffb5227cf8021d787ecdbdec5049d",
+  "capture": "Avalonia.Headless / Release / macOS arm64 / ko",
+  "scenarioSeed": 7,
+  "researchSeed": 1001,
+  "images": [
+    {
+      "file": "follow.png",
+      "width": 1440,
+      "height": 840,
+      "bytes": 137520,
+      "sha256": "3d147473449dc2f46eefc40c07033c15d844571bf36ce9322a30d1f41222e432"
+    },
+    {
+      "file": "harvest.png",
+      "width": 1440,
+      "height": 840,
+      "bytes": 214622,
+      "sha256": "e77736beb41b661d73f032e4b2b2a369a2c230108d16f213bdc60d7d36591d4b"
+    },
+    {
+      "file": "research.png",
+      "width": 1073,
+      "height": 736,
+      "bytes": 96428,
+      "sha256": "6f4ef5a65de36cb5537765861aef5fe44aa280ef6fe9d30542fffee52c4d03ff"
+    },
+    {
+      "file": "start.png",
+      "width": 1440,
+      "height": 840,
+      "bytes": 176209,
+      "sha256": "2fac2a809e0da37c78eb8d9a1bb052d574877620d8164b8f64fc2122f0ad6ca5"
+    }
+  ]
+}
