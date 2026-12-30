@@ -5,6 +5,17 @@ namespace EarthB.Planet;
 // Material chains belong to the model, so leaving a region also releases its coat resources.
 internal static class DogCoat
 {
+    internal static void Wet(Material material, float length, float saturation)
+    {
+        // Water darkens the undercoat and collapses the longer guard hairs against the skin.
+        var tint = Colors.White.Darkened(.21f * saturation);
+        for (Material? layer = material; layer is ShaderMaterial hairs; layer = layer.NextPass)
+        {
+            hairs.SetShaderParameter("tint", tint);
+            hairs.SetShaderParameter("length_m", length * (1 - .63f * saturation));
+        }
+    }
+
     internal static Material Fur(string colorHex, float length = .02f)
     {
         var coat = Landscape.Shader("coat");

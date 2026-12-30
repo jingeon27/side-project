@@ -12,7 +12,8 @@ internal partial class FirstCamp : Node3D
     private ShaderMaterial? material, flame, plume;
     private OmniLight3D? light;
     private MultiMesh? particles;
-    private Vector3 pit;
+    private Vector3 pit, wind, breeze;
+    private float snow, cold;
     private float heat = 1, elapsed, rain, dusk, steam, offset;
 
     internal void Build(Func<float, float, float> height, Vector3 center, int stage, int seed)
@@ -65,10 +66,13 @@ internal partial class FirstCamp : Node3D
         Animate(0);
     }
 
-    internal void Weather(float rain, float dusk)
+    internal void Weather(HabitatConditions conditions)
     {
-        this.rain = Clamp(rain, 0, 1);
-        this.dusk = Clamp(dusk, 0, 1);
+        rain = conditions.Rain;
+        dusk = conditions.Dusk;
+        snow = conditions.Sky.SnowPack;
+        cold = 1 - SmoothStep(-7, 10, conditions.Sky.Temperature);
+        wind = new Vector3(conditions.Sky.WindX, 0, conditions.Sky.WindZ).LimitLength(13);
     }
 
     public override void _Process(double delta)
@@ -81,15 +85,17 @@ internal partial class FirstCamp : Node3D
         if (particles == null || light == null || material == null || flame == null || plume == null) return;
         elapsed += dt;
         var time = elapsed + offset;
-        var target = 1 - SmoothStep(.17f, .86f, rain);
+        breeze = breeze.Lerp(wind, 1 - Exp(-dt * 1.5f));
+        var target = (1 - SmoothStep(.17f, .86f, rain)) *
+            (.84f + .16f * Max(cold, dusk)) * (1 - .28f * SmoothStep(9, 13, breeze.Length()));
         heat = MoveToward(heat, target, dt * (target < heat ? .77f : .21f));
         steam = MoveToward(steam, rain * heat * 2, dt * .42f);
         var flicker = .93f + .098f * Sin(time * 11.07f) + .051f * Sin(time * 21.5f + .37f) + .083f * Cos(time * 6.3f);
         light.Visible = heat > .02f;
-        light.LightEnergy = (.66f + 3.45f * dusk) * heat * flicker;
+        light.LightEnergy = (.66f + 3.45f * dusk + .32f * cold) * heat * flicker;
         light.Position = pit + new Vector3(.06f * Sin(time * 4.6f), .67f * flicker, .058f * Cos(time * 5.63f));
         material.SetShaderParameter("wind", time);
-        material.SetShaderParameter("wet", rain);
+        material.SetShaderParameter("wet", Max(rain, snow * .39f));
         material.SetShaderParameter("warmth", heat * flicker);
         flame.SetShaderParameter("clock_s", time);
         flame.SetShaderParameter("heat", heat);
@@ -107,7 +113,8 @@ internal partial class FirstCamp : Node3D
             var radius = spark ? .088f + .54f * age : .037f + .18f * age;
             var rise = spark ? (.44f + age * (1.74f + .72f * Sin(seed)) - .54f * drift) * heat :
                 .38f + .13f * heat + 3.72f * age;
-            var p = new Vector3((spark ? .48f : 1.17f) * drift + radius * Cos(swirl), rise, radius * Sin(swirl));
+            var p = new Vector3(radius * Cos(swirl), rise, radius * Sin(swirl))
+                + breeze * ((spark ? .09f : .41f) * drift * (1 + .11f * Sin(time * 1.4f + age)));
             var scale = spark ? new Vector3(.009f, .026f, .009f) * (1 - .6f * age) :
                 new Vector3(1.18f, 1.56f, 1) * (.125f + age * .56f);
             var fade = (1 - SmoothStep(.41f, 1, age)) * SmoothStep(0, .13f, age);

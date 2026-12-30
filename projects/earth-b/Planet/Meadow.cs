@@ -28,10 +28,9 @@ internal partial class Meadow : Node3D
     private Grove grove = null!;
     private Vector3 anchor = new(0, 0, 1);
     private float yaw = .018f, pitch = .042f, range = 12.7f, targetRange = 12.7f;
-    private float raining, eyeLevel = 1.22f, targetLevel = 1.22f;
+    private float eyeLevel = 1.22f, targetLevel = 1.22f;
     private Vector3? destination;
     private float trackingSide;
-    private bool Freezing => ground.Habitat == Biome.Alpine;
     private int town = -1;
     private Settlement? stage;
     private WildDeer? deer;
@@ -40,10 +39,37 @@ internal partial class Meadow : Node3D
     public bool HasDeer => deer != null;
     public bool HasDog => herd.DogPosition.HasValue;
     private Vector3? Animal => deer?.FocusPosition ?? herd.DogPosition;
-    private MultiMeshInstance3D showers = null!;
+    private LocalWeather air = null!;
     public int Cell { get; private set; }
     public Biome Habitat => ground.Habitat;
-    public float Rain => raining;
+    public float Rain => air.Rain;
+    public float Snow => air.Snow;
+    public float SnowCover => air.Pack;
+    public float CampProximity => camp == null ? 0 :
+        1 - Mathf.SmoothStep(5, 37, Clearing(camera.Position.X, camera.Position.Z));
+    public float ShoreProximity => shoreProximity;
+    private float shoreProximity;
+    private Vector3 lastProbe = Vector3.Inf;
+
+    private void ListenToShore(Vector3 eye)
+    {
+        if (lastProbe.DistanceSquaredTo(eye) < 1) return;
+        lastProbe = eye;
+        var reach = 0f;
+        // A valley only sounds like water when the actual bank is within earshot.
+        for (var radius = 0; radius < 26; radius += 4)
+        {
+            for (var i = 0; i < 8; i++)
+            {
+                var point = new Vector2(eye.X, eye.Z) + Vector2.FromAngle(Mathf.Tau * i / 8) * radius;
+                if (ground.Height(point.X, point.Y) >= 0) continue;
+                reach = 1 - Mathf.SmoothStep(2, 28, Mathf.Sqrt(radius * radius + eye.Y * eye.Y));
+                break;
+            }
+            if (reach > 0 || eye.Y > 28) break;
+        }
+        shoreProximity = reach;
+    }
     public bool Following { get; private set; }
     public Vector2? AnimalScreen => Animal is { } animal && !camera.IsPositionBehind(animal)
         ? camera.UnprojectPosition(animal + Vector3.Up * (HasDeer ? .70f : .48f)) : null;
@@ -72,18 +98,24 @@ internal partial class Meadow : Node3D
         return true;
     }
 
-    public void Build(Biosphere world, int cell)
+    public static ImageTexture NoiseTexture()
+    {
+        var weather = new FastNoiseLite { Seed = 141, Frequency = .009f, FractalOctaves = 6, FractalGain = .56f };
+        using var field = weather.GetSeamlessImage(512, 512);
+        field.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(field);
+    }
+
+    public void Build(Biosphere world, int cell, ImageTexture noise)
     {
         Cell = cell;
         ground = new Landscape(world, cell);
         water.SetShaderParameter("biome", (int)ground.Habitat);
         sky.SetShaderParameter("biome", (int)ground.Habitat);
-        var weather = new FastNoiseLite { Seed = 141, Frequency = .009f, FractalOctaves = 6, FractalGain = .56f };
-        using var field = weather.GetSeamlessImage(512, 512);
-        field.GenerateMipmaps();
-        var noise = ImageTexture.CreateFromImage(field);
+        sky.SetShaderParameter("latitude", Orbit.CellNormal(cell).Y);
         water.SetShaderParameter("ripples", noise);
         sky.SetShaderParameter("noise_field", noise);
+        ground.Material.SetShaderParameter("vapor", noise);
         climate.BackgroundMode = Environment.BGMode.Sky;
         climate.Sky = new Sky { SkyMaterial = sky, RadianceSize = Sky.RadianceSizeEnum.Size64 };
         climate.AmbientLightSource = Environment.AmbientSource.Color;
@@ -126,34 +158,10 @@ internal partial class Meadow : Node3D
         life.AddChild(herd);
         life.AddChild(insects);
         insects.Build(ground);
-        Precipitation();
+        air = new LocalWeather(this, ground, noise);
         if (world.CultureAt(cell) is Settlement.Camp or Settlement.Hamlet or Settlement.Farming) FrameCamp();
         Activate();
         Update(world, 0, 0, false, false, true);
-    }
-
-    private void Precipitation()
-    {
-        var material = new StandardMaterial3D
-        {
-            AlbedoColor = new Color(.73f, .90f, 1f, .58f),
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
-        };
-        var drops = new MultiMesh
-        {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            Mesh = new BoxMesh { Size = Freezing ? new Vector3(.064f, .034f, .054f) : new Vector3(.013f, .46f, .013f), Material = material },
-            InstanceCount = 1200
-        };
-        var rnd = new Random(113);
-        for (var i = 0; i < drops.InstanceCount; i++)
-        {
-            var point = new Vector3((rnd.NextSingle() - .5f) * 55, rnd.NextSingle() * 34 - 3, (rnd.NextSingle() - .5f) * 55);
-            drops.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Back, .19f), point));
-        }
-        showers = new MultiMeshInstance3D { Multimesh = drops, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-        AddChild(showers);
     }
 
     public float HeightAt(float x, float z) => ground.Height(x, z);
@@ -244,6 +252,7 @@ internal partial class Meadow : Node3D
                 life.AddChild(people);
                 people.Build(ground.Height, (int)current, ground.Seed);
             }
+            herd.Companions = people;
             if (Following && Animal == null)
             {
                 Following = false;
@@ -274,11 +283,18 @@ internal partial class Meadow : Node3D
         Succession(world);
         life.ProcessMode = paused ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
         grove.Grow(world.Forest[Cell]);
-        grove.Animate((float)elapsed);
+        var weather = world.WeatherAt(Cell);
         var dt = (float)delta;
-        raining = Mathf.MoveToward(raining, world.RainUntil[Cell] > world.Tick ? 1 : 0, dt * 1.45f);
+
         // Sunlight changes slowly enough to see a whole generation without rapid flashes.
         var dusk = Mathf.SmoothStep(.15f, 1, .5f - .5f * Mathf.Cos((float)elapsed * Mathf.Tau / 240));
+        var time = (float)elapsed;
+        // Sunset and dawn bracket a short stretch of moonlight in the slow visual cycle.
+        var hour = Mathf.PosMod(time, 240);
+        var night = Mathf.SmoothStep(119, 144, hour) * (1 - Mathf.SmoothStep(166, 198, hour));
+        dusk = Mathf.Max(Mathf.Max(dusk, night), Mathf.SmoothStep(146, 166, hour) * (1 - Mathf.SmoothStep(179, 226, hour)));
+        air.Update(weather, dt, time, paused, dusk, night);
+        grove.Animate(time, air.Wind, air.Pack, air.Wet, air.Temperature);
         var haze = ground.Habitat switch
         {
             Biome.Rainforest => .0066f,
@@ -287,7 +303,7 @@ internal partial class Meadow : Node3D
             Biome.Alpine => .0023f,
             _ => .0024f
         };
-        var air = new Color(ground.Habitat switch
+        var horizon = new Color(ground.Habitat switch
         {
             Biome.Rainforest => "92d8c9",
             Biome.Desert => "ffd7ab",
@@ -295,37 +311,50 @@ internal partial class Meadow : Node3D
             Biome.Boreal => "aecbd7",
             _ => "b9def9"
         });
-        sun.LightColor = new Color("fff5df").Lerp(new Color("ffac62"), dusk);
-        sun.LightEnergy = (1.29f - raining * .6f) * (1 - dusk * .68f);
-        sun.Position = new Vector3(-68, 73 - 55 * dusk, 37 - 82 * dusk);
+        var gloom = air.Overcast;
+        sun.LightColor = new Color("fff5df").Lerp(new Color("ffac62"), dusk).Lerp(new Color("dbe9ff"), gloom * .66f);
+        sun.LightColor = sun.LightColor.Lerp(new Color("a2caff"), night);
+        sun.LightEnergy = (1.36f - gloom * .96f) * (1 - dusk * .65f) * (1 - .67f * night) + air.Light * .33f;
+        sun.Position = new Vector3(-68, 73 - 55 * dusk, 37 - 82 * dusk).Lerp(new Vector3(28, 43, -81), night);
         sun.LookAt(Vector3.Zero);
-        climate.AmbientLightColor = new Color("c8e7ff").Lerp(new Color("abb4ed"), dusk);
-        climate.AmbientLightEnergy = .48f - .21f * dusk;
-        climate.FogLightColor = air.Lerp(new Color("e98e79"), dusk * .79f);
-        climate.FogDensity = haze * .92f + .007f * raining;
+        climate.AmbientLightColor = new Color("c8e7ff").Lerp(new Color("abb4ed"), dusk).Lerp(new Color("ffc68a"), air.Dust);
+        climate.AmbientLightColor = climate.AmbientLightColor.Lerp(new Color("688cd4"), night);
+        climate.AmbientLightEnergy = .49f - .21f * dusk - .13f * night + .06f * gloom + .19f * air.Light;
+        climate.FogLightColor = horizon.Lerp(new Color("e98e79"), dusk * .79f)
+            .Lerp(new Color("97acbf"), gloom * .87f).Lerp(new Color("d6e4ef"), air.Snow)
+            .Lerp(new Color("db995c"), air.Dust).Lerp(new Color("354372"), night);
+        climate.FogDensity = haze + .008f * Rain + .011f * Snow + .038f * air.Fog + .014f * air.Dust;
+        climate.FogSkyAffect = .03f + .52f * air.Fog + .25f * air.Dust;
         climate.GlowIntensity = .12f + .23f * dusk;
-        settlement.LightWindows(Mathf.Max(dusk, raining * .83f));
-        herd.Weather(raining);
-        deer?.Weather(raining);
-        camp?.Weather(raining, dusk);
-        people?.Weather(raining, dusk);
-        insects.Weather(raining, dusk);
+        settlement.LightWindows(Mathf.Max(dusk, gloom * .84f));
+        var activity = new HabitatConditions(weather, world.Moisture[Cell] / 100f, dusk, air.Pack, time);
+        herd.Weather(activity);
+        deer?.Weather(activity);
+        camp?.Weather(activity);
+        people?.Weather(activity);
+        insects.Weather(activity);
+        settlement.Weather(activity);
+        air.Shade(sky, time);
+        air.Shade(water, time);
+        air.Shade(ground.Material, time);
         sky.SetShaderParameter("dusk", dusk);
+        sky.SetShaderParameter("night", night);
+        water.SetShaderParameter("night", night);
         sky.SetShaderParameter("solar", sun.Position.Normalized());
-        water.SetShaderParameter("dusk", dusk);
-        water.SetShaderParameter("rain", raining);
-        sky.SetShaderParameter("wind", (float)elapsed);
         sky.SetShaderParameter("cloudy", clouds);
-        sky.SetShaderParameter("rain", raining);
-        water.SetShaderParameter("time_s", (float)elapsed);
-        ground.Material.SetShaderParameter("dampness", world.Moisture[Cell] * .005f + raining * .46f);
-        showers.Visible = Freezing || raining > .05f;
-        if (showers.Visible)
-        {
-            showers.Multimesh.VisibleInstanceCount = (int)(1200 * Mathf.Max(Freezing ? .54f : 0, raining));
-            var fall = (float)(elapsed * (Freezing ? 1.04 : 18) % 13);
-            showers.Position = anchor + new Vector3(Freezing ? Mathf.Sin((float)elapsed) : .15f * fall, -fall, 0);
-        }
+        sky.SetShaderParameter("sheet_light", air.Light);
+        sky.SetShaderParameter("dust", air.Dust);
+        water.SetShaderParameter("cloudy", clouds);
+        water.SetShaderParameter("solar", sun.Position.Normalized());
+        water.SetShaderParameter("wind_ms", air.Wind);
+        water.SetShaderParameter("dusk", dusk);
+        water.SetShaderParameter("freeze", Mathf.SmoothStep(0, 11, -air.Temperature) * (.34f + .66f * SnowCover));
+        ground.Material.SetShaderParameter("wind_ms", air.Wind);
+        ground.Material.SetShaderParameter("snow_pack", SnowCover);
+        ground.Material.SetShaderParameter("air_c", air.Temperature);
+        ground.Material.SetShaderParameter("dampness", Mathf.Max(world.Moisture[Cell] * .0038f, air.Wet));
+        ground.Material.SetShaderParameter("dusk", dusk);
+        ground.Material.SetShaderParameter("cloudy", clouds);
         if (Following && Animal is { } animal)
         {
             anchor.X = Mathf.Lerp(anchor.X, animal.X, 1 - Mathf.Exp(-8 * dt));
@@ -347,6 +376,7 @@ internal partial class Meadow : Node3D
         anchor.Y = Math.Max(.2f, ground.Height(anchor.X, anchor.Z)) + eyeLevel;
         var eye = anchor + new Vector3(0, Mathf.Sin(pitch), Mathf.Cos(pitch)).Rotated(Vector3.Up, yaw) * range;
         eye.Y = Math.Max(eye.Y, Math.Max(.0f, ground.Height(eye.X, eye.Z)) + Mathf.Min(eyeLevel, .89f));
+        ListenToShore(eye);
         camera.Position = eye;
         camera.LookAt(anchor, Vector3.Up);
     }

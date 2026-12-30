@@ -16,19 +16,19 @@ internal partial class WildDeer : Node3D
 
     private enum Kind { Doe, Fawn, Buck }
 
-    private sealed class Deer(Kind kind, Vector2 start, Vector2 radii, float scale, float delay, float variation)
+    private enum Activity { Browse, Watch, Follow, Drink, Shelter }
+
+    private sealed class Deer(Kind kind, Vector2 start, float scale, float delay, float variation)
     {
         internal readonly Skeleton3D Rig = new() { Name = kind.ToString() };
         internal readonly Kind Type = kind;
         internal readonly float Size = scale, Delay = delay, Variation = variation;
         internal readonly Vector3[] Planted = new Vector3[4], Takeoff = new Vector3[4];
-        internal float Route, Phase, Grazing, Attention;
-        internal float Yaw = Mathf.Atan2(radii.X, .36f), Look = kind == Kind.Fawn ? .38f : -.54f;
-        internal bool Near;
-        internal Vector2 Point(float r) => start + new Vector2(radii.X * Mathf.Sin(r),
-            radii.Y * (Mathf.Cos(r) - 1) + .36f * Mathf.Sin(r));
-        internal Vector2 Tangent(float r) => new(radii.X * Mathf.Cos(r),
-            -radii.Y * Mathf.Sin(r) + .36f * Mathf.Cos(r));
+        internal Vector2 Position = start, Goal = start;
+        internal float Phase, Grazing, Attention, Speed, Pause = 1.7f + variation * 3, Thirst = .36f + variation * .32f;
+        internal float Yaw = kind == Kind.Fawn ? -1.08f : 1.13f, Look = kind == Kind.Fawn ? .38f : -.54f;
+        internal bool Near, SeekingCover;
+        internal Activity Task = kind == Kind.Doe ? Activity.Watch : Activity.Browse;
     }
 
     private readonly List<Deer> family = new();
@@ -36,22 +36,36 @@ internal partial class WildDeer : Node3D
     private float clock, rain, accumulated;
 
     internal Vector3? FocusPosition => family.Count == 0 ? null : family[0].Rig.GlobalPosition;
-    internal void Weather(float rain) => this.rain = Mathf.Clamp(rain, 0, 1);
+    private HabitatConditions conditions;
+    private Vector2? bank;
+    private Random dice = null!;
+    private ShaderMaterial coat = null!, fringe = null!;
+    private float wetness;
+    private FootContacts shadows = null!;
+
+    internal void Weather(HabitatConditions weather)
+    {
+        conditions = weather;
+        rain = weather.Rain;
+    }
 
     internal void Build(Func<float, float, float> height, int seed)
     {
-        foreach (var animal in family) animal.Rig.QueueFree();
+        foreach (var node in GetChildren()) node.QueueFree();
         family.Clear();
         ground = height;
         clock = accumulated = 0;
-        var random = new Random(seed);
-        var coat = new ShaderMaterial { Shader = new Shader { Code = Pelt } };
-        var fringe = new ShaderMaterial { Shader = coat.Shader };
+        dice = new Random(seed);
+        bank = MeadowTrail.Bank(height, .82f);
+        wetness = 0;
+        coat = new ShaderMaterial { Shader = new Shader { Code = Pelt } };
+        fringe = new ShaderMaterial { Shader = coat.Shader };
         fringe.SetShaderParameter("fringe", true);
         coat.NextPass = fringe;
-        family.Add(new Deer(Kind.Doe, new(-1.15f, 6.90f), new(.96f, .63f), 1, 0, random.NextSingle()));
-        family.Add(new Deer(Kind.Fawn, new(1.14f, 6.28f), new(-.58f, .41f), .65f, 4.16f, random.NextSingle()));
-        family.Add(new Deer(Kind.Buck, new(-3.52f, 5.18f), new(.71f, .54f), 1.06f, 7.54f, random.NextSingle()));
+        family.Add(new Deer(Kind.Doe, new(-1.15f, 6.90f), 1, 0, dice.NextSingle()));
+        family.Add(new Deer(Kind.Fawn, new(1.14f, 6.28f), .65f, 4.16f, dice.NextSingle()));
+        family.Add(new Deer(Kind.Buck, new(-3.52f, 5.18f), 1.06f, 7.54f, dice.NextSingle()));
+        shadows = new FootContacts(this, family.Count * 4);
         foreach (var animal in family)
         {
             var rig = animal.Rig;
@@ -81,32 +95,147 @@ internal partial class WildDeer : Node3D
         var dt = Mathf.Min(.09f, accumulated);
         accumulated = 0;
         clock += dt;
+        var damp = Mathf.MoveToward(wetness, rain, dt * (rain > wetness ? .39f : .051f));
+        if (wetness != damp)
+        {
+            wetness = damp;
+            coat.SetShaderParameter("wet", damp);
+            fringe.SetShaderParameter("wet", damp);
+        }
         foreach (var animal in family) Pose(animal, camera, dt);
     }
 
     private float Floor(Deer animal, Vector3 point)
     {
         var p = animal.Rig.Transform * point;
-        return (ground(p.X, p.Z) - animal.Rig.Position.Y) / animal.Size;
+        return (ground(p.X, p.Z) + .055f * conditions.Pack - animal.Rig.Position.Y) / animal.Size;
     }
 
     private static Transform3D Around(Vector3 pivot, Vector3 target, Basis basis) => new(basis, target - basis * pivot);
+
+    private void ChooseGround(Deer animal, bool shelter)
+    {
+        animal.SeekingCover = shelter;
+        var mother = family[0];
+        var young = animal.Type == Kind.Fawn;
+        var companion = young ? new Vector2(1.05f, .41f) : new Vector2(-1.66f, -1.17f);
+        if (mother.Position.X < -4) companion = young ? new(.75f, .94f) : new(1.18f, -1.25f);
+        var center = mother.Position + companion;
+        var task = Activity.Browse;
+        if (shelter)
+        {
+            var windward = conditions.Wind.Normalized();
+            center = new Vector2(-5.65f, 4.35f) + windward * .48f;
+            if (animal != mother) center += young ? new Vector2(.81f, .56f) : new Vector2(.32f, -1.31f);
+            task = Activity.Shelter;
+        }
+        else if (animal != mother && (animal.Position.DistanceTo(mother.Position) > (young ? 2.35f : 4.8f)
+            || mother.Task == Activity.Drink)) task = Activity.Follow;
+        else if (animal == mother && bank.HasValue && animal.Thirst >= 1 && conditions.Sky.Temperature > 1)
+        {
+            center = bank.Value;
+            task = Activity.Drink;
+        }
+        else
+        {
+            if (animal == mother)
+            {
+                // Moist grass is closer to the bank in dry spells. Avoid returning to the last bite.
+                center = new Vector2(-3.9f + 4.3f * conditions.Soil, 5.5f);
+                if (bank != null && animal.Thirst > .85f && animal.Position.X > -4f) center.X = -4.1f;
+            }
+            var lookout = animal.Type == Kind.Buck ? .54f : .16f;
+            if (dice.NextSingle() < lookout + conditions.Sky.Fog * .16f) task = Activity.Watch;
+        }
+
+        animal.Pause = 1.35f + dice.NextSingle() * 3.1f;
+        animal.Goal = animal.Position;
+        animal.Task = Activity.Watch;
+        for (var attempt = 0; attempt < 8; attempt++)
+        {
+            var spread = task switch
+            {
+                Activity.Drink or Activity.Shelter => 0,
+                Activity.Follow => .36f,
+                _ => animal == mother ? 2.75f : young ? .68f : 1.24f
+            };
+            var candidate = center + Vector2.FromAngle(dice.NextSingle() * Mathf.Tau) * ((.42f + .58f * dice.NextSingle()) * spread);
+            if (task != Activity.Drink && candidate.DistanceSquaredTo(animal.Position) < .14f && !shelter) continue;
+            var occupied = false;
+            foreach (var other in family)
+                if (other != animal && candidate.DistanceSquaredTo(other.Goal) < .8f) occupied = true;
+            if (occupied || !MeadowTrail.Clear(animal.Position, candidate, ground))
+            {
+                if (shelter) return;
+                if (task == Activity.Drink)
+                {
+                    // Approach the shore through the open glade, never over the tree at the inlet.
+                    center = new Vector2(-2, 6);
+                    task = Activity.Follow;
+                }
+                continue;
+            }
+            animal.Task = task;
+            animal.Goal = candidate;
+            animal.Pause += task == Activity.Drink ? 3.6f : task == Activity.Browse ? 2 : 0;
+            return;
+        }
+    }
+
+    private float Move(Deer animal, float dt)
+    {
+        var shelter = conditions.Severe || conditions.Dusk > .83f || conditions.Sky.Temperature < -12;
+        var young = animal.Type == Kind.Fawn;
+        var lagging = young && animal.Position.DistanceSquaredTo(family[0].Position) > 6.25f;
+        var arrived = animal.Position.DistanceSquaredTo(animal.Goal) < .0031f;
+        if (arrived && animal.Task == Activity.Drink && animal.Grazing > .79f)
+            animal.Thirst = Mathf.Max(0, animal.Thirst - .45f * dt);
+        else animal.Thirst = Mathf.Min(1.2f, animal.Thirst + dt * conditions.Thirst * .022f);
+        if (arrived && animal.Attention <= 0) animal.Pause -= dt;
+        if (shelter != animal.SeekingCover || animal.Pause <= 0 && animal.Task != Activity.Shelter ||
+            !shelter && lagging && animal.Task != Activity.Follow && animal.Task != Activity.Watch)
+            ChooseGround(animal, shelter);
+
+        var pace = (lagging ? 1.11f : shelter ? .84f : .53f + .085f * animal.Variation) * conditions.Traction;
+        if (animal.Attention > 1.82f) pace *= .24f;
+        // Yield when the grazing route intersects another animal. Offset the approach, never
+        // the final drinking point, so the muzzle still reaches the measured shore.
+        var waypoint = animal.Goal;
+        var toGoal = waypoint - animal.Position;
+        if (toGoal.LengthSquared() > 1)
+        {
+            var direction = toGoal.Normalized();
+            var lateral = direction.Orthogonal();
+            foreach (var other in family)
+            {
+                if (other == animal) continue;
+                var separation = animal.Position - other.Position;
+                var ahead = -separation.Dot(direction);
+                if (ahead is <= 0 or > 1.45f || Mathf.Abs(lateral.Dot(separation)) > .72f) continue;
+                var side = lateral.Dot(separation) < 0 ? -1 : 1;
+                var bypass = animal.Position + direction * .58f + lateral * (.81f * side);
+                if (MeadowTrail.Clear(animal.Position, bypass, ground)) waypoint = bypass;
+            }
+        }
+        var lastYaw = animal.Yaw;
+        var step = MeadowTrail.Approach(ref animal.Position, waypoint, ref animal.Yaw, ref animal.Speed,
+            pace, dt, 2.04f, animal.Task == Activity.Drink);
+        var pivot = .24f * Mathf.Abs(Mathf.AngleDifference(lastYaw, animal.Yaw)) * animal.Size;
+        animal.Phase = (animal.Phase + (step + pivot) / (Stride * animal.Size)) % 1;
+        return Mathf.SmoothStep(.01f, .43f, Mathf.Max(animal.Speed, pivot / Mathf.Max(.001f, dt)));
+    }
 
     private void Pose(Deer animal, Camera3D? camera, float dt)
     {
         var rig = animal.Rig;
         var t = clock * (.953f + .083f * animal.Variation) + animal.Delay;
-        var cycle = t % 13.7f;
-        var walk = Mathf.SmoothStep(7.65f, 8.44f, cycle) * (1 - Mathf.SmoothStep(11.44f, 12.42f, cycle));
-        var graze = Mathf.SmoothStep(2.76f, 4.07f, cycle) * (1 - Mathf.SmoothStep(6.25f, 7.46f, cycle));
-        var step = (.425f + .048f * Mathf.Sin(t * 1.63f) + rain * .035f) * walk * dt * animal.Size;
-        var tangent = animal.Tangent(animal.Route);
-        animal.Route = (animal.Route + step / tangent.Length()) % Mathf.Tau;
-        animal.Yaw = Mathf.RotateToward(animal.Yaw, Mathf.Atan2(tangent.X, tangent.Y), 1.85f * dt * walk);
-        animal.Phase = (animal.Phase + step / (Stride * animal.Size)) % 1;
-        var point = animal.Point(animal.Route);
+        var walk = Move(animal, dt);
+        var drinking = animal.Task == Activity.Drink && Mathf.Cos(animal.Yaw + Mathf.Pi / 2) > .96f;
+        var graze = animal.Position.DistanceSquaredTo(animal.Goal) < .004f &&
+            (animal.Task == Activity.Browse || drinking) ? 1 - walk : 0;
+        var point = animal.Position;
         var basis = new Basis(Vector3.Up, animal.Yaw).Scaled(Vector3.One * animal.Size);
-        rig.Transform = new Transform3D(basis, new Vector3(point.X, ground(point.X, point.Y), point.Y));
+        rig.Transform = new Transform3D(basis, new Vector3(point.X, ground(point.X, point.Y) + .055f * conditions.Pack, point.Y));
 
         // A close observer interrupts grazing, but a stationary viewer soon becomes familiar.
         var bearing = animal.Type == Kind.Fawn ? .54f : -.73f;
@@ -132,8 +261,9 @@ internal partial class WildDeer : Node3D
         var fore = Floor(animal, new Vector3(0, 0, .285f));
         var rear = Floor(animal, new Vector3(0, 0, -.322f));
         var hips = new Transform3D(Basis.Identity, new Vector3(-sway, rear - bob, 0));
+        var kneel = drinking ? Mathf.Clamp(fore + rig.Position.Y / animal.Size - .1f, 0, .19f) : 0;
         var chest = new Transform3D(Basis.Identity, new Vector3(sway,
-            fore + bob - .045f * animal.Grazing + .003f * Mathf.Sin(3.02f * t), .025f * animal.Grazing));
+            fore + bob - (.045f + kneel) * animal.Grazing + .003f * Mathf.Sin(3.02f * t), .025f * animal.Grazing));
         var spine = new Basis(Vector3.Right, -Mathf.Atan2(chest.Origin.Y - hips.Origin.Y, .607f));
         rig.SetBonePose(0, hips);
         rig.SetBonePose(1, Around(new Vector3(0, .71f, 0),
@@ -150,7 +280,7 @@ internal partial class WildDeer : Node3D
     {
         var rig = animal.Rig;
         var eating = animal.Grazing;
-        var watch = Mathf.Max(alert, .78f * (1 - Mathf.SmoothStep(1.72f, 2.61f, t % 13.7f)));
+        var watch = Mathf.Max(alert, animal.Task == Activity.Watch ? .66f : .11f);
         watch *= 1 - Mathf.SmoothStep(1.84f, 2.86f, Mathf.Abs(bearing));
         var scan = .245f * Mathf.Sin(1.05f * t) + .085f * Mathf.Sin(2.76f * t);
         var gaze = Mathf.Lerp(scan, Mathf.Clamp(bearing, -1.32f, 1.32f), watch);
@@ -162,8 +292,10 @@ internal partial class WildDeer : Node3D
         var reach = Poll - Shoulder;
         var headScale = animal.Type == Kind.Fawn ? 1.14f : 1;
         var mouth = new Vector3(0, -.125f, .267f).Rotated(Vector3.Right, tilt) * headScale;
-        var bite = .011f * Mathf.Sin(t * 9) + .007f * Mathf.Sin(4.73f * t);
-        var height = Floor(animal, new Vector3(0, 0, .814f)) + .049f + bite - mouth.Y;
+        var drinking = animal.Task == Activity.Drink;
+        var bite = drinking ? -.024f + .014f * Mathf.Sin(5.1f * t) : .011f * Mathf.Sin(t * 9) + .007f * Mathf.Sin(4.73f * t);
+        var surface = drinking ? -rig.Position.Y / animal.Size : Floor(animal, new Vector3(0, 0, .814f));
+        var height = surface + .049f + bite - mouth.Y;
         var pitch = (Mathf.Atan2(reach.Y, reach.Z) -
             Mathf.Asin(Mathf.Clamp((height - root.Y) / reach.Length(), -.91f, .91f))) * eating + nod * .42f;
         var bend = new Vector3(pitch, .47f * animal.Look, 0);
@@ -174,19 +306,26 @@ internal partial class WildDeer : Node3D
         rig.SetBonePose(4, neck);
         rig.SetBonePose(Head, head);
         var chin = Poll + new Vector3(0, -.056f, .057f);
-        var chewing = .5f + .5f * Mathf.Sin(t * 11.7f);
+        var chewing = .5f + .5f * Mathf.Sin(t * (drinking ? 5.1f : 10.5f) + .7f * Mathf.Sin(t));
         rig.SetBonePose(Jaw, head * Around(chin, chin, new Basis(Vector3.Right, (.016f + .059f * eating) * chewing)));
         var blink = Mathf.SmoothStep(0, 1, 1 - Mathf.Abs((t + .21f * Mathf.Sin(t)) % 4.61f - 2.34f) / .127f);
+        var wind = conditions.Wind;
+        var facing = Vector2.FromAngle(Mathf.Pi * .5f - animal.Yaw - animal.Look);
+        var exposure = Mathf.SmoothStep(1, 11, -wind.Dot(facing));
+        var squint = conditions.Sky.Precipitation * (.11f + .23f * exposure);
         for (var i = 0; i < 2; i++)
         {
             var sign = i == 0 ? -1 : 1;
             var ear = Ear(sign);
             var twitch = Mathf.Pow(Mathf.Max(0, Mathf.Sin(t * (1.63f + i * .28f) + i * 3.15f)), 32);
-            var rotation = new Vector3(-.21f * rain + .16f * twitch, sign * (.16f * Mathf.Sin(t * 2 + i) - .59f * twitch),
+            var listening = watch * Mathf.Clamp(bearing - animal.Look, -.84f, .84f);
+            var rotation = new Vector3(-.21f * rain - .18f * exposure + .16f * twitch,
+                sign * (.16f * Mathf.Sin(t * 2 + i) - .59f * twitch) + .34f * listening,
                 sign * (.12f * watch - .22f * eating - .16f * twitch));
             rig.SetBonePose(Ears + i, head * Around(ear, ear, Basis.FromEuler(rotation)));
             var eye = Eye(sign);
-            rig.SetBonePose(Eyes + i, head * Around(eye, eye, Basis.Identity.Scaled(new Vector3(1, 1 - .955f * blink, 1))));
+            var opening = Mathf.Max(.045f, 1 - .955f * blink - squint);
+            rig.SetBonePose(Eyes + i, head * Around(eye, eye, Basis.Identity.Scaled(new Vector3(1, opening, 1))));
         }
     }
 
@@ -213,18 +352,17 @@ internal partial class WildDeer : Node3D
         if (swing == 0) animal.Takeoff[index] = animal.Planted[index];
         else if (walk > 0)
         {
-            var ahead = animal.Route + (1.315f - phase) * Stride * walk * animal.Size / animal.Tangent(animal.Route).Length();
-            var p = animal.Point(ahead);
-            var heading = animal.Tangent(ahead);
-            var landing = new Vector3(p.X, 0, p.Y) + animal.Size * hoof.Rotated(Vector3.Up, Mathf.Atan2(heading.X, heading.Y));
+            var ahead = Mathf.Min((1.315f - phase) * Stride * walk * animal.Size *
+                Mathf.SmoothStep(0, .35f, animal.Speed), animal.Position.DistanceTo(animal.Goal));
+            var landing = rig.Transform * hoof + Vector3.Back.Rotated(Vector3.Up, animal.Yaw) * ahead;
             animal.Planted[index] = animal.Takeoff[index].Lerp(landing, Mathf.SmoothStep(0, 1, swing));
         }
         var foot = rig.Transform.AffineInverse() * animal.Planted[index];
         foot.X = Mathf.Clamp(foot.X, hoof.X - .056f, hoof.X + .056f);
         foot.Z = Mathf.Clamp(foot.Z, hoof.Z - .22f, hoof.Z + .22f);
-        var floor = Floor(animal, foot);
-        var incline = -Mathf.Atan2(Floor(animal, foot + .065f * Vector3.Back) - floor, .065f);
-        foot.Y = hoof.Y + floor + .092f * lift;
+        var support = FootSupport.Sample(ground, rig.Transform, foot, .025f, .059f, .026f, conditions.Pack);
+        shadows.Place((int)animal.Type * 4 + index, support, .122f, .193f, lift, conditions);
+        foot.Y = hoof.Y + support.Height - .004f + (.092f + .028f * conditions.Pack) * lift;
         var reach = foot.Z - hoof.Z;
         var wrist = foot + ankle - hoof;
         wrist.Z -= .27f * reach + (front ? -.065f : .038f) * lift;
@@ -244,7 +382,8 @@ internal partial class WildDeer : Node3D
         rig.SetBonePose(bone, Segment(root, joint, shoulder, knee));
         rig.SetBonePose(bone + 1, Segment(joint, ankle, knee, wrist));
         rig.SetBonePose(bone + 2, Segment(ankle, hoof, wrist, foot));
-        rig.SetBonePose(bone + 3, Around(hoof, foot, new Basis(Vector3.Right, incline * (1 - lift) + .47f * lift)));
+        var turn = new Vector3(support.Pitch * (1 - lift) + .47f * lift, 0, support.Roll * (1 - lift));
+        rig.SetBonePose(bone + 3, Around(hoof, foot, Basis.FromEuler(turn)));
     }
 
     private static Transform3D Segment(Vector3 a, Vector3 b, Vector3 start, Vector3 end)
@@ -293,8 +432,12 @@ internal partial class WildDeer : Node3D
             Loft(40, 0, 0, 0, Vector3.Up, (p, s) =>
             {
                 var coat = flank.Lerp(back, Mathf.SmoothStep(.11f, .98f, s));
-                var rump = Mathf.SmoothStep(.391f, .498f, -p.Z) * (1 - Mathf.SmoothStep(.32f, .83f, s));
-                return Brisket(p, coat.Lerp(Milk, Mathf.Max(rump, Mathf.SmoothStep(.54f, .94f, -s))));
+                var edge = -p.Z + .024f * s + .013f * Mathf.Sin(p.Y * 34 + 8 * p.X);
+                var rump = Mathf.SmoothStep(.427f, .509f, edge) * (1 - Mathf.SmoothStep(.25f, .72f, s));
+                var trim = Mathf.SmoothStep(.403f, .467f, edge) * (1 - rump);
+                var spine = Mathf.SmoothStep(.85f, 1, s) * (1 - Mathf.SmoothStep(.02f, .2f, p.Z));
+                coat = coat.Darkened(.23f * trim + .16f * spine);
+                return Brisket(p, coat.Lerp(Milk, Mathf.Max(.93f * rump, Mathf.SmoothStep(.54f, .94f, -s))));
             }, spots,
                 new(682, -522, 1, 1), new(682, -501, 74, 94), new(680, -454, 131, 155),
                 new(685, -374, 156, 176), new(690, -297, 157, 172), new(694, -200, 144, 157, .31f),
@@ -403,8 +546,40 @@ internal partial class WildDeer : Node3D
                     new(.0035f, .0028f, .0016f), face, lid, new Color("fcf8e9"), 1);
                 Oval(Poll + new Vector3(side * .024f, -.092f, .276f), new(.0102f, .006f, .003f),
                     new Vector3(side * .51f, .09f, .85f), Head, Ebony, .22f);
+                FacialHair(eye, face, side);
                 Pinna(i, side);
                 if (kind == Kind.Buck) Antler(side);
+            }
+        }
+
+        private void FacialHair(Vector3 eye, Vector3 face, int side)
+        {
+            // Tapered lashes and sensory hairs are part of the same skinned surface as the face.
+            void Strand(Vector3 root, Vector3 direction, float radius, Color color)
+            {
+                var tangent = direction.Normalized();
+                var u = tangent.Cross(Vector3.Up).Normalized();
+                var v = tangent.Cross(u);
+                Patch(5, 3, (angle, t) =>
+                {
+                    var cross = u * Mathf.Cos(angle) + v * Mathf.Sin(angle);
+                    var bend = Vector3.Down * (.14f * direction.Length() * t * t);
+                    var point = root + direction * t + bend + cross * (radius * (1 - .93f * t));
+                    return new Vertex(point, color, Head, Head, 0, 0, .12f);
+                });
+            }
+            var lateral = Vector3.Up.Cross(face).Normalized();
+            for (var k = -3; k <= 3; k++)
+            {
+                var root = eye + .003f * face + lateral * (.006f * k)
+                    + Vector3.Up * (.017f - .00043f * k * k);
+                Strand(root, face * .014f + lateral * (.0021f * k) + Vector3.Up * .008f, .00108f, Velvet);
+            }
+            for (var k = 0; k < 7; k++)
+            {
+                var root = Poll + new Vector3(side * .038f, -.097f + .003f * (k % 2), .205f + .007f * k);
+                var direction = new Vector3(side * (.045f - .002f * k), .007f - .0033f * k, -.018f + .008f * k);
+                Strand(root, direction, .00073f, k % 3 == 0 ? Milk : Velvet);
             }
         }
 
@@ -421,9 +596,11 @@ internal partial class WildDeer : Node3D
                 var b = Mathf.Sin(angle);
                 var envelope = .014f + Mathf.Pow(Mathf.Sin(Mathf.Pi * (.074f + .925f * t)), .81f);
                 var width = .053f * envelope * (1.13f - .35f * t);
-                var cup = envelope * (.014f * b + .021f * a * a);
+                var fold = Mathf.Exp(-Mathf.Pow((a + side * .46f) * 5, 2)) * Mathf.Sin(Mathf.Pi * t);
+                var cup = envelope * (.015f * b + .024f * a * a + .006f * fold);
                 var p = basePoint + up * (.202f * t) + across * (width * a) + forward * (cup - .039f * t * t);
-                var lining = inner.Lerp(Milk, Mathf.SmoothStep(.15f, .84f, Mathf.Abs(a)));
+                var shade = inner.Darkened(.34f * (1 - t)).Lerp(Biscuit, .54f * fold);
+                var lining = shade.Lerp(Milk, Mathf.SmoothStep(.25f, .84f, Mathf.Abs(a)));
                 var color = back.Lerp(lining, Mathf.SmoothStep(-.15f, .22f, b));
                 color = color.Lerp(Velvet, Mathf.Max(Mathf.SmoothStep(.84f, 1, t), Mathf.SmoothStep(.94f, 1, Mathf.Abs(a))));
                 var bone = Ears + index;
@@ -433,7 +610,11 @@ internal partial class WildDeer : Node3D
 
         private void Antler(int side)
         {
-            Vector3 Branch(float x, float y, float z) => Poll + .001f * new Vector3(side * x, y, z);
+            Vector3 Branch(float x, float y, float z)
+            {
+                var crown = Mathf.SmoothStep(98, 365, y);
+                return Poll + .001f * new Vector3(side * (x + 13 * crown), y - 8 * crown * side, z + 12 * crown * side);
+            }
             var basePoint = Branch(41, 78, 24);
             var fork = Branch(75, 214, -9);
             var tip = Branch(94, 278, -36);
@@ -539,6 +720,7 @@ internal partial class WildDeer : Node3D
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
         uniform bool fringe = false;
+        uniform float wet = 0.;
 
         float grain(vec2 cell) {
             vec3 p = fract(cell.xyx * vec3(.1031, .11369, .13787));
@@ -548,7 +730,7 @@ internal partial class WildDeer : Node3D
 
         void vertex() {
             if (fringe && UV2.y < .01) {
-                VERTEX += .0045 * (NORMAL + vec3(0., -.32, -.23));
+                VERTEX += .0045 * (1. - .65 * wet) * (NORMAL + vec3(0., -.32, -.23));
             }
         }
 
@@ -573,8 +755,8 @@ internal partial class WildDeer : Node3D
             }
             float tuft = grain(floor(lay * vec2(67., 158.)));
             base *= 1. + coat * (.095 * (tuft - .5) + .18 * detail * (hair - .5));
-            ALBEDO = base;
-            ROUGHNESS = mix(.83, .135, UV2.y);
+            ALBEDO = base * (1. - .23 * wet * coat);
+            ROUGHNESS = mix(.83 - .28 * wet, .135, UV2.y);
             SPECULAR = mix(.18, .65, UV2.y);
             BACKLIGHT = base * coat * (.04 + .21 * pow(edge, 3.));
             RIM = .14 * coat * edge;

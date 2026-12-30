@@ -6,25 +6,60 @@ namespace EarthB.Planet;
 // A local scene illustrates the population in a cell. It never changes the simulated world.
 internal partial class Settlers : Node3D
 {
-    private const int Hips = 0, Chest = 1, Head = 2, Arms = 3, Legs = 9, Tool = 15;
+    private const int Hips = 0, Chest = 1, Head = 2, Arms = 3, Legs = 9, Tool = 15, Cargo = 16, Eyes = 17, Collar = 18;
     private const float Stride = 1.05f, Stance = .56f;
     private static readonly Vector2 Fire = new(5.3f, -4.6f);
     private readonly List<Resident> people = new();
     private Func<float, float, float> height = null!;
     private ShaderMaterial? cloth;
+    private FootContacts shadows = null!;
     private int stage;
-    private float rain, dusk, pending;
-    private bool shelter;
+    private float rain, dusk, pending, dampness, chill;
+    private bool shelter, homeward;
+    private HabitatConditions conditions;
+    private Random dice = null!;
+
+    internal Vector2 DogRest => stage >= 4 ? new Vector2(5.1f, -4.61f) : new Vector2(2.86f, -4.23f);
+    internal Vector2? Carrier(Vector2 dog)
+    {
+        Vector2? best = null;
+        var nearest = 56f;
+        foreach (var person in people)
+        {
+            if (person.Load < .5f || person.Position.Y < -1f) continue;
+            var distance = dog.DistanceSquaredTo(person.Position);
+            if (distance >= nearest) continue;
+            nearest = distance;
+            best = person.Position + new Vector2(-.93f, .76f);
+        }
+        return best;
+    }
+
+    // Same local axes as Hamlet's rotated plan. Nobody cuts across the fences or well.
+    private static Vector2 Yard(float x, float z) =>
+        new Vector2(Landscape.TownX, Landscape.TownZ) + new Vector2(x, z).Rotated(.36f);
+    private static Vector2 Gate(int id) => Yard(-1.65f + id * .62f, 11.24f);
+
+    private static Vector2 Cover(int id, int stage) => stage switch
+    {
+        1 => id == 0 ? new(2.36f, -6.57f) : new(3.06f, -6.17f),
+        4 => Yard(-1.98f + id * .62f, 4.16f + .14f * id),
+        _ => id <= 1 ? new(2.36f + .7f * id, -6.57f + .4f * id)
+            : new(5.31f + .66f * (id - 2), -9.68f)
+    };
+
+    private enum Errand { Forage, Deliver, Shelter, ReturnFromCover }
 
     private readonly record struct Route(Vector2 Home, Vector2 Work, float Start);
 
     // Each lane stays on its own side of the fire, with the barley field on the east.
-    private static Route Lane(int i, int age) => i switch
+    private static Route Lane(int i, int age) => age == 4 ?
+        new(Yard(-1.7f + i * .62f, 6.7f), new Vector2(1.3f + i * 2.03f, i % 2 == 0 ? 1.71f : 2.85f), .35f + i * .11f) : i switch
     {
         0 => new(new(3.65f, -4.4f), new(1.65f, 2.14f), .56f),
-        1 => new(new(4.68f, -2.78f), new(4.17f, 2.85f), .93f),
+        1 => new(new(4.28f, -3.45f), new(4.17f, 2.85f), .93f),
         2 => new(new(7.03f, -3.5f), new(6.44f, 2.23f), .48f),
-        3 => age == 3 ? new(new(7.09f, -5.54f), new(9.48f, -3.7f), 1)
+        3 => age == 3 ? new(new(7.09f, -5.54f), new(9.79f, -4.75f), 1)
             : new(new(9.45f, -5.1f), new(9.48f, -.7f), .72f),
         _ => new(new(7.8f, -7.72f), new(8.05f, -.81f), .26f)
     };
@@ -36,7 +71,12 @@ internal partial class Settlers : Node3D
         public readonly Route Lane = lane;
         public readonly float Size = size, Pace = pace;
         public Vector2 Position = lane.Home.Lerp(lane.Work, lane.Start);
-        public bool Outbound = true;
+        public Vector2 Work = lane.Work;
+        public Vector2? Via;
+        public Errand Task;
+        public float Load, WarmHands, Crouch;
+        public readonly Vector3[] Contacts = new Vector3[2], LiftOff = new Vector3[2];
+        public bool Planted;
         public float Time = offset, Phase = (offset * .17f) % 1;
         public float Yaw = (lane.Work - lane.Home).AngleTo(Vector2.Down);
         public float Wait = lane.Start == 1 ? 7.3f : 0, Speed, Working;
@@ -52,20 +92,22 @@ internal partial class Settlers : Node3D
         cloth = null;
         SetProcess(stage > 0);
         if (stage <= 0) return;
-        var random = new Random(seed ^ 0x3751);
+        dice = new Random(seed ^ 0x3751);
         cloth = Landscape.Shader("settlercloth");
         cloth.SetShaderParameter("wet", rain);
+        shadows = new FootContacts(this, Math.Min(stage + 1, 5) * 2);
         var skin = new Skin();
-        for (var j = 0; j <= Tool; j++) skin.AddBind(j, Transform3D.Identity);
+        for (var j = 0; j <= Collar; j++) skin.AddBind(j, Transform3D.Identity);
         for (var i = 0; i < Math.Min(stage + 1, 5); i++)
         {
             var route = Lane(i, stage);
             if (height(route.Home.X, route.Home.Y) < .35f || height(route.Work.X, route.Work.Y) < .35f) continue;
-            var size = (i % 2 == 0 ? 1.015f : .948f) + random.NextSingle() * .042f;
-            var person = new Resident(i, route, size, .82f + random.NextSingle() * .23f, random.NextSingle() * 11);
+            var size = (i % 2 == 0 ? 1.015f : .948f) + dice.NextSingle() * .042f;
+            var person = new Resident(i, route, size, .82f + dice.NextSingle() * .23f, dice.NextSingle() * 11);
+            if (stage == 4) person.Position = Gate(i).Lerp(route.Work, route.Start);
             var rig = person.Rig;
             AddChild(rig);
-            for (var j = 0; j <= Tool; j++)
+            for (var j = 0; j <= Collar; j++)
             {
                 rig.AddBone($"Joint {j}");
                 rig.SetBoneRest(j, Transform3D.Identity);
@@ -83,13 +125,35 @@ internal partial class Settlers : Node3D
         }
     }
 
-    internal void Weather(float rain, float dusk)
+    internal void Weather(HabitatConditions weather)
     {
-        if (rain != this.rain) cloth?.SetShaderParameter("wet", rain);
-        this.rain = Clamp(rain, 0, 1);
-        this.dusk = Clamp(dusk, 0, 1);
-        if (rain > .47f || dusk > .72f) shelter = true;
-        else if (rain < .2f && dusk < .54f) shelter = false;
+        conditions = weather;
+        rain = weather.Rain;
+        dusk = weather.Dusk;
+        if (weather.Severe || rain > .46f || weather.Sky.Temperature < -14) shelter = true;
+        else if (rain < .23f && weather.Sky.Precipitation < .28f) shelter = false;
+        if (shelter || dusk > .78f || weather.Heat > .92f) homeward = true;
+        else if (dusk < .55f && weather.Heat < .76f) homeward = false;
+    }
+
+    private void Begin(Resident p, Errand next)
+    {
+        p.Task = next;
+        p.Wait = 0;
+        p.Via = null;
+        if (next is Errand.Shelter or Errand.ReturnFromCover)
+        {
+            if (stage < 4) p.Via = p.Id < 2 ? new Vector2(3.53f + p.Id * .24f, -5.2f)
+                : new Vector2(7.2f + .34f * (p.Id - 2), -7.13f);
+            return;
+        }
+        if (stage == 4) p.Via = Gate(p.Id);
+        if (next != Errand.Forage || p.Id == 3 && stage == 3) return;
+        // New patches along the damp margin after a dry spell. Keep the farmer inside the gate.
+        var margin = (conditions.Soil - .7f) * .97f;
+        var patch = p.Lane.Work + new Vector2((dice.NextSingle() - .5f) * 1.44f + margin,
+            (dice.NextSingle() - .5f) * 2.34f + .63f * conditions.Soil);
+        p.Work = height(patch.X, patch.Y) > .4f ? patch : p.Lane.Work;
     }
 
     public override void _Process(double delta)
@@ -100,73 +164,131 @@ internal partial class Settlers : Node3D
         if (camera != null && camera.Position.LengthSquared() > 36 * 36 && pending < 1f / 24) return;
         var dt = Min(.1f, pending);
         pending = 0;
+        var moisture = Max(rain, conditions.Sky.Precipitation * .41f);
+        var damp = MoveToward(dampness, moisture, dt * (dampness < moisture ? .46f : .043f));
+        if (damp != dampness) cloth?.SetShaderParameter("wet", damp);
+        dampness = damp;
+        var cold = Max(conditions.Pack, 1 - SmoothStep(-6, 10, conditions.Sky.Temperature));
+        chill = MoveToward(chill, cold, dt * .71f);
         foreach (var person in people) Animate(person, dt);
     }
 
     private void Animate(Resident p, float dt)
     {
         p.Time += dt;
-        if (shelter && p.Outbound)
-        {
-            p.Outbound = false;
-            p.Wait = 0;
-        }
+        if (homeward && p.Task == Errand.Forage) Begin(p, Errand.Deliver);
         var lane = p.Lane;
-        var offset = (p.Outbound ? lane.Work : lane.Home) - p.Position;
-        var distance = offset.Length();
-        var arrived = distance < .045f;
-        if (arrived && p.Wait <= 0)
-            p.Wait = 3.3f + p.Id * .37f + (p.Outbound ? 1.7f : 0) + Sin(p.Time);
-        if (arrived && !shelter)
+        var destination = p.Task switch
         {
+            Errand.Forage => p.Work,
+            Errand.Shelter => Cover(p.Id, stage),
+            _ => lane.Home
+        };
+        if (p.Via is { } waypoint && waypoint.DistanceSquaredTo(p.Position) < .028f) p.Via = null;
+        var offset = (p.Via ?? destination) - p.Position;
+        var distance = offset.Length();
+        var arrived = distance < .045f && p.Via == null;
+        var harvesting = p.Task == Errand.Forage;
+        var inside = p.Task == Errand.Shelter;
+        var atFire = arrived && !harvesting && !inside && stage < 4;
+        if (arrived)
+        {
+            if (p.Wait <= 0) p.Wait = (harvesting ? 4.16f : 2.72f) + dice.NextSingle() * 3.35f;
             p.Wait -= dt;
-            if (p.Wait <= 0) p.Outbound = !p.Outbound;
+            var load = harvesting && p.Id is 1 or 2 ? 1 : 0;
+            p.Load = MoveToward(p.Load, load, dt * (harvesting ? .27f : .75f));
+            if (inside && !shelter) Begin(p, Errand.ReturnFromCover);
+            else if (!inside && !harvesting && shelter && p.Load < .1f) Begin(p, Errand.Shelter);
+            else if (p.Wait <= 0 && !inside && !homeward)
+                Begin(p, harvesting ? Errand.Deliver : Errand.Forage);
         }
 
         var facing = offset;
         if (arrived)
         {
-            if (p.Outbound) facing = p.Id == 3 ? new(1, .27f) : new(p.Id % 2 == 0 ? .61f : -.63f, 1);
-            else facing = stage < 4 ? Fire - p.Position : new Vector2(7.72f, -9.6f) - p.Position;
+            if (harvesting) facing = p.Id == 3 ? new(1, .11f) : new(p.Id % 2 == 0 ? .61f : -.63f, 1);
+            else if (inside) facing = new Vector2(.27f, 1) - conditions.Wind.LimitLength(1) * .45f;
+            else facing = stage < 4 ? Fire - p.Position : Yard(2.05f, 5.32f) - p.Position;
         }
         var desired = Atan2(facing.X, facing.Y);
+        var lastYaw = p.Yaw;
         p.Yaw = RotateToward(p.Yaw, desired, dt * 2.85f);
-        var target = arrived ? 0 : Min(distance * 3.5f, p.Pace * (1 + rain * .27f));
+        var pivot = .12f * Abs(AngleDifference(lastYaw, p.Yaw));
+        var target = arrived ? 0 : Min(distance * 3.5f, p.Pace * conditions.Traction * (1 + rain * .32f - .11f * p.Load));
         target *= SmoothStep(.52f, .98f, Cos(desired - p.Yaw));
         p.Speed = MoveToward(p.Speed, target, dt * 2.8f);
         var advance = arrived ? 0 : Min(distance, p.Speed * dt);
-        if (advance > 0) p.Position += offset * (advance / distance);
-        p.Phase = (p.Phase + advance / (Stride * p.Size)) % 1;
-        var labor = arrived && p.Outbound && !shelter;
+        if (advance > 0)
+        {
+            var direction = offset / distance;
+            var move = direction;
+            foreach (var other in people)
+            {
+                if (other == p) continue;
+                var separation = p.Position - other.Position;
+                if (separation.LengthSquared() >= .71f || separation.Dot(direction) > 0) continue;
+                var lateral = direction.Orthogonal();
+                var side = lateral.Dot(separation) < 0 ? -1 : 1;
+                move += lateral * (side * .83f * (1 - SmoothStep(.36f, .84f, separation.Length())));
+            }
+            p.Position += move.Normalized() * advance;
+        }
+        p.Phase = (p.Phase + (advance + pivot) / (Stride * p.Size)) % 1;
+        var labor = arrived && harvesting && !homeward;
+        var warm = atFire && !shelter && (conditions.Cold || dusk > .45f || p.Id == 0);
+        p.WarmHands = MoveToward(p.WarmHands, warm ? 1 : 0, dt * 1.17f);
+        p.Crouch = MoveToward(p.Crouch, arrived && (inside || atFire && homeward) ? 1 : 0, dt * 1.37f);
         p.Working = MoveToward(p.Working, labor ? 1 : 0, dt * 2.05f);
         var yaw = new Basis(Vector3.Up, p.Yaw).Scaled(Vector3.One * p.Size);
-        var root = new Vector3(p.Position.X, height(p.Position.X, p.Position.Y), p.Position.Y);
+        var root = new Vector3(p.Position.X, height(p.Position.X, p.Position.Y) + .055f * conditions.Pack, p.Position.Y);
         p.Rig.Transform = new Transform3D(yaw, root);
 
-        var walking = SmoothStep(0, .66f, p.Speed);
+        var walking = SmoothStep(0, .66f, Max(p.Speed, pivot / Max(.001f, dt)));
         var wave = Cos(Tau * (p.Phase - .035f)) * walking;
         var rhythm = .5f - .5f * Cos(p.Time * (2.33f + .12f * p.Id));
-        var gather = p.Id is 1 or 3 ? p.Working * (.39f + .61f * rhythm) : 0;
-        var lean = .055f + .068f * walking + .16f * rain + .78f * gather;
+        var gather = p.Id is 1 or 2 or 3 ? p.Working * (.33f + .67f * rhythm) : 0;
+        var carrying = p.Id is 1 or 2 ? p.Load : 0;
+        var lean = .055f + .068f * walking + .16f * rain + .84f * gather + .096f * carrying + .076f * chill +
+            .2f * p.Crouch + .09f * p.WarmHands;
         var breathing = .004f * Sin(p.Time * 2.64f);
-        var rise = -.018f - .035f * wave * wave - .156f * gather;
-        var shift = new Vector3(.026f * Sin(Tau * p.Phase) * walking, rise, -.09f * gather);
+        var rise = -.018f - .035f * wave * wave - .254f * gather - .287f * p.Crouch;
+        var shift = new Vector3(.026f * Sin(Tau * p.Phase) * walking, rise, -.09f * gather - .123f * p.Crouch);
         var hips = Pivot(new(0, .9f, 0), new Vector3(0, .9f, 0) + shift, new Basis(Vector3.Up, .083f * wave));
         var spine = new Vector3(0, .991f, 0);
         var chest = Pivot(spine, hips * spine + Vector3.Up * breathing,
             Basis.FromEuler(new(lean, -.106f * wave, -.034f * wave + .015f * Sin(p.Time))));
         var atlas = new Vector3(0, 1.479f, .022f);
         var looking = .31f * Sin(.9f * p.Time) + .13f * Sin(1.78f * p.Time) - .13f * wave;
-        var pitch = .065f + .28f * rain + .11f * dusk + .78f * gather + .053f * Sin(1.63f * p.Time);
+        var wind = conditions.Wind;
+        var headwind = Max(0, -wind.Dot(new Vector2(Sin(p.Yaw), Cos(p.Yaw)))) / 12;
+        var pitch = .065f + .21f * rain + .095f * dusk + .78f * gather + .053f * Sin(1.63f * p.Time)
+            + Min(.21f, headwind * .086f) + .066f * chill;
         var head = Pivot(atlas, chest * atlas, Basis.FromEuler(new(pitch, looking, .045f * Sin(p.Time * 1.21f))));
         p.Rig.SetBonePose(Hips, hips);
         p.Rig.SetBonePose(Chest, chest);
         p.Rig.SetBonePose(Head, head);
+        var blink = 1 - SmoothStep(.013f, .119f, Abs(PosMod(p.Time + .51f * Sin(p.Time * .83f), 4.17f + p.Id * .23f) - 2));
+        var opening = Max(.055f, 1 - .95f * blink - .18f * rain - Min(.16f, headwind * .1f));
+        var eyes = new Vector3(0, 1.579f, .093f);
+        p.Rig.SetBonePose(Eyes, head * Pivot(eyes, eyes, Basis.Identity.Scaled(new Vector3(1, opening, 1))));
+        // The folds sit inside the shoulder wrap in warm air and stand up against the wind.
+        var collar = new Vector3(0, 1.427f, 0);
+        var wrap = .14f + .86f * Max(chill, dampness * .75f);
+        p.Rig.SetBonePose(Collar, chest * Pivot(collar, collar,
+            Basis.Identity.Scaled(new Vector3(.86f + .14f * wrap, wrap, .86f + .14f * wrap))));
+        if (p.Id is 1 or 2)
+        {
+            var basePoint = new Vector3(0, 1.317f, -.21f);
+            var growth = .02f + .98f * SmoothStep(0, 1, carrying);
+            p.Rig.SetBonePose(Cargo, chest * Pivot(basePoint, basePoint,
+                Basis.Identity.Scaled(new Vector3(.72f + .28f * growth, growth, .8f + .2f * growth))));
+        }
         for (var side = 0; side < 2; side++)
         {
             Leg(p, side, hips, walking);
             Arm(p, side, chest, wave, gather, rhythm);
         }
+        p.Planted = true;
     }
 
     private static Transform3D Pivot(Vector3 joint, Vector3 target, Basis rotation) =>
@@ -183,17 +305,28 @@ internal partial class Settlers : Node3D
         var side = 2 * i - 1;
         var phase = (p.Phase + i * .5f) % 1;
         var swing = Clamp((phase - Stance) / (1 - Stance), 0, 1);
-        // While planted, the ankle travels exactly the opposite distance to the pelvis.
-        var travel = Stride * (.5f * Stance - phase + SmoothStep(0, 1, swing));
+        // Keep one sole fixed in world space while the pelvis advances, including on bends.
         var lift = Sin(Pi * swing) * walking;
         var x = .094f * side;
         var hip = new Vector3(x, .9f, 0);
         var knee = new Vector3(x, .484f, 0);
         var ankle = new Vector3(x, .088f, 0);
-        var foot = new Vector3(x + side * .018f, 0, Lerp(side * .052f, travel, walking));
-        var world = p.Rig.Transform * foot;
-        var floor = height(world.X, world.Z);
-        foot.Y = (floor - p.Rig.Position.Y) / p.Size + .088f + .11f * lift;
+        var rig = p.Rig.Transform;
+        var atRest = new Vector3(x + side * .018f, 0, side * .052f);
+        if (!p.Planted) p.Contacts[i] = p.LiftOff[i] = rig * atRest;
+        else if (swing <= 0) p.LiftOff[i] = p.Contacts[i];
+        else if (walking > 0)
+        {
+            var stride = Stride * (1 + .5f * Stance - phase) * SmoothStep(.03f, .69f, p.Speed);
+            var landing = rig * new Vector3(atRest.X, 0, stride);
+            p.Contacts[i] = p.LiftOff[i].Lerp(landing, SmoothStep(0, 1, swing));
+        }
+        var foot = rig.AffineInverse() * p.Contacts[i];
+        foot.X = Clamp(foot.X, atRest.X - .073f, atRest.X + .073f);
+        foot.Z = Clamp(foot.Z, -.315f, .318f);
+        var support = FootSupport.Sample(height, rig, foot, .058f, .168f, .049f, conditions.Pack);
+        shadows.Place(2 * p.Id + i, support, .202f, .347f, lift, conditions);
+        foot.Y = support.Height + .083f + (.11f + .052f * conditions.Pack) * lift;
         var start = hips * hip;
         var span = foot - start;
         var length = span.Length();
@@ -206,10 +339,9 @@ internal partial class Settlers : Node3D
         var bone = Legs + 3 * i;
         p.Rig.SetBonePose(bone, Segment(hip, knee, start, joint));
         p.Rig.SetBonePose(bone + 1, Segment(knee, ankle, joint, foot));
-        var toe = p.Rig.Transform * (new Vector3(x, 0, foot.Z + .16f));
-        var slope = -Atan2(height(toe.X, toe.Z) - floor, .16f * p.Size);
-        var roll = .31f * lift * Cos(Pi * swing) + slope * (1 - lift);
-        p.Rig.SetBonePose(bone + 2, Pivot(ankle, foot, Basis.FromEuler(new(roll, side * .08f, 0))));
+        var roll = .31f * lift * Cos(Pi * swing) + support.Pitch * (1 - lift);
+        var turn = new Vector3(roll, side * .08f, support.Roll * (1 - lift));
+        p.Rig.SetBonePose(bone + 2, Pivot(ankle, foot, Basis.FromEuler(turn)));
     }
 
     private void Arm(Resident p, int i, Transform3D chest, float wave, float gather, float rhythm)
@@ -220,9 +352,17 @@ internal partial class Settlers : Node3D
         var wrist = new Vector3(side * .224f, .835f, .024f);
         var grips = i == 1 && (p.Id == 0 || p.Id == 3);
         var swing = .42f * wave * side;
-        var gesture = (p.Id == 2 ? .9f : .26f) * p.Working * rhythm;
+        var gesture = .26f * p.Working * rhythm;
         var upper = grips ? .22f + .09f * swing + .67f * gather : swing + .12f + gesture + .36f * gather;
         var fore = grips ? 1.39f - .52f * gather : upper + .31f + .37f * gesture + .11f * Sin(p.Time * 2.3f);
+        if (!grips)
+        {
+            upper = Lerp(upper, .08f + .28f * (1 - rhythm), gather);
+            fore = Lerp(fore, .12f + .48f * (1 - rhythm), gather);
+            fore = Lerp(fore, 1.28f, chill * (1 - p.Working) * .41f);
+            upper = Lerp(upper, .68f + rhythm * .057f, p.WarmHands);
+            fore = Lerp(fore, 1.66f + .15f * rhythm, p.WarmHands);
+        }
         var a = Pivot(shoulder, chest * shoulder, Basis.FromEuler(new(-upper, 0, side * .088f)));
         var b = Pivot(elbow, a * elbow, Basis.FromEuler(new(-fore, -.12f * side, 0)));
         var hand = Pivot(wrist, b * wrist, Basis.FromEuler(new(-fore * .87f, -.16f * side, 0)));
@@ -233,6 +373,10 @@ internal partial class Settlers : Node3D
         if (!grips) return;
         var grasp = hand * (wrist + new Vector3(0, -.066f, .018f));
         var inclination = -.08f - .08f * wave - .49f * gather;
+        // A carried pole has to tip forward as the knees bend, otherwise its end buries in the soil.
+        var tip = p.Rig.Transform * (grasp + new Vector3(0, 0, -.935f * Sin(inclination)));
+        var reach = grasp.Y - (height(tip.X, tip.Z) - p.Rig.Position.Y) / p.Size;
+        inclination = Min(inclination, -Acos(Clamp((reach - .017f) / .94f, .1f, 1)));
         var cant = p.Id == 0 ? -.16f : 0;
         p.Rig.SetBonePose(Tool, new Transform3D(Basis.FromEuler(new(inclination, 0, cant)), grasp));
     }
@@ -299,6 +443,22 @@ internal partial class Settlers : Node3D
                 new(1436, 168, 110), new(1464, 89, 79)], folds: age < 3 ? 9 : 5, drop: 42, sides: 28);
             Form(Chest, accent, [new(1429, 130, 105, 10), new(1458, 100, 95, 7), new(1471, 77, 68, 6)],
                 folds: 4, drop: 6);
+            var wool = mantle.Lerp(accent, .46f);
+            Form(Collar, wool, [new(1417, 145, 123), new(1443, 131, 112), new(1463, 116, 103),
+                new(1477, 122, 114), new(1496, 101, 93), new(1503, 79, 72)], folds: 5, sides: 24);
+            Form(Collar, wool.Darkened(.21f), [new(1464, 121, 111), new(1471, 124, 115)], folds: 4, sides: 24);
+            // Paired hems and a contrasting cord reinforce the otherwise smooth cloth silhouette.
+            Form(Hips, tunic.Darkened(.23f), [new(hem + 10, 207, 173), new(hem + 17, 208, 173)],
+                folds: 8, sides: 28, skirt: true);
+            Form(Hips, accent.Darkened(.12f), [new(hem + 34, 205, 173), new(hem + 38, 204, 171)],
+                folds: 8, sides: 28, skirt: true);
+            for (var stitch = -5; stitch <= 5; stitch++)
+            {
+                var angle = stitch * .214f;
+                Cord(Hips, accent, 2.2f,
+                    new(158 * Sin(angle - .037f), 1010, 119 * Cos(angle - .037f)),
+                    new(157 * Sin(angle + .034f), 1014, 119 * Cos(angle + .034f)));
+            }
             Form(Chest, skin, [new(1410, 69, 72), new(1468, 57, 56, 9, 0, .34f), new(1540, 54, 59, 8, 0, 1)], Head);
             if (age < 3)
             {
@@ -333,16 +493,29 @@ internal partial class Settlers : Node3D
                 new(1636, 78, 95, 0), new(1669, 68, 82), new(1698, 48, 53), new(1709, 1, 1)], sides: 24);
             Form(Head, skin.Darkened(.05f), [new(1541, 9, 8, 100), new(1549, 17, 12, 105),
                 new(1559, 12, 13, 107), new(1589, 7, 6, 98)], sides: 10);
-            var lips = skin.Darkened(.32f);
-            Cord(Head, lips, 3, new(-20, 1521, 92), new(0, 1519, 97), new(20, 1521, 92));
+            var lips = skin.Lerp(new Color("782e25"), .67f);
+            Cord(Head, lips, 2.7f, new(-20, 1521, 92), new(-7, 1522, 96), new(0, 1521, 97),
+                new(7, 1522, 96), new(20, 1521, 92));
+            Cord(Head, lips.Lightened(.12f), 2.6f, new(-15, 1518, 93), new(0, 1517, 97), new(15, 1518, 93));
             foreach (var sign in new[] { -1, 1 })
             {
                 Form(Head, skin, [new(1540, 5, 6, -3, sign * 77), new(1567, 12, 17, -2, sign * 79),
                     new(1589, 7, 10, 0, sign * 79)], sides: 10);
+                Cord(Head, skin.Darkened(.26f), 3, new(sign * 85, 1559, 6),
+                    new(sign * 89, 1578, 0), new(sign * 83, 1582, -5));
+                Cord(Head, skin.Darkened(.53f), 2.4f, new(sign * 6, 1546, 115), new(sign * 12, 1547, 112));
                 var eye = sign * 32;
-                Form(Head, Ink, [new(1574, 6, 3, 94, eye), new(1579, 13, 5, 93, eye),
-                    new(1584, 6, 2, 94, eye)], sides: 10);
-                Cord(Head, hair, 4, new(sign * 16, 1595, 99), new(sign * 35, 1599, 92), new(sign * 49, 1595, 80));
+                var white = new Color("c7b2a0");
+                var inner = new Vector3(sign * 20, 1578, 98);
+                var outer = new Vector3(sign * 44, 1579, 86);
+                Cord(Eyes, white, 4.2f, inner, new(eye, 1579, 94), outer);
+                Form(Eyes, new Color(id == 4 ? "59422e" : "41291d"), [new(1573, 3, 3, 97, eye),
+                    new(1579, 6.1f, 4.6f, 97, eye), new(1585, 3, 2, 97, eye)], sides: 12);
+                Cord(Eyes, Ink, 3.65f, new(eye, 1577, 99), new(eye, 1581, 99));
+                Cord(Eyes, Bone, 1.26f, new(eye - 2, 1580, 102), new(eye - 2, 1581.5f, 102));
+                Cord(Eyes, Ink, 1.68f, inner, new(eye, 1585, 96), outer);
+                Cord(Eyes, skin.Darkened(.4f), 1.1f, inner, new(eye, 1574, 96), outer);
+                Cord(Head, hair, 3.6f, new(sign * 16, 1595, 99), new(sign * 35, 1599, 92), new(sign * 49, 1595, 80));
             }
             Form(Head, hair, [new(1628, 86, 103, -3), new(1644, 90, 107, -3),
                 new(1682, 78, 96, -6), new(1710, 54, 65, -7), new(1722, 2, 2, -8)],
@@ -350,6 +523,7 @@ internal partial class Settlers : Node3D
             foreach (var side in new[] { -1, 1 })
                 Cord(Head, hair, 8, new(side * 63, 1638, 64), new(side * 76, 1607, 43),
                     new(side * 76, 1572, 33));
+            HairLocks();
             if (id is 1 or 3)
             {
                 Form(Head, hair, [new(1462, 18, 12, -94), new(1505, 31, 28, -89), new(1590, 57, 44, -74),
@@ -360,15 +534,69 @@ internal partial class Settlers : Node3D
             }
             if (id is 0 or 4)
             {
-                Form(Head, hair, [new(1458, 19, 14, 61), new(1470, 45, 31, 61),
-                    new(1499, 63, 54, 43), new(1513, 67, 67, 28)], folds: 3, drop: 5);
-                Cord(Head, hair, 5, new(-26, 1524, 92), new(0, 1532, 100), new(26, 1524, 92));
+                Beard();
             }
             if (age >= 3 && id is 2 or 3)
             {
                 Form(Head, Reed, [new(1626, 194, 198), new(1634, 196, 201), new(1670, 112, 124),
                     new(1704, 104, 112), new(1751, 77, 80), new(1758, 1, 1)], folds: 2, sides: 28);
                 Form(Head, Hide, [new(1673, 115, 125), new(1696, 111, 120)], sides: 24);
+            }
+        }
+
+        private void HairLocks()
+        {
+            var swept = id is 1 or 3;
+            for (var i = 0; i < 32; i++)
+            {
+                var angle = Tau * i / 32;
+                var front = Cos(angle);
+                var root = new Vector3(51 * Sin(angle - .22f), 1704, 62 * Cos(angle - .22f) - 6);
+                var ridge = new Vector3(78 * Sin(angle - .09f), 1679, 97 * Cos(angle - .09f) - 6);
+                var temple = new Vector3(87 * Sin(angle), 1640 + 3 * Sin(i * 2.16f), 105 * front - 3);
+                var level = 1625 - 51 * (1 - front) + 6 * Sin(3 * angle + id) + 4 * Sin(7 * angle + .9f);
+                var tip = new Vector3(81 * Sin(angle + .12f), level, 101 * Cos(angle + .12f) - 1);
+                var shade = hair.Lightened(.035f + .06f * (.5f + .5f * Sin(i * 5.12f)));
+                if (swept) tip.Y += 6;
+                Cord(Head, shade, i % 3 == 0 ? 3.6f : 2.45f, root, ridge, temple, tip);
+            }
+            if (!swept) return;
+            // Loop a pair of strands around the gathered knot.
+            for (var i = 0; i < 2; i++)
+            {
+                var loop = new Vector3[19];
+                for (var s = 0; s < loop.Length; s++)
+                {
+                    var a = Tau * s / (loop.Length - 1);
+                    loop[s] = new(55 * Sin(a), 1703 + i * 12 + 5 * Cos(a * 3), -75 + 52 * Cos(a));
+                }
+                Cord(Head, hair.Lightened(.095f), 3.1f, loop);
+            }
+        }
+
+        private void Beard()
+        {
+            var length = id == 4 ? 37 : 14;
+            Form(Head, hair, [new(1463 - length, 13, 10, 67), new(1473 - length * .5f, 37, 27, 64),
+                new(1486, 53, 42, 55), new(1501, 62, 57, 41), new(1512, 65, 66, 29)], folds: 4, drop: 6);
+            for (var i = -11; i <= 11; i++)
+            {
+                var angle = i * .125f;
+                var x = Sin(angle);
+                var z = Cos(angle);
+                var lengthAtChin = length * (1 - x * x);
+                var tint = hair.Lightened(.065f + .049f * Sin(i * 4.17f));
+                Cord(Head, tint, 3.1f,
+                    new(66 * x, 1509 + 32 * x * x, 30 + 65 * z),
+                    new(59 * x, 1491 + 16 * x * x, 52 + 46 * z),
+                    new(43 * x + 2 * Sin(i), 1462 - lengthAtChin + 4 * Sin(i * 1.84f), 58 + 21 * z));
+            }
+            foreach (var side in new[] { -1, 1 })
+            {
+                Cord(Head, hair, 5.1f, new(side * 4, 1533, 100), new(side * 19, 1530, 96),
+                    new(side * 27, 1521, 90), new(side * 30, 1511, 88));
+                Cord(Head, hair, 7, new(side * 76, 1579, 31), new(side * 71, 1547, 39),
+                    new(side * 64, 1512, 47), new(side * 47, 1483, 69));
             }
         }
 
@@ -435,8 +663,8 @@ internal partial class Settlers : Node3D
             for (var i = -3; i <= 3; i++)
             {
                 var top = new Vector3(i * 42, 1500 + 63 * Cos(i * 2), -231 - 14 * i);
-                Cord(Chest, age >= 3 ? Flax : Bark, 8, new(i * 26, 1311, -204), top);
-                Cord(Chest, age >= 3 ? Reed : new Color("566234"), 16, top, top + new Vector3(i * 5, 70, -15));
+                Cord(Cargo, age >= 3 ? Flax : Bark, 8, new(i * 26, 1311, -204), top);
+                Cord(Cargo, age >= 3 ? Reed : new Color("566234"), 16, top, top + new Vector3(i * 5, 70, -15));
             }
         }
 

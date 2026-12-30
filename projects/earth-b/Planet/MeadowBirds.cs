@@ -7,7 +7,7 @@ internal partial class MeadowBirds : Node3D
 {
     private const int Count = 4;
     private MultiMesh bodies = null!, wings = null!, tips = null!;
-    private float flight, phase, descent;
+    private float flight, phase, descent, course, windward;
     private readonly float[] clearance = new float[64];
 
     public void Build(Func<float, float, float> ground, int seed)
@@ -59,23 +59,28 @@ internal partial class MeadowBirds : Node3D
             Face(m, ink, new(0, .025f, .106f), new(.32f, -.025f, -.17f), new(0, 0, -.078f));
             Face(m, blue, new(0, 0, .04f), new(.23f, -.021f, -.179f), new(0, 0, -.078f));
         });
-        Fly(0, 0);
+        Fly(0, default);
     }
 
     private static Vector2 Route(float a, float flank) =>
         new(-18 + (22 + flank) * Mathf.Sin(a), -24 - (16 + flank) * Mathf.Cos(a));
 
-    public void Fly(float dt, float rain)
+    public void Fly(float dt, HabitatConditions conditions)
     {
         flight += dt;
-        descent = Mathf.MoveToward(descent, rain, dt * .33f);
+        // Crosswinds shift the banking angle. A headwind shortens the gliding phase.
+        var tangent = new Vector2(Mathf.Cos(course + 1.08f), Mathf.Sin(course + 1.08f));
+        windward = Mathf.Lerp(windward, Mathf.Clamp(-tangent.Dot(conditions.Wind) / 9, -1, 1), 1 - Mathf.Exp(-dt));
+        course = (course + dt * .285f * (1 - .35f * windward + .062f * Mathf.Sin(flight * .66f))) % Mathf.Tau;
+        descent = Mathf.MoveToward(descent, conditions.Severe ? 1 : conditions.Sky.Precipitation, dt * .33f);
         for (var i = 0; i < Count; i++)
         {
             var flank = i switch { 0 => 0f, 1 => 2.8f, 2 => -2.2f, _ => 1.6f };
-            var a = (1.08f + flight * .285f - i * .134f) % Mathf.Tau;
+            var a = (1.08f + course - i * .134f) % Mathf.Tau;
             var point = Route(a, flank);
             var beat = flight * (19.2f + i * .73f) + i * 1.6f + phase;
-            var effort = Mathf.SmoothStep(-.3f, .55f, Mathf.Sin(flight * 1.49f + i * 1.06f + phase));
+            var flap = Mathf.Sin(flight * 1.49f + i * 1.06f + phase) + windward * .53f - .24f * conditions.Heat;
+            var effort = Mathf.SmoothStep(-.3f, .55f, flap);
             var height = 17.8f + 2.2f * Mathf.Cos(a) - 5.8f * descent
                 + Mathf.Sin(a * 3 + i * 1.57f) * 1.05f - effort * Mathf.Sin(beat) * .048f;
             var sample = a * clearance.Length / Mathf.Tau;
@@ -83,7 +88,8 @@ internal partial class MeadowBirds : Node3D
             var floor = Mathf.Lerp(clearance[index], clearance[(index + 1) % clearance.Length], sample - (int)sample);
             var pos = new Vector3(point.X, Mathf.Max(height, floor), point.Y);
             var yaw = Mathf.Atan2((22 + flank) * Mathf.Cos(a), (16 + flank) * Mathf.Sin(a));
-            var frame = new Transform3D(Basis.FromEuler(new(.08f * Mathf.Sin(a), yaw, .23f + .09f * Mathf.Sin(a * 2 + i))), pos);
+            var bank = .23f + .09f * Mathf.Sin(a * 2 + i) + .16f * windward;
+            var frame = new Transform3D(Basis.FromEuler(new(.08f * Mathf.Sin(a), yaw, bank)), pos);
             bodies.SetInstanceTransform(i, frame);
             var lift = .11f + effort * .70f * Mathf.Sin(beat);
             var flex = -.12f + effort * .46f * Mathf.Sin(beat - 1.23f);

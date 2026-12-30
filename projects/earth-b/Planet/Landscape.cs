@@ -13,6 +13,7 @@ internal sealed class Landscape
     private readonly float basin;
     private readonly int seed;
     public Biome Habitat { get; }
+    public bool Polar => region.Y < -60;
     public float Dryness { get; }
     public float Snowline { get; }
     public ShaderMaterial Material { get; }
@@ -35,7 +36,7 @@ internal sealed class Landscape
             Biome.Rainforest => 0,
             _ => Mathf.Clamp((55 - world.Terrain.Fertility(cell)) / 40f, 0, .7f)
         };
-        Snowline = Habitat switch
+        Snowline = Polar ? -14 : Habitat switch
         {
             Biome.Alpine => 2.4f,
             Biome.Boreal => 12,
@@ -46,11 +47,13 @@ internal sealed class Landscape
         var surface = Habitat switch
         {
             Biome.Desert => "sand_02",
-            Biome.Alpine => "snow_03",
+            Biome.Alpine => "forest_ground_04",
             Biome.Rainforest or Biome.Boreal => "forest_ground_04",
             _ => "grass_path_2"
         };
         Material.SetShaderParameter("soil", Atlas(surface + "_diff"));
+        Material.SetShaderParameter("snow_tex", Atlas("snow_03_diff"));
+        Material.SetShaderParameter("snow_grain", Atlas("snow_03_nor_gl"));
         Material.SetShaderParameter("grain", Atlas(surface + "_nor_gl"));
         Material.SetShaderParameter("grass", Atlas("aerial_grass_rock_diff"));
         Material.SetShaderParameter("gravel", Atlas("rocky_terrain_02_diff"));
@@ -79,6 +82,13 @@ internal sealed class Landscape
         // Vary the distant skyline on a larger scale than the near shore.
         var massif = high * (16 + Mathf.Clamp((relief - basin) * .009f, -13, 21) +
             17 * noise.GetNoise2D(x * .32f + 89, z * .32f) + 11 * raw + rock * 17);
+        // Offset ridges and eroded ribs break up the skyline without perturbing walkable ground.
+        if (high > 0 && Habitat is Biome.Alpine or Biome.Meadow or Biome.Boreal)
+        {
+            var scar = 1 - MathF.Abs(noise.GetNoise2D(2.1f * x + 9 * raw, z * .79f - 220));
+            var crest = MathF.Pow(scar, 4.6f) * (.27f + .73f * rock);
+            massif += high * (Habitat == Biome.Alpine ? 22 : 11) * (crest - .19f);
+        }
         var bluffs = hills * (2.8f + 5.4f * raw + 6.8f * rock) + massif * .62f;
         var coast = (x + 31 + .23f * z + 5 * noise.GetNoise2D(x + 132, z - 9)) / 25f;
         var shore = Habitat switch

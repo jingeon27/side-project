@@ -19,7 +19,7 @@ internal static class Ecoregions
         var p = Orbit.Coordinates(Orbit.CellNormal(cell));
         var latitude = MathF.Abs(p.Y);
         var meters = world.Terrain.HeightAt(cell) * 5000;
-        if (meters > 2150 || latitude > 61 && meters > 850 || latitude > 48 && meters > 1400) return Biome.Alpine;
+        if (p.Y < -60 || meters > 2150 || latitude > 61 && meters > 850 || latitude > 48 && meters > 1400) return Biome.Alpine;
         if (latitude >= 53) return Biome.Boreal;
         if (p.X is >= -18 and <= 59 && p.Y is >= 16 and <= 32 ||
             p.X is >= 113 and <= 143 && p.Y is >= -32 and <= -20 ||

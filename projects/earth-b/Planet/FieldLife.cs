@@ -12,7 +12,9 @@ internal partial class FieldLife : Node3D
     private Vector3[] lanterns = [];
     private MultiMesh? butterflies, darters, lights, stems;
     private float time, rain, evening, afterRain, activity = 1;
-    private bool arid;
+    private bool arid, frozen, insectSeason = true;
+    private float warm = 1, breeze, humidity = 1;
+    private Vector3 gust;
 
     public void Build(Landscape ground)
     {
@@ -132,11 +134,28 @@ internal partial class FieldLife : Node3D
         return batch;
     }
 
-    public void Weather(float rain, float dusk)
+    internal void Weather(HabitatConditions conditions)
     {
-        this.rain = rain;
-        evening = dusk;
+        rain = conditions.Sky.Precipitation;
+        evening = conditions.Dusk;
+        humidity = SmoothStep(.08f, .65f, conditions.Soil);
+        warm = SmoothStep(8, 19, conditions.Sky.Temperature) *
+            (1 - SmoothStep(36, 43, conditions.Sky.Temperature));
+        breeze = SmoothStep(3, 9, conditions.Wind.Length());
+        gust = new Vector3(conditions.Sky.WindX, 0, conditions.Sky.WindZ).LimitLength(5);
+        frozen = conditions.Sky.Temperature < 3 || conditions.Pack > .14f;
+        insectSeason = warm > .08f && !frozen && !conditions.Severe;
         if (rain > .25f) afterRain = 38;
+        // Weather can change in a paused or newly entered scene before the next animation tick.
+        // Suppress the initial MultiMesh instances immediately, including the flower stalks.
+        if (frozen || conditions.Sky.Temperature < 7 || conditions.Severe || rain >= .34f)
+        {
+            activity = 0;
+            if (butterflies != null) butterflies.VisibleInstanceCount = 0;
+            if (darters != null) darters.VisibleInstanceCount = 0;
+            if (lights != null) lights.VisibleInstanceCount = 0;
+            if (frozen && stems != null) stems.VisibleInstanceCount = 0;
+        }
     }
 
     public override void _Process(double delta)
@@ -146,15 +165,15 @@ internal partial class FieldLife : Node3D
         time += dt;
         afterRain = Max(0, afterRain - dt);
         var dry = !arid || afterRain > 0 && rain < .19f;
-        var flying = dry && rain < .21f && evening < .47f;
+        var flying = dry && insectSeason && breeze < .85f && rain < .21f && evening < .47f;
         activity = MoveToward(activity, flying ? 1 : 0, dt * .79f);
-        travel += dt * activity;
-        var show = dry && evening < .75f;
-        if (stems != null) stems.VisibleInstanceCount = !arid || dry ? -1 : 0;
+        travel += dt * activity * (.59f + .41f * warm);
+        var show = !frozen && rain < .34f && dry && (insectSeason || activity > .02f) && evening < .75f;
+        if (stems != null) stems.VisibleInstanceCount = !frozen && dry ? -1 : 0;
         if (butterflies != null) Swarm(butterflies, nectar, false, show);
         if (darters != null) Swarm(darters, water, true, show && activity > .02f);
         if (lights == null) return;
-        var glow = SmoothStep(.48f, .91f, evening) * (1 - rain);
+        var glow = insectSeason && rain < .34f ? SmoothStep(.48f, .91f, evening) * (1 - rain) * warm * humidity * (1 - breeze) : 0;
         lights.VisibleInstanceCount = glow > .01f ? -1 : 0;
         if (glow <= .01f) return;
         for (var i = 0; i < lanterns.Length; i++)
@@ -192,7 +211,7 @@ internal partial class FieldLife : Node3D
                 .81f + .11f * Cos(t * 15 + i) + .037f * Sin(beat);
             var position = a.Lerp(b, t) + (axis * bend + Vector3.Up * lift) * arch;
             // On a shower the insect returns to its perch, without teleporting at the midpoint.
-            position = path.A.Lerp(position, activity);
+            position = path.A.Lerp(position, activity) + gust * (.061f * arch * activity * Sin(phase * Pi));
             var bank = arch * activity;
             var heading = path.B - path.A;
             var turn = Floor(step) + SmoothStep(.87f, 1, phase);

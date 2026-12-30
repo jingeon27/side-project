@@ -6,10 +6,17 @@ namespace EarthB.Planet;
 internal partial class DogHead : Node3D
 {
     private readonly MeshInstance3D[] ears = new MeshInstance3D[2];
-    private MeshInstance3D nose = null!;
+    private MeshInstance3D nose = null!, tongue = null!;
     private ShaderMaterial eyes = null!;
     private static readonly StringName Close = "close_lids", Gaze = "gaze";
     private float lastBlink = -1;
+    private Material cheeks = null!, pinna = null!;
+
+    internal void Wet(float saturation)
+    {
+        DogCoat.Wet(cheeks, .0045f, saturation);
+        DogCoat.Wet(pinna, .009f, saturation);
+    }
 
     public void Build()
     {
@@ -17,20 +24,43 @@ internal partial class DogHead : Node3D
         lastBlink = -1;
         var head = new Surface();
         head.Patch(80, 91, Skull, loop: true);
-        head.Attach(this, "Cheeks and muzzle", DogCoat.Fur("ffffff", .0045f));
+        cheeks = DogCoat.Fur("ffffff", .0045f);
+        head.Attach(this, "Cheeks and muzzle", cheeks);
 
         var eyeSurface = new Surface();
         var strands = new Surface();
-        var pinna = DogCoat.Fur("ffffff", .009f);
+        pinna = DogCoat.Fur("ffffff", .009f);
         for (var i = 0; i < 2; i++)
         {
             var side = i == 0 ? -1 : 1;
             var ear = new Surface();
             ear.Patch(40, 26, (u, v) => Ear(side, u, v), reverse: side > 0, loop: true);
+            // Short guard hairs follow the bowl of the outer ear. They move with the pinna.
+            for (var j = 0; j < 17; j++)
+            {
+                var v = .17f + j * .036f;
+                var root = Ear(side, j % 2 == 0 ? .147f : .862f, v).Point;
+                var hair = new Vector3(-side * Mathf.Sign(root.X * side - 23) * (4 + 3 * Mathf.Sin(j)), 13, 6);
+                ear.Tube(3, t => root + hair * t, t => .95f - .86f * t, Biscuit);
+            }
             ears[i] = ear.Attach(this, side < 0 ? "Left pinna" : "Right pinna", pinna);
             ears[i].Position = new Vector3(side * .066f, .063f, .033f);
             eyeSurface.Patch(32, 16, (u, v) => Eye(side, u, v), reverse: side > 0);
             LipsAndWhiskers(strands, side);
+            // The short lashes are rooted on the orbital rim rather than the moving eye.
+            Vector3 Lid(float u, float v)
+            {
+                var edge = Eye(side, u, v).Point;
+                return edge + new Vector3(side * .38f, v > .5f ? .59f : -.44f, .57f);
+            }
+            strands.Tube(22, u => Lid(u, 1), u => .89f + 1.08f * Mathf.Sin(Mathf.Pi * u), Liner);
+            strands.Tube(20, u => Lid(u, 0), u => .45f + .48f * Mathf.Sin(Mathf.Pi * u), Sable);
+            for (var j = 0; j < 6; j++)
+            {
+                var root = Lid(.48f + .081f * j, 1);
+                var tip = new Vector3(side * (3 + j), 5.8f - .29f * j, 3.7f);
+                strands.Tube(3, t => root + tip * t, t => .46f - .39f * t, Liner);
+            }
         }
         eyes = new ShaderMaterial { Shader = new Shader { Code = Cornea } };
         eyeSurface.Attach(this, "Eyes", eyes, shadows: false);
@@ -41,14 +71,38 @@ internal partial class DogHead : Node3D
         nose.Position = new(0, .003f, .278f);
         strands.Tube(12, t => FrontPoint(0, -7 - 31 * t), t => 1.25f - .42f * t, new Color("432c21"));
         strands.Attach(this, "Lips and vibrissae", Finish(.65f, .23f), shadows: false);
+        // A continuous curved surface bends down over the lip. The tip is wider and rounded.
+        var palate = new Surface();
+        palate.Patch(22, 22, (u, v) =>
+        {
+            var side = Mathf.Sin(Mathf.Tau * u);
+            var top = Mathf.Cos(Mathf.Tau * u);
+            var width = (16 + 4.5f * v) * Mathf.Sqrt(Mathf.Max(.001f, 1 - Mathf.Pow(v, 8)));
+            var drop = 67 * v * v;
+            var arch = 6.8f * top - 2.35f * Bell(side * 6) * Mathf.Max(0, top);
+            var tint = new Color("783a40").Lerp(new Color("d27e78"), v);
+            return new Sample(new Vector3(width * side, arch - drop, 96 * v - 38 * v * v), tint);
+        }, loop: true);
+        tongue = palate.Attach(this, "Tongue", Finish(.36f, .32f), shadows: false);
+        tongue.Position = new Vector3(0, -.046f, .271f);
         Animate(0, 0, 0);
     }
 
-    public void Animate(float time, float sniff, float alert)
+    public void Animate(float time, float sniff, float alert, float pant = 0, float drink = 0,
+        float rest = 0, float rain = 0)
     {
         // Asymmetric ear twitches, a slower relaxed blink and two short breaths in a sniff.
         var closing = Mathf.Clamp(1 - Mathf.Abs((time + .74f * Mathf.Sin(time * .83f)) % 4.6f - 2.2f) / .115f, 0, 1);
-        var blink = Mathf.SmoothStep(0, 1, closing) + sniff * .09f;
+        var blink = Mathf.SmoothStep(0, 1, closing) + sniff * .09f + rain * .14f +
+            rest * .57f * Mathf.SmoothStep(-.4f, .86f, Mathf.Sin(.81f * time));
+        var lap = (.53f + .47f * Mathf.Sin(time * 22)) * drink;
+        var extension = Mathf.Max(lap, Mathf.SmoothStep(.2f, .78f, pant) * (.87f + .13f * Mathf.Sin(time * 9)));
+        tongue.Visible = extension > .16f;
+        if (tongue.Visible)
+        {
+            tongue.Scale = new Vector3(.87f + .13f * extension, extension, .26f + .74f * extension);
+            tongue.Rotation = new Vector3(.12f * lap, .059f * Mathf.Sin(time * 1.6f), 0);
+        }
         if (Mathf.Abs(blink - lastBlink) > .001f)
         {
             eyes.SetShaderParameter(Close, Mathf.Min(.975f, blink));
@@ -61,7 +115,7 @@ internal partial class DogHead : Node3D
         {
             var twitch = Mathf.Pow(Mathf.Max(0, Mathf.Sin(time * (1.38f + i * .39f) + i * 3.1f)), 52);
             var side = i == 0 ? -1 : 1;
-            ears[i].Rotation = new(.07f - .14f * alert + .09f * sniff + .14f * twitch,
+            ears[i].Rotation = new(.07f - .14f * alert + .09f * sniff + .14f * twitch + .16f * rain + .11f * rest,
                 side * (.14f + .08f * twitch - .08f * alert), side * (-.09f + .135f * alert - .09f * twitch));
         }
     }
@@ -80,8 +134,8 @@ internal partial class DogHead : Node3D
     private static readonly Vector4[] Sections =
     {
         new(.5f, 24, 23, 22), new(64, 91, 21, -45), new(90, 116, 20, -67),
-        new(106, 128, 21, -81), new(116, 135, 19, -90), new(121, 135, 17, -94),
-        new(123, 131, 14, -94), new(120, 124, 12, -90), new(111, 113, 10, -84),
+        new(106, 125, 21, -81), new(114, 130, 19, -90), new(119, 132, 17, -94),
+        new(122, 129, 14, -94), new(120, 122, 12, -90), new(113, 110, 10, -84),
         new(98, 99, 8, -78), new(84, 77, 4, -76), new(68, 50, -4, -73),
         new(62, 29, -10, -73), new(58, 21, -13, -71), new(56, 18, -16, -70),
         new(54, 16, -17, -68), new(50, 15, -18, -64), new(38, 13, -16, -54),
@@ -112,8 +166,8 @@ internal partial class DogHead : Node3D
     {
         var lateral = Mathf.Abs(x);
         var orbit = Bell((lateral - 64) / 24);
-        var brow = 4.5f * Bell((y - 61) / 12) - 3.5f * Bell((y - 39) / 15);
-        var cheek = 4.4f * Bell((lateral - 70) / 24) * Bell((y - 9) / 23);
+        var brow = 6.8f * Bell((y - 61) / 12) - 4.9f * Bell((y - 39) / 15);
+        var cheek = 6.5f * Bell((lateral - 75) / 26) * Bell((y - 9) / 23);
         var muzzle = 3.4f * Bell((lateral - 23) / 15) - 3.1f * Bell(x / 5);
         return z + (orbit * brow + cheek) * Bell((z - 155) / 38)
             + muzzle * Bell((y + 25) / 23) * Mathf.SmoothStep(243, 286, z);
@@ -149,9 +203,14 @@ internal partial class DogHead : Node3D
             .Lerp(Tan, 1 - Mathf.SmoothStep(2, 88, y));
         // The cream cheek sweeps back from the muzzle under the darker eye mask.
         var cheekEdge = 24 * Bell((lateral - 99) / 36) * Bell((z - 92) / 81);
-        var jaw = 1 - Mathf.SmoothStep(-27, 8, y - cheekEdge);
+        var tuft = 2.3f * Mathf.Sin(z * .24f + .07f * x) + 1.5f * Mathf.Sin(x * .41f);
+        var jaw = 1 - Mathf.SmoothStep(-33, 5, y - cheekEdge + tuft);
         var mask = Mathf.SmoothStep(138, 201, z) * (1 - Mathf.SmoothStep(-8, 17, y));
         var color = baseCoat.Lerp(Cream, Mathf.Max(jaw, mask));
+        var bridge = Bell(x / 32) * Bell((z - 198) / 56) * Mathf.SmoothStep(-5, 27, y);
+        color = color.Lerp(Golden, .59f * bridge);
+        var crest = Bell(x / 48) * Bell((z - 55) / 91) * Mathf.SmoothStep(67, 120, y);
+        color = color.Lerp(Sable, .28f * crest);
         var eyeArea = Bell((lateral - 64) / 29) * Bell((z - 144) / 43);
         color = color.Lerp(Sable, .89f * eyeArea * Bell((y - 39) / 21));
         var brow = Bell((lateral - 55) / 16) * Bell((y - 68 + (lateral - 55) * .21f) / 11);
@@ -172,12 +231,13 @@ internal partial class DogHead : Node3D
         var bend = v * v * v * v;
         var x = 26 * v + 10 * Mathf.Sin(v * Mathf.Pi) + rim * width;
         var y = 168 * v - 27 * bend - 10 * rim * taper;
-        var bowl = facing > 0 ? 6 * facing + 19 * rim * rim * Mathf.Sqrt(facing) : 22 * facing;
+        var fold = 5.5f * Bell((rim + .43f) / .16f) * Bell((v - .36f) / .24f);
+        var bowl = facing > 0 ? (4 + fold) * facing + 21 * rim * rim * Mathf.Sqrt(facing) : 22 * facing;
         var z = -19 * v + 51 * bend + (.44f + .56f * taper) * bowl * (1 - bend) - rim * width * .28f;
         var inner = Mathf.SmoothStep(.25f, .86f, facing) * Mathf.SmoothStep(.055f, .28f, v)
             * (1 - Mathf.SmoothStep(.76f, .97f, v));
         var back = Nape.Lerp(Sable, .22f + .62f * v);
-        var lining = Concha.Lerp(Pinna, Mathf.SmoothStep(.18f, .7f, v));
+        var lining = Concha.Darkened(.27f).Lerp(Pinna, Mathf.SmoothStep(.24f, .86f, v));
         var rimLight = .68f * Bell((facing - .43f) / .25f) * Bell((v - .46f) / .4f);
         var color = back.Lerp(Biscuit, rimLight).Lerp(lining, inner);
         return new(new(side * x, y, z), color);

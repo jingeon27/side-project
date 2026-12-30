@@ -8,12 +8,14 @@ internal partial class Hamlet : Node3D
     private MeshInstance3D? sails;
     private StandardMaterial3D? lamplight;
     private const float Daylight = .32f;
-    private float intensity = Daylight;
+    private float intensity = Daylight, rotationSpeed, targetSpeed;
+    private CpuParticles3D? chimneys;
 
     public void Build(Func<float, float, float> ground, Vector3 center, int level, int seed)
     {
         foreach (var child in GetChildren()) child.QueueFree();
         sails = null;
+        chimneys = null;
         var village = new Village(this, ground, center, seed);
         village.Build(Math.Clamp(level, 1, 4));
     }
@@ -27,10 +29,25 @@ internal partial class Hamlet : Node3D
         if (lamplight != null) lamplight.EmissionEnergyMultiplier = next;
     }
 
+    internal void Weather(HabitatConditions conditions)
+    {
+        var wind = conditions.Wind;
+        // The mill is braked for storms. Leave some momentum when a gust dies away.
+        var normal = new Vector2(-.426f, .905f);
+        var cross = Mathf.Abs(wind.Dot(normal));
+        targetSpeed = conditions.Severe ? 0 : 1.21f * Mathf.SmoothStep(.43f, 8, cross);
+        if (chimneys == null) return;
+        var drift = new Vector3(wind.X, 0, wind.Y).LimitLength(11);
+        chimneys.Gravity = Vector3.Up * .042f + drift * .083f;
+        chimneys.Direction = (Vector3.Up + drift * .096f).Normalized();
+    }
+
     public override void _Process(double delta)
     {
-        if (sails != null && IsVisibleInTree())
-            sails.RotateObjectLocal(Vector3.Back, -.49f * (float)Math.Min(delta, .1));
+        if (sails == null || !IsVisibleInTree()) return;
+        var dt = (float)Math.Min(delta, .1);
+        rotationSpeed = Mathf.MoveToward(rotationSpeed, targetSpeed, dt * .33f);
+        sails.RotateObjectLocal(Vector3.Back, -rotationSpeed * dt);
     }
 
     private sealed class Village(Hamlet scene, Func<float, float, float> ground, Vector3 center, int seed)
@@ -75,6 +92,7 @@ internal partial class Hamlet : Node3D
             Lantern(leftGate);
             Lantern(rightGate);
             Footpath();
+            MarketShelter();
             solid.Place(scene, "Limestone and oak", textured: true);
             scene.lamplight = panes.Place(scene, "Lamplight", lit: true)?.MaterialOverride as StandardMaterial3D;
             if (scene.lamplight != null) scene.lamplight.EmissionEnergyMultiplier = scene.intensity;
@@ -462,6 +480,39 @@ internal partial class Hamlet : Node3D
             }
         }
 
+        private void MarketShelter()
+        {
+            // The striped awning shares the open lane between the mill, the well and the front gate.
+            Vector3 Roof(float x, float z)
+            {
+                var sag = .15f * Mathf.Sin(Mathf.Pi * (x + 2.6f) / 3.7f);
+                var fold = .026f * Mathf.Cos((x + 2.6f) * Mathf.Tau * 10 / 3.7f);
+                return Surface(new(x, z)) + Vector3.Up * (2.61f - .12f * (z - 3.3f) - sag + fold);
+            }
+            foreach (var x in new[] { -2.54f, 1.02f })
+            {
+                foreach (var z in new[] { 3.36f, 5.29f })
+                {
+                    var basePoint = Surface(new(x, z));
+                    solid.Beam(basePoint - Vector3.Up * .13f, Roof(x, z), .088f, Oak);
+                    solid.Round(basePoint - Vector3.Up * .04f, .2f, .134f, .113f, Stone, 8);
+                }
+                solid.Beam(Roof(x, 3.3f), Roof(x, 5.42f), .082f, Walnut);
+            }
+            for (var i = 0; i < 40; i++)
+            {
+                var a = -2.6f + 3.7f * i / 40;
+                var b = -2.6f + 3.7f * (i + 1) / 40;
+                var shade = i / 4 % 2 == 0 ? Linen : new Color("a5523b");
+                var left = Roof(a, 5.44f);
+                var right = Roof(b, 5.44f);
+                solid.Quad(Roof(a, 3.25f), left, right, Roof(b, 3.25f), shade);
+                solid.Quad(Roof(b, 3.25f), right, left, Roof(a, 3.25f), shade.Darkened(.21f));
+                var hem = Vector3.Down * (.1f + .036f * Mathf.Sin(Mathf.Pi * (i % 4) / 4));
+                solid.Quad(left, left + hem, right + hem, right, shade);
+            }
+        }
+
         private void Chimneys()
         {
             using var image = Image.CreateEmpty(48, 48, false, Image.Format.Rgba8);
@@ -493,7 +544,7 @@ internal partial class Hamlet : Node3D
                 Colors = new[] { new Color(.61f, .56f, .5f, .12f), new Color(.8f, .76f, .7f, .43f),
                     new Color(.85f, .84f, .81f, .2f), new Color(.84f, .86f, .88f, 0) }
             };
-            scene.AddChild(new CpuParticles3D
+            scene.chimneys = new CpuParticles3D
             {
                 EmissionShape = CpuParticles3D.EmissionShapeEnum.Points,
                 EmissionPoints = vents.ToArray(),
@@ -515,7 +566,8 @@ internal partial class Hamlet : Node3D
                 Randomness = .4f,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 Emitting = true
-            });
+            };
+            scene.AddChild(scene.chimneys);
         }
     }
 

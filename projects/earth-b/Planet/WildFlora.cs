@@ -12,13 +12,14 @@ internal static class WildFlora
     {
         if (habitat is not (Biome.Desert or Biome.Savanna or Biome.Rainforest)) return null;
         var foliage = Shader("wildflora");
+        foliage.SetShaderParameter("canopy_detail", Atlas("aerial_grass_rock_diff"));
         var nursery = new Nursery(ground, habitat);
         nursery.Scatter();
         nursery.Draw(parent, foliage);
         return foliage;
     }
 
-    private enum Form { Palm, Banana, Agave, Yucca, Canopy, Thicket, Distant }
+    private enum Form { Palm, Banana, Agave, Yucca, Canopy, Thicket, Distant, BroadBlade, ShorePalm, OldTree }
     private readonly record struct Planting(Transform3D Frame, Color Traits);
 
     private sealed class Nursery(Landscape ground, Biome habitat)
@@ -92,6 +93,11 @@ internal static class WildFlora
                 trees.Add(point);
             }
             var baseDepth = tall ? .19f : .055f;
+            // More detailed leaves and an alternative crown only inside the walkable foreground.
+            var near = x * x + z * z < 22 * 22;
+            if (near && form == Form.Banana) form = Form.BroadBlade;
+            if (near && form == Form.Palm && (x > 0 || z < -2)) form = Form.ShorePalm;
+            if (near && form == Form.Canopy && (x > 0 || z < -8)) form = Form.OldTree;
             var scale = new Vector3(size, size * Range(.84f, 1.14f), size);
             var transform = new Transform3D(new Basis(Vector3.Up, angle ?? Range(0, Tau)).Scaled(scale),
                 new Vector3(x, y - baseDepth * size, z));
@@ -117,6 +123,8 @@ internal static class WildFlora
                     Place(Form.Banana, -4.2f, 7.5f, 1.03f);
                     Place(Form.Banana, -3.65f, 8.9f, .59f);
                     Place(Form.Banana, 3.42f, 5.35f, .72f);
+                    Place(Form.Banana, 3.78f, 8.15f, .39f, angle: .73f);
+                    Place(Form.Banana, -3.08f, 9.38f, .31f, angle: -.49f);
                 }
                 else
                 {
@@ -191,8 +199,8 @@ internal static class WildFlora
         {
             switch (kind)
             {
-                case Form.Palm: Palm(); break;
-                case Form.Agave: case Form.Yucca: case Form.Banana: Rosette(kind); break;
+                case Form.Palm: case Form.ShorePalm: Palm(kind == Form.ShorePalm); break;
+                case Form.Agave: case Form.Yucca: case Form.Banana: case Form.BroadBlade: Rosette(kind); break;
                 default: Broadleaf(kind); break;
             }
         }
@@ -267,13 +275,13 @@ internal static class WildFlora
 
         private void Rosette(Form form)
         {
-            var banana = form == Form.Banana;
+            var banana = form is Form.Banana or Form.BroadBlade;
             var yucca = form == Form.Yucca;
             var crown = Up * (banana ? 1.14f : yucca ? .61f : .14f);
-            var baseColor = banana ? new Color("599736") : yucca ? new Color("8d9950") : new Color("589989");
+            var baseColor = banana ? new Color("45793d") : yucca ? new Color("82854d") : new Color("6b8b76");
             if (banana || yucca)
                 Stem(Vector3.Down * .07f, crown * .41f + Vector3.Left * .08f, crown,
-                    .132f, .074f, banana ? new Color("849332") : Heartwood);
+                    .132f, .074f, banana ? new Color("758346") : Heartwood);
             var count = banana ? 11 : yucca ? 34 : 21;
             for (var i = 0; i < count; i++)
             {
@@ -281,16 +289,62 @@ internal static class WildFlora
                 var length = Range(.79f, 1.23f) * (banana ? 1.93f : yucca ? .86f : .79f);
                 var axis = Axis(i * 2.39996f + Range(-.17f, .17f));
                 var root = crown - Up * ((1 - layer) * crown.Y * .28f);
-                var width = length * (banana ? .182f : yucca ? .049f : .134f);
-                var lift = banana ? layer * 1.37f - .48f : .053f + layer * .92f;
-                var color = baseColor.Lerp(banana ? new Color("b8d94c") : new Color("ced988"), layer * .43f);
+                var width = length * (banana ? Range(.105f, .155f) : yucca ? .049f : .134f);
+                var lift = banana ? layer * 1.31f - .42f + Range(-.087f, .087f) : .053f + layer * .92f;
+                var color = baseColor.Lerp(banana ? new Color("a6bc60") : new Color("c1c697"), layer * .43f);
                 if (yucca && i < 5) { color = new Color("bc8242"); lift -= .45f; }
-                Blade(root, axis, length * (1 - layer * .71f), lift * length,
-                    (banana ? .27f : .075f) * length, width, color, banana ? 1 : 2, banana ? 12 : 5);
+                var reach = length * (1 - layer * .71f);
+                if (form == Form.BroadBlade)
+                    Plantain(root, axis, reach, lift * length, length * Range(.185f, .32f), width, color, layer);
+                else
+                    Blade(root, axis, reach, lift * length, (banana ? .24f : .075f) * length, width, color, banana ? 1 : 2, banana ? 10 : 5);
             }
         }
 
-        // Three rails let the halves of a leaf fold along a raised midrib.
+        // A narrow petiole opens into two asymmetric, folded blades. The rolled upper
+        // leaves stay intact while the hanging older ones develop long marginal tears.
+        private void Plantain(Vector3 root, Vector3 axis, float reach, float rise, float arch, float width, Color tone, float age)
+        {
+            const int steps = 18, rails = 7;
+            var across = axis.Cross(Up);
+            var roll = Range(-.66f, .66f);
+            var phase = Range(0, Tau);
+            var ragged = Range(.52f, .92f) * (1 - age);
+            var splitA = random.Next(6, 13);
+            var splitB = random.Next(10, 17);
+            for (var j = 0; j <= steps; j++)
+            {
+                var t = (float)j / steps;
+                var s = Clamp((t - .14f) / .86f, 0, 1);
+                var along = (axis * reach + Up * (rise + 4 * arch * (1 - 2 * t))).Normalized();
+                var side = across.Rotated(along, roll * t + .16f * Sin(phase + t * 5.7f));
+                var normal = side.Cross(along).Normalized();
+                var center = root + axis * (reach * t) + Up * (t * rise + arch * 4 * t * (1 - t))
+                    + across * (roll * width * t * t);
+                var profile = Pow(Max(0, Sin(Pi * Pow(s, .94f))), .64f) * (1 - .22f * Pow(s, 6));
+                var radius = width * (.039f * (1 - t) + profile);
+                var rib = .014f * (1 - t);
+                for (var k = 0; k < rails; k++)
+                {
+                    var u = (k - 3) / 3f;
+                    var sideLength = Abs(u);
+                    var tear = u < 0 ? j == splitA || j == splitB + 1 : j == splitB;
+                    var margin = Sin(t * 38 + phase + 2 * u);
+                    var shape = 1 + .066f * margin - (tear ? ragged : 0);
+                    var x = radius * u * shape;
+                    var fold = -.42f * radius * u * u + .081f * radius * margin * sideLength;
+                    var point = center + side * x + normal * (fold + (k == 3 ? rib : 0))
+                        + along * (.24f * Abs(x) * (1 - s));
+                    var n = normal + side * (.72f * u - .091f * margin) - along * (.12f * margin);
+                    var tint = tone.Darkened(.32f * (1 - t) + .12f * sideLength);
+                    if (k == 3) tint = tint.Lightened(.037f);
+                    var index = Vertex(point, n, tint, u, t, 1, t * t * (.71f + .25f * sideLength));
+                    if (j > 0 && k > 0) Join(index - rails - 1, index - rails, index - 1, index);
+                }
+            }
+        }
+
+        // Three rails suffice for distant leaves and short, stiff succulent blades.
         private void Blade(Vector3 root, Vector3 axis, float reach, float rise, float arch, float width,
             Color color, float type, int steps)
         {
@@ -321,11 +375,12 @@ internal static class WildFlora
             }
         }
 
-        private void Palm()
+        private void Palm(bool shore)
         {
-            var crown = new Vector3(1.36f, 6.47f, .38f);
-            Stem(Vector3.Down * .15f, new Vector3(1.71f, 3.32f, -.13f), crown, .287f, .146f,
-                new Color("ad8052"), 10, 12, true);
+            var crown = shore ? new Vector3(.67f, 6.13f, -.45f) : new Vector3(1.36f, 6.47f, .38f);
+            var elbow = shore ? new Vector3(.16f, 3.14f, -.81f) : new Vector3(1.71f, 3.32f, -.13f);
+            Stem(Vector3.Down * .15f, elbow, crown, shore ? .26f : .287f, .146f,
+                new Color("967653"), 10, 12, true);
             Stem(crown - .29f * Up, crown, crown + .44f * Up, .223f, .12f, new Color("806437"));
             for (var i = 0; i < 7; i++)
             {
@@ -333,18 +388,19 @@ internal static class WildFlora
                 Stem(new Vector3(.18f, .31f, 0), toe * .21f, toe * .59f - Up * .22f, .13f, .034f,
                     new Color("916442"), 5, 3);
             }
-            var foliage = Wet ? new Color("438539") : new Color("78904b");
-            for (var i = 0; i < 16; i++)
+            var foliage = Wet ? new Color("427448") : new Color("77864f");
+            var fronds = shore ? 14 : 16;
+            for (var i = 0; i < fronds; i++)
             {
-                var layer = i / 16f;
-                var axis = Axis(i * 2.39996f);
+                var layer = i / (float)fronds;
+                var axis = Axis(i * 2.39996f + Range(-.124f, .124f));
                 var side = axis.Cross(Up);
                 var length = Range(2.46f, 3.29f) * (1 - Pow(layer, 3) * .63f);
                 var a = crown + Up * (.36f * layer);
                 var b = a + axis * (.57f * length) + Up * (1.05f + layer * 1.41f);
                 var c = a + axis * length + Up * (-1.51f + layer * 3.36f) + side * Range(-.38f, .38f);
                 var dry = i < 2;
-                var color = dry ? new Color("bc873a") : foliage.Lerp(new Color("b3ce4c"), layer * .54f);
+                var color = dry ? new Color("93703c") : foliage.Lerp(new Color("afb865"), layer * .48f);
                 Stem(a, b, c, .048f, .006f, color, 4, 6);
                 // Pinnae emerge in pairs, with the tips hanging below the arched rachis.
                 for (var j = 0; j < 18; j++)
@@ -355,8 +411,9 @@ internal static class WildFlora
                     var span = (.18f + Sin(Pi * t) * .52f) * Range(.88f, 1.12f);
                     for (var sign = -1; sign <= 1; sign += 2)
                     {
-                        var ray = side * (sign * Range(.92f, 1.07f)) + axis * (.24f + t * .65f);
-                        var width = direction * (.048f + span * .057f);
+                        if (random.NextSingle() < (dry ? .22f : .049f)) continue;
+                        var ray = side * (sign * Range(.78f, 1.14f)) + axis * (.21f + t * .62f + Range(-.08f, .08f));
+                        var width = direction * ((.042f + span * .049f) * Range(.74f, 1.04f));
                         var halfway = origin + (ray * .53f - Up * .14f) * span;
                         var tip = origin + (ray - Up * Range(.42f, .88f)) * span;
                         var n = (Up + side * sign * .52f + axis * (t - .34f)).Normalized();
@@ -380,10 +437,11 @@ internal static class WildFlora
             var tall = Wet && !scrub;
             var trunk = scrub ? .34f : tall ? 4.5f : 2.34f;
             var spread = scrub ? .78f : tall ? 2.72f : 3.28f;
-            var fork = new Vector3(.13f * trunk, trunk, -.06f * trunk);
+            if (kind == Form.OldTree) { spread *= 1.09f; trunk *= .88f; }
+            var fork = new Vector3(Range(-.15f, .19f) * trunk, trunk, Range(-.16f, .13f) * trunk);
             var bark = Wet ? new Color("715136") : new Color("543d2c");
             var foot = Vector3.Down * .2f;
-            var bend = new Vector3(-.17f * trunk, trunk * .67f, .095f * trunk);
+            var bend = new Vector3(Range(-.21f, .15f) * trunk, trunk * .67f, Range(-.07f, .13f) * trunk);
             Stem(foot, bend, fork, scrub ? .085f : tall ? .49f : .34f, scrub ? .059f : .21f,
                 bark, far ? 5 : 9, far ? 2 : 5);
             if (tall && !far)
@@ -395,7 +453,7 @@ internal static class WildFlora
             var limbs = far ? 4 : scrub ? 5 : 6;
             for (var i = 0; i < limbs; i++)
             {
-                var axis = Axis(i * 2.39996f);
+                var axis = Axis(i * 2.39996f + Range(-.31f, .31f));
                 var span = spread * (i == 0 ? .11f : Range(.66f, 1.02f));
                 var height = scrub ? Range(.29f, .78f) : tall ? Range(2.65f, 4.2f) : Range(1.67f, 2.22f);
                 var tip = fork + axis * span + Up * (height + (i == 0 ? spread * .25f : 0));
@@ -432,35 +490,63 @@ internal static class WildFlora
         // Separate sprays break up their silhouette without a transparent billboard.
         private void Crown(Vector3 center, float radius, float depth, Color color, bool far, bool small)
         {
-            var sides = far ? 9 : small ? 10 : 13;
+            var sides = far ? 9 : small ? 11 : 17;
             var phase = Range(0, Tau);
-            for (var j = 0; j < 4; j++)
+            var rings = far ? 4 : 5;
+            var boundary = points.Count + sides * 2;
+            for (var j = 0; j < rings; j++)
             {
-                var level = j switch { 0 => -.76f, 1 => -.29f, 2 => .52f, _ => .95f };
-                var span = j switch { 0 => .26f, 1 => 1, 2 => .86f, _ => .33f };
+                var height = j / (rings - 1f);
+                var level = Lerp(-.81f, .94f, height);
+                var span = .31f + .69f * Pow(Sin(Pi * height * .9999f), .71f);
                 for (var i = 0; i < sides; i++)
                 {
-                    var theta = i * Tau / sides;
+                    var theta = (i + .31f * (j % 2)) * Tau / sides;
                     var direction = Axis(theta);
-                    var edge = 1 + .117f * Sin(3 * theta + phase) + .087f * Cos(5 * theta - phase);
-                    var point = center + direction * (radius * span * edge) + Up * (depth * (level + Range(-.14f, .14f)));
+                    var edge = 1 + .14f * Sin(3 * theta + phase) + .09f * Cos(5 * theta - phase) + Range(-.068f, .068f);
+                    var point = center + direction * (radius * span * edge) + Up * (depth * (level + Range(-.18f, .18f)));
                     var normal = direction * (1 - Abs(level) * .62f) + Up * (level * 1.36f + .34f);
-                    var paint = color.Darkened(.33f * (1 - j / 3f)).Lightened(.065f * j / 3f);
-                    var k = Vertex(point, normal, paint, point.X, point.Z, 4, .22f);
+                    var paint = color.Darkened(.33f * (1 - height)).Lightened(.065f * height);
+                    var k = Vertex(point, normal, paint, span, height, 4, .22f);
                     if (j > 0 && i > 0) Join(k - sides - 1, k - sides, k - 1, k);
                 }
                 var last = points.Count - 1;
                 var first = last - sides + 1;
                 if (j > 0) Join(last - sides, first - sides, last, first);
-                if (j == 0 || j == 3)
+                if (j == 0 || j == rings - 1)
                     for (var i = 1; i < sides - 1; i++) Face(first, first + i, first + i + 1);
             }
-            var count = far ? 15 : small ? 18 : 36;
+            // Anchor short leaf fans to the real outer rim, including its lower
+            // edge. The distant grove keeps only the large silhouettes.
+            if (!far && !small)
+            {
+                for (var i = 0; i < sides; i++)
+                {
+                    var origin = points[boundary + i].Lerp(points[boundary + (i + 1) % sides], Range(.04f, .89f));
+                    var outward = (origin - center).Normalized();
+                    for (var j = -1; j <= 1; j++)
+                    {
+                        var direction = outward.Rotated(Up, j * .58f) + Up * Range(-.73f, .56f);
+                        var end = origin + direction * (radius * Range(.11f, .25f));
+                        var middle = origin.Lerp(end, .53f) + Up * .025f;
+                        var wing = direction.Cross(Up) * (radius * Range(.033f, .081f));
+                        var normal = Up + direction * .52f;
+                        var tint = color.Lightened(Range(.012f, .084f));
+                        var k = Vertex(origin, normal, color, 0, 0, 5, .22f);
+                        Vertex(middle + wing, normal, tint, 1, .49f, 5, .28f);
+                        Vertex(end, normal, tint, 0, 1, 5, .34f);
+                        Vertex(middle - wing, normal, tint, -1, .49f, 5, .28f);
+                        Face(k, k + 1, k + 2);
+                        Face(k, k + 2, k + 3);
+                    }
+                }
+            }
+            var count = far ? 15 : small ? 18 : 31;
             for (var i = 0; i < count; i++)
             {
-                var axis = Axis(i * 2.39996f + phase);
+                var axis = Axis(i * 2.39996f + phase + Range(-.24f, .24f));
                 // Each spray starts inside the crown, including those at its irregular upper edge.
-                var above = i % 3 == 1;
+                var above = random.NextSingle() < .36f;
                 var basePoint = center + axis * (radius * (above ? .27f : .52f))
                     + Up * (depth * (above ? .39f : Range(-.16f, .28f)));
                 var reach = radius * (above ? Range(.29f, .59f) : Range(.52f, .81f));
@@ -468,11 +554,11 @@ internal static class WildFlora
                 for (var side = -1; side <= 1; side += 2)
                 {
                     var direction = axis.Rotated(Up, side * .29f);
-                    var cross = direction.Cross(Up) * (reach * .235f);
+                    var cross = direction.Cross(Up) * (reach * Range(.11f, .31f));
                     var midpoint = basePoint + direction * (.72f * reach) + Up * (.75f * rise + reach * .12f);
                     var tip = basePoint + direction * reach + Up * (rise - Range(.002f, .094f));
                     var normal = Up * .78f + direction * .48f;
-                    var tint = color.Lightened(Range(.0f, .135f));
+                    var tint = color.Lightened(Range(.0f, .097f));
                     var k = Vertex(basePoint, normal, color, 0, 0, 5, .22f);
                     Vertex(midpoint + cross, normal, tint, 1, .47f, 5, .35f);
                     Vertex(tip, normal, tint, 0, 1, 5, .66f);

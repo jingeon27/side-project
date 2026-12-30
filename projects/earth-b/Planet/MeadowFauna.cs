@@ -15,16 +15,30 @@ internal partial class MeadowFauna : Node3D
     private MeadowBirds? birds;
     private Skeleton3D? dog;
     private DogHead head = null!;
+    private FootContacts shadows = null!;
+    private Material fur = null!;
+    private float saturation, lastWet;
     private readonly Vector3[] contacts = new Vector3[4], takeoffs = new Vector3[4];
-    private Vector2 garden;
+    private enum Intent { Watch, Investigate, Escort, Drink, Rest }
+    private Intent intent;
+    private Vector2 garden, position, goal;
+    private Vector2? water;
+    private Random dice = null!;
+    private HabitatConditions weather;
+    private float pause, thirst, speed, noseDown, fatigue, rest, lapping;
+    internal Settlers? Companions { get; set; }
     private bool nearby;
     private float noticedAt;
-    private float rain, accumulated, clock, route, phase, yaw, headYaw, headPitch;
+    private float rain, accumulated, clock, phase, yaw, headYaw, headPitch;
 
     internal Vector3? DogPosition => dog?.GlobalPosition;
     internal float DogHeading => yaw;
 
-    public void Weather(float rain) => this.rain = Mathf.Clamp(rain, 0, 1);
+    internal void Weather(HabitatConditions conditions)
+    {
+        weather = conditions;
+        rain = conditions.Rain;
+    }
 
     public void Populate(Func<float, float, float> ground, Vector3 center, int seed, bool dog = true)
     {
@@ -39,6 +53,7 @@ internal partial class MeadowFauna : Node3D
 
         var rig = new Skeleton3D { Name = "Village dog" };
         this.dog = rig;
+        shadows = new FootContacts(this, 4);
         AddChild(rig);
         var skin = new Skin();
         for (var i = 0; i < Bones; i++)
@@ -47,9 +62,11 @@ internal partial class MeadowFauna : Node3D
             rig.SetBoneRest(i, Transform3D.Identity);
             skin.AddBind(i, Transform3D.Identity);
         }
+        fur = DogCoat.Fur("ffffff", .015f);
+        saturation = lastWet = 0;
         rig.AddChild(new MeshInstance3D
         {
-            Mesh = new CoatMesh().Build(),
+            Mesh = new CoatMesh().Build(fur),
             Skeleton = new NodePath(".."),
             Skin = skin,
             ExtraCullMargin = 1.1f
@@ -63,7 +80,13 @@ internal partial class MeadowFauna : Node3D
         headPitch = -.035f;
         nearby = false;
         noticedAt = -3;
-        route = -.38f;
+        dice = new Random(seed ^ 9227);
+        position = goal = garden + new Vector2(-1, 1.57f);
+        water = MeadowTrail.Bank(ground, .69f);
+        pause = 1.71f;
+        intent = Intent.Watch;
+        thirst = .49f;
+        speed = noseDown = fatigue = rest = lapping = 0;
         clock = phase = accumulated = 0;
         Pose(rig, null, 0);
     }
@@ -76,35 +99,102 @@ internal partial class MeadowFauna : Node3D
         if (camera != null && camera.Position.LengthSquared() > 38 * 38 && accumulated < 1f / 24) return;
         var dt = Mathf.Min(.1f, accumulated);
         accumulated = 0;
-        birds?.Fly(dt, rain);
+        birds?.Fly(dt, weather);
         if (dog != null) Pose(dog, camera, dt);
     }
 
     private static Transform3D Pivot(Vector3 rest, Vector3 target, Basis rotation) =>
         new(rotation, target - rotation * rest);
 
+    private void FindGoal(bool seekCover)
+    {
+        pause = 1.38f + 2.85f * dice.NextSingle();
+        if (seekCover || fatigue > .86f)
+        {
+            intent = Intent.Rest;
+            var spot = Companions?.DogRest ?? garden;
+            goal = MeadowTrail.Clear(position, spot, elevation) ? spot : garden;
+            pause += 5.4f;
+            return;
+        }
+
+        if (water is { } shore && thirst >= 1 && weather.Sky.Temperature > 1)
+        {
+            if (MeadowTrail.Clear(position, shore, elevation))
+            {
+                goal = shore;
+                intent = Intent.Drink;
+                pause += 2.2f;
+                return;
+            }
+            goal = new Vector2(-2, 6);
+            intent = Intent.Watch;
+            return;
+        }
+        if (Companions?.Carrier(position) is { } person && dice.NextSingle() < .63f &&
+            MeadowTrail.Clear(position, person, elevation))
+        {
+            goal = person;
+            intent = Intent.Escort;
+            return;
+        }
+
+        // Pick up a scent across the wind. In hot weather take shorter excursions.
+        intent = dice.NextSingle() < .74f ? Intent.Investigate : Intent.Watch;
+        for (var i = 0; i < 6; i++)
+        {
+            var heading = Vector2.FromAngle(Mathf.Tau * dice.NextSingle());
+            var distance = (1.5f + 2.3f * dice.NextSingle()) * (1 - .27f * weather.Heat);
+            var point = garden + heading * distance - weather.Wind.LimitLength(5) * .14f;
+            if (position.DistanceSquaredTo(point) < 1.7f || !MeadowTrail.Clear(position, point, elevation)) continue;
+            goal = point;
+            return;
+        }
+        goal = garden;
+    }
+
     private void Pose(Skeleton3D rig, Camera3D? camera, float dt)
     {
         clock += dt;
-        var beat = clock % 11.6f;
-        var walk = Mathf.SmoothStep(1.7f, 2.55f, beat) * (1 - Mathf.SmoothStep(7.6f, 8.55f, beat));
-        var sniff = Mathf.SmoothStep(8.5f, 9.36f, beat) * (1 - Mathf.SmoothStep(10.69f, 11.57f, beat));
-        var alert = (1 - walk) * (1 - sniff);
-        var step = dt * walk * (.64f + .09f * Mathf.Sin(clock * 1.73f) + .08f * rain);
-        // Arc length also drives the four footfalls, so speeding up does not stretch the stride.
-        var tangent = Tangent(route);
-        route = (route + step / tangent.Length()) % Mathf.Tau;
-        phase = (phase + step / Stride) % 1f;
-        yaw = Mathf.RotateToward(yaw, Mathf.Atan2(tangent.X, tangent.Y), dt * walk * 1.1f);
-        var point = PathPoint(route);
-        rig.Transform = new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(point.X, elevation(point.X, point.Y), point.Y));
+        saturation = Mathf.MoveToward(saturation, rain, dt * (rain > saturation ? .4f : .045f));
+        if (Mathf.Abs(lastWet - saturation) > .018f || saturation == 0 && lastWet != 0)
+        {
+            lastWet = saturation;
+            DogCoat.Wet(fur, .015f, saturation);
+            head.Wet(saturation);
+        }
+        var sheltered = weather.Severe || weather.Dusk > .84f || weather.Sky.Temperature < -8;
+        var stopped = goal.DistanceSquaredTo(position) < .0031f;
+        var resting = intent == Intent.Rest;
+        var drinking = stopped && intent == Intent.Drink && Mathf.Cos(yaw + Mathf.Pi / 2) > .96f;
+        thirst = Mathf.Clamp(thirst + dt * (drinking ? -.45f : weather.Thirst * (.015f + .009f * speed)), 0, 1.1f);
+        fatigue = Mathf.Clamp(fatigue + dt * (resting && stopped ? -.18f : speed * (.026f + .03f * weather.Heat)), 0, 1);
+        if (stopped && !drinking && resting && !sheltered) pause = Mathf.Min(pause, 5.5f);
+        if (stopped && (!sheltered || !resting)) pause -= dt;
+        if (pause <= 0 || sheltered && !resting) FindGoal(sheltered);
+        var greeting = 1 - Mathf.SmoothStep(.68f, 1.39f, clock - noticedAt);
+        var pace = (intent == Intent.Escort || sheltered ? 1.24f : .78f) * (1 - .75f * greeting) * weather.Traction;
+        var lastYaw = yaw;
+        var step = MeadowTrail.Approach(ref position, goal, ref yaw, ref speed, pace, dt, 2.27f, intent == Intent.Drink);
+        var pivot = .22f * Mathf.Abs(Mathf.AngleDifference(lastYaw, yaw));
+        phase = (phase + (step + pivot) / Stride) % 1;
+        var walk = Mathf.SmoothStep(.015f, .64f, Mathf.Max(speed, pivot / Mathf.Max(.001f, dt)));
+        rest = Mathf.MoveToward(rest, resting && stopped ? 1 : 0, dt * .94f);
+        lapping = Mathf.MoveToward(lapping, drinking ? 1 : 0, dt * 1.7f);
+        var tracing = (intent == Intent.Investigate && stopped || drinking) ? 1 : 0;
+        noseDown = Mathf.MoveToward(noseDown, tracing * (1 - greeting), dt * 1.62f);
+        var sniff = noseDown;
+        var alert = (1 - walk) * (1 - sniff) * (1 - rest);
+        rig.Transform = new Transform3D(new Basis(Vector3.Up, yaw),
+            new Vector3(position.X, elevation(position.X, position.Y) + .055f * weather.Pack, position.Y));
 
         var stride = Mathf.Tau * phase;
         var sway = walk * Mathf.Sin(stride) + .36f * alert * Mathf.Cos(.87f * clock);
         var rise = .011f * walk * Mathf.Sin(2 * stride);
-        var breath = .004f * Mathf.Sin(clock * 3.08f);
-        var fore = Ground(rig, new Vector3(0, 0, .264f));
-        var rear = Ground(rig, new Vector3(0, 0, -.264f));
+        var breath = (.004f + .002f * fatigue) * Mathf.Sin(clock * 3.08f + fatigue * 1.8f);
+        var fore = Ground(rig, new Vector3(0, 0, .264f)) - .048f * rest;
+        fore -= lapping * Mathf.Clamp(fore + rig.Position.Y - .05f, .036f, .17f);
+        var rear = Ground(rig, new Vector3(0, 0, -.264f)) - .169f * rest;
         var pitch = -Mathf.Atan2(fore - rear, .528f);
         var hips = new Transform3D(Basis.Identity, new Vector3(-.012f * sway, rear - rise, 0));
         var ribs = Pivot(new Vector3(0, .55f, 0), new Vector3(0, .55f + (fore + rear) * .5f, 0),
@@ -118,21 +208,18 @@ internal partial class MeadowFauna : Node3D
         {
             var wave = Mathf.Sin(5.4f * clock + 1.7f * Mathf.Sin(clock * .47f) - .29f * i);
             // A raised sickle tail. The plumed tip trails the base when wagging and drops during a sniff.
-            var wag = wave * (.18f + .058f * i) * (.44f + .7f * alert);
-            var rotation = Basis.FromEuler(new Vector3(-.22f * walk - .46f * sniff + .042f * wave,
+            var wag = wave * (.18f + .058f * i) * (.36f + .66f * alert + .63f * greeting) * (1 - .75f * rest);
+            var rotation = Basis.FromEuler(new Vector3(-.22f * walk - .46f * sniff - .66f * rest + .042f * wave,
                 .5f * wag, wag - .12f));
             rig.SetBonePose(Tail + i, Pivot(TailRoot, hips * TailRoot, rotation));
             Leg(rig, i, i < 2 ? chest : hips, walk);
         }
     }
 
-    private Vector2 PathPoint(float angle) => garden + new Vector2(2.7f * Mathf.Sin(angle), 1.69f * Mathf.Cos(angle));
-    private static Vector2 Tangent(float angle) => new(2.7f * Mathf.Cos(angle), -1.69f * Mathf.Sin(angle));
-
     private float Ground(Skeleton3D rig, Vector3 local)
     {
         var p = rig.Transform * local;
-        return elevation(p.X, p.Z) - rig.Position.Y;
+        return elevation(p.X, p.Z) + .055f * weather.Pack - rig.Position.Y;
     }
 
     private void Look(Skeleton3D rig, Transform3D chest, Camera3D? camera, float sniff, float alert, float nod, float dt)
@@ -140,7 +227,7 @@ internal partial class MeadowFauna : Node3D
         // Briefly acknowledge the observer, without turning the head backwards when
         // the camera crosses the tail. Ease out before returning to nose-led tracking.
         var targetYaw = .13f * Mathf.Sin(.98f * clock);
-        var targetPitch = .035f * Mathf.Sin(2.2f * clock);
+        var targetPitch = .035f * Mathf.Sin(2.2f * clock) + .096f * rest;
         if (camera != null)
         {
             var eye = rig.ToLocal(camera.GlobalPosition) - Poll;
@@ -168,10 +255,11 @@ internal partial class MeadowFauna : Node3D
         headYaw = Mathf.Lerp(headYaw, targetYaw, damping);
         headPitch = Mathf.Lerp(headPitch, targetPitch, damping);
         var look = headYaw + .17f * sniff * Mathf.Sin(5 * clock);
-        var tilt = headPitch + 1.9f * nod + .76f * sniff;
+        var tilt = headPitch + 1.9f * nod + .76f * sniff + .043f * lapping * Mathf.Sin(clock * 22);
         var anchor = chest * Withers;
         var noseFloor = Ground(rig, new Vector3(0, 0, .68f));
-        var height = noseFloor + .073f + .296f * HeadSize * Mathf.Sin(tilt) + .009f * Mathf.Sin(16 * clock);
+        var height = Mathf.Lerp(noseFloor, -rig.Position.Y, lapping) + .073f + .296f * HeadSize * Mathf.Sin(tilt)
+            + .009f * Mathf.Sin(16 * clock);
         var reach = Poll - Withers;
         var down = Mathf.Atan2(reach.Y, reach.Z) - Mathf.Asin(Mathf.Clamp((height - anchor.Y) / reach.Length(), -.9f, .9f));
         var neck = Pivot(Withers, anchor, Basis.FromEuler(new Vector3(sniff * down + nod, .41f * look, 0)));
@@ -179,7 +267,8 @@ internal partial class MeadowFauna : Node3D
         rig.SetBonePose(3, neck);
         rig.SetBonePose(4, Pivot(Poll, neck * Poll, turn));
         head.Transform = new Transform3D(turn.Scaled(Vector3.One * HeadSize), neck * Poll);
-        head.Animate(clock, sniff, alert);
+        var pant = Mathf.Clamp(.86f * weather.Heat + .65f * fatigue, 0, 1) * (1 - sniff);
+        head.Animate(clock, sniff, alert, pant, lapping, rest, rain);
     }
 
     // Four-beat walk. Solve elbow/stifle analytically between shoulder/hip and the grounded
@@ -196,9 +285,9 @@ internal partial class MeadowFauna : Node3D
         var swing = Mathf.Clamp((cycle - .62f) / .38f, 0, 1);
         var lift = Mathf.Sin(Mathf.Pi * swing) * walk;
         var planted = Footfall(rig, index, paw, cycle, swing, walk);
-        var floor = Ground(rig, planted);
-        var slope = -Mathf.Atan2(Ground(rig, planted + .064f * Vector3.Back) - floor, .064f);
-        planted.Y = paw.Y + floor + lift * .067f;
+        var support = FootSupport.Sample(elevation, rig.Transform, planted, .033f, .065f, .044f, weather.Pack);
+        shadows.Place(index, support, .167f, .211f, lift, weather);
+        planted.Y = paw.Y + support.Height - .007f + lift * (.067f + .036f * weather.Pack);
         var reach = planted.Z - paw.Z;
         var wrist = planted + ankle - paw;
         wrist.Z -= .033f * lift + .057f * reach;
@@ -220,14 +309,14 @@ internal partial class MeadowFauna : Node3D
         rig.SetBonePose(bone, Segment(root, joint, shoulder, elbow));
         rig.SetBonePose(bone + 1, Segment(joint, ankle, elbow, wrist));
         rig.SetBonePose(bone + 2, Segment(ankle, paw, wrist, planted));
-        var toeRoll = slope * (1 - lift) + .33f * lift * Mathf.Cos(Mathf.Pi * swing);
-        rig.SetBonePose(bone + 3, Pivot(paw, planted, new Basis(Vector3.Right, toeRoll)));
+        var toeRoll = support.Pitch * (1 - lift) + .33f * lift * Mathf.Cos(Mathf.Pi * swing);
+        rig.SetBonePose(bone + 3, Pivot(paw, planted, Basis.FromEuler(new Vector3(toeRoll, 0, support.Roll * (1 - lift)))));
     }
 
     private Vector3 Footfall(Skeleton3D rig, int index, Vector3 paw, float cycle, float swing, float walk)
     {
         // A stance paw stays at the same meadow coordinate even when the animal turns.
-        // During swing, aim half a stance beyond touchdown along the curved walking path.
+        // Limit the last half-stride at the shoreline so the front pads land on dry ground.
         if (clock == 0)
         {
             // Rest with the near forepaw forward and the opposite hip carrying more weight.
@@ -237,11 +326,9 @@ internal partial class MeadowFauna : Node3D
         if (swing == 0) takeoffs[index] = contacts[index];
         else if (walk > 0)
         {
-            var ahead = route + (1.31f - cycle) * Stride * walk / Tangent(route).Length();
-            var target = PathPoint(ahead);
-            var facing = Tangent(ahead);
-            var landing = new Vector3(target.X, 0, target.Y)
-                + paw.Rotated(Vector3.Up, Mathf.Atan2(facing.X, facing.Y));
+            var ahead = Mathf.Min((1.31f - cycle) * Stride * walk * Mathf.SmoothStep(0, .45f, speed),
+                goal.DistanceTo(position));
+            var landing = rig.Transform * paw + Vector3.Back.Rotated(Vector3.Up, yaw) * ahead;
             contacts[index] = takeoffs[index].Lerp(landing, Mathf.SmoothStep(0, 1, swing));
         }
         var local = rig.Transform.Inverse() * contacts[index];
@@ -277,16 +364,19 @@ internal partial class MeadowFauna : Node3D
         private readonly float[] weights = new float[4];
         private int vertices;
 
-        public ArrayMesh Build()
+        public ArrayMesh Build(Material fur)
         {
             mesh.Begin(Mesh.PrimitiveType.Triangles);
-            mesh.SetMaterial(DogCoat.Fur("ffffff", .015f));
+            mesh.SetMaterial(fur);
             // Deep brisket behind the front paws, rising flank, then a muscular croup.
             Loft(36, 0, 0, 0, Vector3.Up, (p, s) =>
             {
                 var saddle = Mathf.SmoothStep(-.27f, .87f, s);
                 var bib = Mathf.SmoothStep(.21f, .38f, p.Z) * (1 - Mathf.SmoothStep(-.25f, .65f, s));
-                return Side.Lerp(Back, saddle).Lerp(Bib, Mathf.Max(bib, Mathf.SmoothStep(.53f, .94f, -s)));
+                var dorsal = Mathf.SmoothStep(.73f, .98f, s) * (1 - Mathf.SmoothStep(.17f, .42f, p.Z));
+                var flank = Side.Lerp(Back, saddle).Darkened(.17f * dorsal);
+                var ruff = .06f * Mathf.Sin(31 * p.Z + 3 * s) + .027f * Mathf.Sin(51 * p.Z);
+                return flank.Lerp(Bib, Mathf.Max(bib, Mathf.SmoothStep(.56f, .91f, -s + ruff)));
             },
                 new(485, -403, .5f, .5f, 0), new(482, -386, 77, 77, 0), new(481, -348, 124, 124, 0),
                 new(485, -279, 151, 152, 0), new(489, -210, 148, 149, .13f), new(497, -151, 129, 135, .46f),
@@ -309,7 +399,7 @@ internal partial class MeadowFauna : Node3D
                     .Lerp(Bib, Mathf.Max(Mathf.SmoothStep(.06f, .79f, s), Mathf.SmoothStep(.427f, .62f, p.Y + p.Z))),
                 new(536, -269, 33, 31, 0), new(567, -340, 40, 40, .07f), new(603, -398, 44, 49, .38f),
                 new(658, -440, 47, 54, .74f), new(727, -447, 51, 61, 1.1f), new(787, -412, 53, 64, 1.48f),
-                new(819, -351, 53, 65, 1.84f), new(816, -283, 48, 59, 2.23f), new(787, -226, 36, 47, 2.51f),
+                new(819, -351, 55, 68, 1.84f), new(816, -283, 54, 64, 2.23f), new(787, -226, 44, 57, 2.51f),
                 new(747, -189, 22, 30, 2.8f), new(715, -174, .5f, .5f, 3));
             for (var i = 0; i < 4; i++) Limb(i);
             var result = mesh.Commit();
@@ -390,10 +480,18 @@ internal partial class MeadowFauna : Node3D
                 }
                 influence[row] = Mathf.Lerp(a.Weight, b.Weight, t);
                 var offset = first < Limbs ? x : x * (1 - .22f * Mathf.SmoothStep(315, 495, s.X));
+                // The curled tail rests to one side of the spine rather than forming a flat ring.
+                if (first == Tail) offset += 83 * Mathf.SmoothStep(.35f, 2.8f, influence[row]);
                 for (var j = 0; j < sides; j++)
                 {
                     var angle = Mathf.Tau * j / sides;
                     var position = new Vector3(offset + s.Z * Mathf.Cos(angle), s.X, s.Y) + vertical * (s.W * Mathf.Sin(angle));
+                    if (first == Tail)
+                    {
+                        var tuft = .003f * Mathf.Sin(13 * angle + row * .62f) + .002f * Mathf.Cos(7 * angle - row * .39f);
+                        position += (Vector3.Right * Mathf.Cos(angle) + vertical * Mathf.Sin(angle)) *
+                            (tuft * 1000 * Mathf.SmoothStep(2, 26, s.Z));
+                    }
                     points[row * sides + j] = .001f * position;
                 }
             }

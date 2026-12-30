@@ -15,6 +15,7 @@ public partial class Earth : Node3D
     private readonly ConfigFile preferences = new();
     private string settingsFile = "";
     private Meadow? meadow, previousTerrain;
+    private ImageTexture? localNoise;
     private (int Cell, Intent Intent, ulong ReadyFrame)? arrival;
     private bool moving, closing;
     private int hovered = -1;
@@ -126,7 +127,7 @@ public partial class Earth : Node3D
             existing?.QueueFree();
             meadow = new Meadow();
             AddChild(meadow);
-            meadow.Build(game.World, chosen);
+            meadow.Build(game.World, chosen, localNoise ??= Meadow.NoiseTexture());
         }
         FinishTravel(intent);
     }
@@ -529,7 +530,7 @@ public partial class Earth : Node3D
         {
             var p = game.Power.HasValue ? orbit.Hit(GetViewport().GetMousePosition()) : Vector3.Zero;
             hovered = p == Vector3.Zero ? -1 : Orbit.CellAt(p);
-            orbit.Update(game.World, dt, elapsed, rotate, hovered, game.Power, hud.Visible);
+            orbit.Update(game.World, dt, elapsed, rotate, hovered, game.Power, hud.Visible, game.Speed);
         }
         else
         {
