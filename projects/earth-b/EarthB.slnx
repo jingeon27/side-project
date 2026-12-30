@@ -3,6 +3,8 @@
     <Project Path="src/Analysis/Analysis.csproj" />
     <Project Path="src/Experiments.Cli/Experiments.Cli.csproj" />
     <Project Path="src/Game.Desktop/Game.Desktop.csproj" />
+    <Project Path="src/Game.Online/Game.Online.csproj" />
+    <Project Path="src/Game.Server/Game.Server.csproj" />
     <Project Path="src/Game.Presentation/Game.Presentation.csproj" />
     <Project Path="src/Game.Session/Game.Session.csproj" />
     <Project Path="src/Learning/Learning.csproj" />
@@ -11,6 +13,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/EarthB.Tests/EarthB.Tests.csproj" />
     <Project Path="tests/Game.Desktop.Tests/Game.Desktop.Tests.csproj" />
+    <Project Path="tests/Game.Online.Tests/Game.Online.Tests.csproj" />
     <Project Path="tests/Game.Session.Tests/Game.Session.Tests.csproj" />
     <Project Path="tests/World.Core.Tests/World.Core.Tests.csproj" />
   </Folder>
