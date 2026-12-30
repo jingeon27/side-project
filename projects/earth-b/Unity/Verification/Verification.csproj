@@ -9,6 +9,8 @@
     <ProjectReference Include="../../src/Game.Presentation/Game.Presentation.csproj" />
     <Compile Include="../Assets/Game/HistoryBoard.cs" />
     <Compile Include="../Assets/Game/Parity.cs" />
+    <Compile Include="../Assets/Game/PlanetGrid.cs" />
+    <Compile Include="../Assets/Game/PlayModes.cs" />
     <Compile Include="../Assets/Viewer/ReplayData.cs" />
     <Compile Include="../Assets/Viewer/Landscape.cs" />
   </ItemGroup>

@@ -48,9 +48,37 @@ namespace EarthB.Game
                 metrics.Complete(Intent.Replay, loaded ? Failure.None : Failure.Corrupt);
                 return;
             }
-            var game = gameObject.AddComponent<GameScreen>();
-            game.Activity = Notify;
-            game.Open(metrics);
+            var modes = new PlayModes(Application.persistentDataPath, metrics);
+            var planet = gameObject.AddComponent<PlanetScreen>();
+            GameScreen history = null;
+            void ShowPlanet()
+            {
+                metrics.Click(Intent.Planet);
+                GUI.FocusControl(null);
+                modes.OpenPlanet();
+                history.enabled = false;
+                planet.English = history.English;
+                planet.enabled = true;
+                metrics.Complete(Intent.Planet);
+            }
+            void ShowHistory()
+            {
+                metrics.Click(Intent.History);
+                GUI.FocusControl(null);
+                modes.OpenHistory();
+                if (history == null)
+                {
+                    history = gameObject.AddComponent<GameScreen>();
+                    history.Activity = Notify;
+                    history.ReturnToPlanet = ShowPlanet;
+                    history.Open(modes, metrics);
+                }
+                planet.enabled = false;
+                history.English = planet.English;
+                history.enabled = true;
+                metrics.Complete(Intent.History);
+            }
+            planet.Open(camera, modes, metrics, ShowHistory);
         }
     }
 }

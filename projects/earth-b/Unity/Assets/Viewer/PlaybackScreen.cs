@@ -241,9 +241,8 @@ namespace EarthB.Viewer
                     if (!ClockLocked && e.keyCode == KeyCode.RightArrow) { Step(1); e.Use(); }
                     if (!ClockLocked && e.keyCode == KeyCode.LeftArrow) { Step(-1); e.Use(); }
                 }
-                Text(32, 12, 123, 43, "Earth B", 29, Accent, true);
-                Text(174, 14, 495, 38, Title, 19, Ink, true);
-                Text(674, 14, 301, 38, L($"{cursor / 4 + 1}일   {cursor}틱", $"Day {cursor / 4 + 1}   Tick {cursor}"), 18, Gold);
+                Text(32, 14, 550, 38, Title, 20, Ink, true);
+                Text(592, 14, 240, 38, L($"{cursor / 4 + 1}일   {cursor}틱", $"Day {cursor / 4 + 1}   Tick {cursor}"), 18, Gold);
                 if (Press(982, 15, 144, 35, sound ? L("소리 켜짐", "Sound on") : L("소리 꺼짐", "Sound off")))
                     Track("Sound", () => sound = !sound);
                 if (Press(1136, 15, 111, 35, L("English", "한국어"))) Track("Language", () => english = !english);

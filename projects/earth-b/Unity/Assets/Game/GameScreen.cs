@@ -13,10 +13,13 @@ namespace EarthB.Game
 {
     public sealed class GameScreen : PlaybackScreen
     {
-        private HistoryBoard board;
+        public Action ReturnToPlanet;
+        public bool English { get => english; set => english = value; }
+        private PlayModes modes;
+        private HistoryBoard board => modes.History;
         private Metrics metrics;
         private string seedField = "7";
-        private string slot;
+        private string slot => modes.HistoryPath;
         private bool targetMode;
         private bool ownsSlot;
         private string pending;
@@ -49,18 +52,17 @@ namespace EarthB.Game
             }
         }
 
-        public void Open(Metrics recorder)
+        internal void Open(PlayModes playModes, Metrics recorder)
         {
             metrics = recorder;
-            slot = Path.Combine(Application.persistentDataPath, "earth-b.slot");
-            Install(Scenario.Create(), false);
-            metrics.Complete(Intent.Create);
+            modes = playModes;
+            seedField = Game.Seed.ToString();
+            Sync();
         }
 
         private void Install(GameSession game, bool saved)
         {
-            if (game.FocusPerson < 0) game.FocusPerson = 0;
-            board = new HistoryBoard(game);
+            modes.Install(game);
             seedField = game.Seed.ToString();
             ownsSlot = saved;
             follow = false;
@@ -149,6 +151,15 @@ namespace EarthB.Game
 
         protected override void Body()
         {
+            var input = Event.current;
+            var returnKey = input.type == EventType.KeyUp && input.keyCode == KeyCode.H &&
+                GUI.GetNameOfFocusedControl() != "seed";
+            if (returnKey || Press(840, 15, 130, 35, L("H   지구로", "H   Earth")))
+            {
+                if (returnKey) input.Use();
+                ReturnToPlanet();
+                return;
+            }
             if (pending != null)
             {
                 Text(300, 240, 680, 100, pending, 21, Ink, true, TextAnchor.MiddleCenter);

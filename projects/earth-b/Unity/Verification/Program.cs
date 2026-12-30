@@ -75,10 +75,46 @@ if (args is ["prepare"])
     foreach (var name in new[] { "World.Core.dll", "Learning.dll", "Game.Session.dll", "Game.Presentation.dll" })
         File.Copy(Path.Combine(AppContext.BaseDirectory, name), Path.Combine(plugins.FullName, name), true);
     var streaming = Directory.CreateDirectory(Path.Combine(assets, "StreamingAssets"));
+    var atlas = Path.GetFullPath(Path.Combine(assets, "../../Planet/Atlas"));
+    foreach (var name in PlanetGrid.Textures)
+        File.Copy(Path.Combine(atlas, name), Path.Combine(streaming.FullName, name), true);
+
+    var globe = new Biosphere();
+    for (var i = 0; i < Biosphere.Width * Biosphere.Height; i++)
+    {
+        var (longitude, latitude) = PlanetGrid.Center(i);
+        var h = PlanetGrid.Relief(PlanetTerrain.Elevation(longitude, latitude));
+        var r = PlanetGrid.Radius + h;
+        var (x, y, z) = PlanetGrid.Direction(longitude, latitude);
+        Require(PlanetGrid.Pick(x * r, y * r, z * r) == i, "Cannot pick cell " + i);
+        Require((h > 0) == (globe.Terrain.HeightAt(i) > 0), "Incorrect shoreline");
+    }
+    Require(globe.Terrain.Habitable(PlanetGrid.Home) && globe.Town[PlanetGrid.Home] > 0, "Missing home settlement");
+    Console.WriteLine($"Planet grid OK: {PlanetGrid.Columns} × {PlanetGrid.Rows}, all cell centers matched.");
     var baseline = Path.Combine(streaming.FullName, "earth-parity.txt");
     File.WriteAllLines(baseline, Parity.Run());
     Parity.Verify(baseline);
-    var board = new HistoryBoard(Scenario.Create());
+    var scratch = Directory.CreateTempSubdirectory("earth-b-ui-");
+    try { CheckHistorySwitch(scratch.FullName); }
+    finally { scratch.Delete(true); }
+    Console.WriteLine("Prepared Unity plug-ins and 100 .NET reference ticks. Unity player verification still required.");
+    return;
+}
+
+throw new ArgumentException("prepare | check <replay.json> [comparison.json]");
+
+void CheckHistorySwitch(string folder)
+{
+    var modes = new PlayModes(folder, new Metrics());
+    Require(!modes.InHistory && modes.History == null, "History should only start on H");
+    modes.AdvancePlanet(.5);
+    modes.Planet.Select(Blessing.Rain);
+    modes.OpenHistory();
+    modes.AdvancePlanet(3);
+    var planet = Path.Combine(folder, "planet.eb");
+    Require(modes.InHistory && modes.Planet.World.Tick == 2 && modes.Planet.Power == null &&
+        new PlanetSlot(planet).Open().Tick == 2, "H must save and suspend the planet");
+    var board = modes.History;
     var before = board.Original.Fingerprint();
     var options = board.Choices().Take(2).ToArray();
     Require(options.Length == 2 && board.Tick == 45, "Missing tutorial options");
@@ -110,25 +146,27 @@ if (args is ["prepare"])
         board.Select(0, board.Active.ForkTick);
     }
     Require(board.Original.Fingerprint() == before, "The original was changed");
-    var scratch = Directory.CreateTempSubdirectory("earth-b-ui-");
-    try
-    {
-        var slot = Path.Combine(scratch.FullName, "ui.slot");
-        board.Select(1, 73);
-        board.Focus(options[0].Person);
-        board.Session.Save(slot);
-        board.Select(2, 98);
-        board.Session.Save(slot);
-        var loaded = new HistoryBoard(GameSession.Load(slot));
-        Require(loaded.Tick == 98 && loaded.Active.Id == 2 && loaded.Grain == options[1].Grain, "Restore selection");
-        File.WriteAllText(slot, "interrupted");
-        var recovery = new HistoryBoard(GameSession.Load(slot));
-        Require(recovery.Session.Recovered && recovery.Tick == 73 && recovery.Active.Id == 1 &&
-            recovery.Grain == options[0].Grain && recovery.Original.Fingerprint() == before, "Recover selection");
-    }
-    finally { scratch.Delete(true); }
-    Console.WriteLine("Prepared Unity plug-ins and 100 .NET reference ticks. Unity player verification still required.");
-    return;
+    var slot = modes.HistoryPath;
+    board.Select(1, 73);
+    board.Focus(options[0].Person);
+    board.Session.Save(slot);
+    board.Select(2, 98);
+    board.Session.Save(slot);
+    var loaded = new HistoryBoard(GameSession.Load(slot));
+    Require(loaded.Tick == 98 && loaded.Active.Id == 2 && loaded.Grain == options[1].Grain, "Restore selection");
+    File.WriteAllText(slot, "interrupted");
+    var recovery = new HistoryBoard(GameSession.Load(slot));
+    Require(recovery.Session.Recovered && recovery.Tick == 73 && recovery.Active.Id == 1 &&
+        recovery.Grain == options[0].Grain && recovery.Original.Fingerprint() == before, "Recover selection");
+    modes.Install(recovery.Session);
+    var restored = modes.History;
+    var savedHistory = File.ReadAllBytes(slot);
+    modes.OpenPlanet();
+    modes.AdvancePlanet(.5);
+    modes.OpenHistory();
+    Require(ReferenceEquals(modes.History, restored) && restored.Tick == 73 && restored.Active.Id == 1 &&
+        restored.Original.Fingerprint() == before, "Reopening H replaced the recovered branch");
+    Require(new PlanetSlot(planet).Open().Tick == 4 && savedHistory.SequenceEqual(File.ReadAllBytes(slot)),
+        "Planet and history autosaves must be independent");
+    Console.WriteLine("Mode switch OK: independent clocks, original, branches, backup and planet slot.");
 }
-
-throw new ArgumentException("prepare | check <replay.json> [comparison.json]");
