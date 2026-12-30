@@ -20,6 +20,23 @@ public sealed class Outcome
     public int Eaten { get; internal set; }
     public int Eater { get; internal set; } = -1;
     public int EatTick { get; internal set; } = -1;
+
+    // A frame shows the result of the preceding tick. Prefer the ripe crop before it is taken.
+    public int HighlightFrame(int from)
+    {
+        if (MatureTick >= from) return MatureTick + 1;
+        if (SproutTick >= from) return SproutTick + 1;
+        return Math.Max(from, PickTick) + 1;
+    }
+
+    public string HungerChange(Outcome original, bool english)
+    {
+        var delta = HungryTicks - original.HungryTicks;
+        if (delta == 0) return english ? "No change" : "변화 없음";
+        if (!english) return $"{Math.Abs(delta)}틱 " + (delta < 0 ? "감소" : "증가");
+        var unit = Math.Abs(delta) == 1 ? "tick" : "ticks";
+        return $"{Math.Abs(delta)} " + (delta < 0 ? "fewer " : "more ") + unit;
+    }
 }
 
 public static class Tracking

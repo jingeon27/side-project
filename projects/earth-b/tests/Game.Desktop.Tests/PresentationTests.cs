@@ -27,6 +27,13 @@ public class PresentationTests
             Assert.Equal(-1, baseline.SproutTick);
             Assert.Equal(47, rainy.SproutTick);
             Assert.Equal(57, rainy.MatureTick);
+            Assert.Equal(58, rainy.HighlightFrame(45));
+            Assert.Equal("변화 없음", rainy.HungerChange(rainy, false));
+            if (drop.Grain == 549)
+            {
+                Assert.Equal("3틱 감소", rainy.HungerChange(baseline, false));
+                Assert.Equal("3 fewer ticks", rainy.HungerChange(baseline, true));
+            }
             Assert.Equal(alternative.Current.Food, rainy.Food);
             Assert.InRange(rainy.HungerRate, 0, 1);
             Assert.Equal(before, original.Fingerprint());

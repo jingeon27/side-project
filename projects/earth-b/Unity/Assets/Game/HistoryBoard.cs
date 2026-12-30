@@ -102,7 +102,7 @@ namespace EarthB.Game
         {
             if (show && !CanCompare) throw new InvalidOperationException();
             Comparing = show;
-            if (show) Session.CursorTick = To;
+            if (show) Session.CursorTick = Measure(false).HighlightFrame(From);
         }
 
         public void Seek(int tick)
@@ -124,7 +124,7 @@ namespace EarthB.Game
         public MapFrame Project(bool original = false) =>
             (original ? originalMap : activeMap).Render(original ? Original.At(Tick) : Current);
 
-        public Outcome Measure(bool original) => Tracking.Measure(original ? Original : Active, From, Tick, Person, Grain);
+        public Outcome Measure(bool original) => Tracking.Measure(original ? Original : Active, From, Comparing ? To : Tick, Person, Grain);
 
         private sealed class Projection
         {

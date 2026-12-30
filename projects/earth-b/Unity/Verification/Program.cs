@@ -94,12 +94,14 @@ if (args is ["prepare"])
         board.Preview();
         board.Confirm();
         board.Comparison(true);
-        Require(board.Tick == 100 && board.From == 45, "Comparison endpoints");
+        Require(board.Tick == 58 && board.From == 45 && board.To == 100, "Comparison window and ripe frame");
+        Require(board.Current.Cells[drop.Cell].Stage == EarthB.Core.Stage.Ripe, "Opening frame missed the crop");
         var result = board.Measure(false);
         Require(board.Measure(true).SproutTick < 0 && result.SproutTick == 47 && result.MatureTick == 57,
             "Incorrect rain timing");
         Require((drop.Person == result.Picker) == (drop.Grain == options[0].Grain), "Picker identity");
         board.Seek(46);
+        Require(board.Measure(false).PickTick == result.PickTick, "Scrubbing changed the comparison period");
         Require(board.Project().wet.Contains(drop.Cell) && !board.Project(true).wet.Contains(drop.Cell), "Rain location");
         var map = board.Project();
         terrain.Render(map, board.Current.Size, board.Person, board.Target, false, null, true);

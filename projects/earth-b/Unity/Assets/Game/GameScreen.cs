@@ -21,7 +21,8 @@ namespace EarthB.Game
         private bool ownsSlot;
         private string pending;
         private Action confirmed;
-        private int comparisonCacheTick = -1;
+        private int comparisonCacheEnd = -1;
+        private int comparisonCacheFrom = -1;
         private int comparisonCachePerson;
         private History comparisonBranch;
         private Outcome baseline, changed;
@@ -181,7 +182,7 @@ namespace EarthB.Game
             Text(32, 119, 278, 30, L($"굶주린 주민 {hungry}명    시드 {Game.Seed}", $"{hungry} hungry    Seed {Game.Seed}"), 15, Ink);
             Legend(32, 160);
             if (Press(32, 250, 264, 35, follow ? L("지도 원점으로", "Reset camera") : L("관심 인물 따라가기", "Follow resident"), follow, !ClockLocked))
-                Track("View", () => follow = !follow);
+                Track("Follow", () => follow = !follow);
             if (Press(32, 294, 264, 35, L("원본으로 돌아가기", "Return to original"), false, Active.Id != 0 && !ClockLocked))
                 ReturnOriginal();
             if (Press(32, 338, 264, 35, L("다음 분기", "Next branch") + "   " + Active.Id + " / " + (Game.Branches.Count - 1),
@@ -311,30 +312,35 @@ namespace EarthB.Game
 
         private void Comparison()
         {
-            if (comparisonCacheTick != cursor || comparisonCachePerson != person || comparisonBranch != Active)
+            if (comparisonCacheEnd != board.To || comparisonCacheFrom != board.From ||
+                comparisonCachePerson != person || comparisonBranch != Active)
             {
                 baseline = board.Measure(true);
                 changed = board.Measure(false);
-                comparisonCacheTick = cursor;
+                comparisonCacheEnd = board.To;
+                comparisonCacheFrom = board.From;
                 comparisonCachePerson = person;
                 comparisonBranch = Active;
             }
-            Text(32, 74, 397, 42, L($"원본   T{board.From}~T{cursor}", $"Original   T{board.From}–T{cursor}"), 19, Gold, true);
-            Text(449, 74, 397, 42, L($"강우 #{Active.Id}   T{board.From}~T{cursor}", $"Rain #{Active.Id}   T{board.From}–T{cursor}"), 19, Water, true);
+            Text(32, 74, 397, 42, L($"원본   {cursor}틱", $"Original   Tick {cursor}"), 19, Gold, true);
+            Text(449, 74, 397, 42, L($"강우 #{Active.Id}   {cursor}틱", $"Rain #{Active.Id}   Tick {cursor}"), 19, Water, true);
             for (var i = 0; i < 2; i++)
             {
                 var map = board.Project(i == 0);
                 var cell = DrawMap(i, new Rect(32 + i * 417, 119, 392, 392), map, Frame.Size, board.Target);
                 if (cell >= 0) SelectPerson(map, cell);
             }
-            if (Press(32, 532, 185, 44, L("원본으로 복귀", "Return to original"))) ReturnOriginal();
+            if (Press(32, 532, 185, 44, L("원본으로 복귀", "Return to original"))) { ReturnOriginal(); return; }
             if (Press(227, 532, 197, 44, L("다른 낱알로 시도", "Try another grain"), true))
             {
-                var source = board.Grain;
-                ReturnOriginal();
-                var next = board.Choices().FirstOrDefault(x => x.Grain != source);
-                if (next.Grain > 0) { board.Choose(next); Sync(); }
-                else targetMode = true;
+                Track("Alternative", () =>
+                {
+                    var source = board.Grain;
+                    Switch(0, Active.ForkTick);
+                    var next = board.Choices().FirstOrDefault(x => x.Grain != source);
+                    if (next.Grain > 0) { board.Choose(next); Sync(); }
+                    else targetMode = true;
+                });
                 return;
             }
             if (Press(449, 532, 190, 44, L("분기 계속 보기", "Continue branch")))
@@ -344,20 +350,31 @@ namespace EarthB.Game
             PersonPicker(907, 83, Game.Population, ResidentName(person));
             var label = board.Grain > 0 ? L($"낱알 #{board.Grain}의 기록", $"Grain #{board.Grain} history")
                 : L("개입 당시 빈 칸", "Empty tile at intervention");
-            Text(875, 138, 360, 35, label, 18, Ink, true);
+            Text(875, 126, 370, 30, label + $"    T{board.From}–T{board.To}", 16, Ink, true);
+            Text(875, 154, 370, 29, L("개인 굶주림   ", "Hunger   ") + changed.HungerChange(baseline, english), 16, Water, true);
             var lines = Rows().ToArray();
             for (var i = 0; i < lines.Length; i++)
             {
                 var line = lines[i];
-                var y = 181 + i * 36;
+                var y = 186 + i * 31;
                 Text(875, y, 145, 33, line.label, 15, Muted);
                 Text(1023, y, 98, 33, line.left, 15, Gold, true);
                 Text(1138, y, 108, 33, line.right, 15, Water, true);
             }
-            if (Press(875, 547, 174, 41, L("회수 장면", "Go to pickup"), false, changed.PickTick >= board.From))
-                Jump(changed.PickTick + 1);
-            if (Press(1059, 547, 181, 41, L("회수자 추적", "Follow picker"), false, changed.Picker >= 0))
+            void Scene(int column, int row, string title, int tick)
+            {
+                if (Press(875 + column * 124, 479 + row * 46, 116, 39, title,
+                    cursor == tick + 1, tick >= board.From && tick < board.To))
+                    Jump(tick + 1);
+            }
+            Scene(0, 0, L("강우 직후", "Rain"), Active.ForkTick);
+            Scene(1, 0, L("발아", "Sprout"), changed.SproutTick);
+            Scene(2, 0, L("성숙", "Ripe"), changed.MatureTick);
+            Scene(0, 1, L("회수 장면", "Pickup"), changed.PickTick);
+            Scene(1, 1, L("식사 장면", "Meal"), changed.EatTick);
+            if (Press(1123, 525, 116, 39, L("회수자 추적", "Pin picker"), false, changed.Picker >= 0))
                 Pin(changed.Picker);
+            Text(875, 569, 370, 35, L("수치는 전체 비교 기간을 기준으로 합니다.", "Figures cover the full comparison period."), 14, Muted);
         }
 
         private IEnumerable<(string label, string left, string right)> Rows()
