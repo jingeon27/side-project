@@ -1,364 +1,428 @@
 using Godot;
 using System;
-using System.Collections.Generic;
 
 namespace EarthB.Planet;
 
-// Four seed-crowned fawns. Their paths and animation are local scenery, independent of the world's clock.
+// Local scenery uses real time, independently of the simulation clock. The dog's rest pose
+// uses metres, +Z towards the nose and Y=0 at the pads. All bones are in that same space.
 internal partial class MeadowFauna : Node3D
 {
-    private readonly List<Fawn> herd = new();
+    private const int Tail = 5, Limbs = 9, Bones = Limbs + 4 * 4;
+    private const float Stride = .60f, HeadSize = 1.15f;
+    private static readonly Vector3 Withers = new(0, .508f, .235f), Poll = new(0, .697f, .425f);
+    private static readonly Vector3 TailRoot = new(0, .562f, -.306f);
     private Func<float, float, float> elevation = null!;
-    private Random random = null!;
-    private Vector2 origin;
+    private MeadowBirds? birds;
+    private Skeleton3D? dog;
+    private DogHead head = null!;
+    private readonly Vector3[] contacts = new Vector3[4], takeoffs = new Vector3[4];
+    private Vector2 garden;
+    private bool nearby;
+    private float noticedAt;
+    private float rain, accumulated, clock, route, phase, yaw, headYaw, headPitch;
 
-    public void Populate(Func<float, float, float> ground, Vector3 center, int seed)
+    internal Vector3? DogPosition => dog?.GlobalPosition;
+
+    public void Weather(float rain) => this.rain = Mathf.Clamp(rain, 0, 1);
+
+    public void Populate(Func<float, float, float> ground, Vector3 center, int seed, bool dog = true)
     {
-        foreach (var fawn in herd) fawn.Root.QueueFree();
-        herd.Clear();
+        foreach (var node in GetChildren()) node.QueueFree();
         elevation = ground;
-        origin = new Vector2(center.X, center.Z);
-        random = new Random(seed);
-        var model = new Model();
-        foreach (var size in new[] { 1f, .76f, .93f, .64f })
+        this.dog = null;
+        head = null!;
+        birds = new MeadowBirds();
+        AddChild(birds);
+        birds.Build(ground, seed);
+        if (!dog) return;
+
+        var rig = new Skeleton3D { Name = "Retriever" };
+        this.dog = rig;
+        AddChild(rig);
+        var skin = new Skin();
+        for (var i = 0; i < Bones; i++)
         {
-            for (var attempt = 0; attempt < 160; attempt++)
-            {
-                var angle = herd.Count * 2.4f + .55f + attempt * .71f;
-                var point = origin + Vector2.FromAngle(angle) * Range(1.2f, 3.5f);
-                if (!Safe(point, size) || !Clear(point, null)) continue;
-                var fawn = new Fawn(model, size, point, Range(-.85f, .85f), Range(0f, 12f));
-                AddChild(fawn.Root);
-                herd.Add(fawn);
-                Pose(fawn, 0);
-                break;
-            }
+            rig.AddBone($"Joint_{i}");
+            rig.SetBoneRest(i, Transform3D.Identity);
+            skin.AddBind(i, Transform3D.Identity);
         }
-    }
-
-    private float Range(float low, float high) => low + (float)random.NextDouble() * (high - low);
-
-    private bool Clear(Vector2 point, Fawn? self)
-    {
-        foreach (var other in herd)
-            if (other != self && other.Position.DistanceSquaredTo(point) < 2.25f) return false;
-        return true;
-    }
-
-    private bool Safe(Vector2 point, float size)
-    {
-        var y = elevation(point.X, point.Y);
-        if (y <= .3f) return false;
-        // Reserve a dry footprint in every direction, including while turning.
-        for (var i = 0; i < 8; i++)
+        rig.AddChild(new MeshInstance3D
         {
-            var edge = point + Vector2.FromAngle(i * Mathf.Tau / 8) * (.53f * size);
-            var height = elevation(edge.X, edge.Y);
-            if (height <= .3f || Mathf.Abs(height - y) > .22f * size) return false;
-        }
-        return true;
+            Mesh = new CoatMesh().Build(),
+            Skeleton = new NodePath(".."),
+            Skin = skin,
+            ExtraCullMargin = 1.1f
+        });
+        head = new DogHead();
+        rig.AddChild(head);
+        head.Build();
+        garden = new Vector2(center.X + 1.4f, center.Z + 3.58f);
+        yaw = 1.04f;
+        headYaw = -.52f;
+        headPitch = -.035f;
+        nearby = false;
+        noticedAt = -3;
+        route = -.38f;
+        clock = phase = accumulated = 0;
+        Pose(rig, null, 0);
     }
 
     public override void _Process(double delta)
     {
         if (!IsVisibleInTree()) return;
-        var dt = (float)Math.Min(.06, delta);
-        foreach (var fawn in herd)
+        accumulated += (float)delta;
+        var camera = GetViewport().GetCamera3D();
+        if (camera != null && camera.Position.LengthSquared() > 38 * 38 && accumulated < 1f / 24) return;
+        var dt = Mathf.Min(.1f, accumulated);
+        accumulated = 0;
+        birds?.Fly(dt, rain);
+        if (dog != null) Pose(dog, camera, dt);
+    }
+
+    private static Transform3D Pivot(Vector3 rest, Vector3 target, Basis rotation) =>
+        new(rotation, target - rotation * rest);
+
+    private void Pose(Skeleton3D rig, Camera3D? camera, float dt)
+    {
+        clock += dt;
+        var beat = clock % 11.6f;
+        var walk = Mathf.SmoothStep(1.7f, 2.55f, beat) * (1 - Mathf.SmoothStep(7.6f, 8.55f, beat));
+        var sniff = Mathf.SmoothStep(8.5f, 9.36f, beat) * (1 - Mathf.SmoothStep(10.69f, 11.57f, beat));
+        var alert = (1 - walk) * (1 - sniff);
+        var step = dt * walk * (.64f + .09f * Mathf.Sin(clock * 1.73f) + .08f * rain);
+        // Arc length also drives the four footfalls, so speeding up does not stretch the stride.
+        var tangent = Tangent(route);
+        route = (route + step / tangent.Length()) % Mathf.Tau;
+        phase = (phase + step / Stride) % 1f;
+        yaw = Mathf.RotateToward(yaw, Mathf.Atan2(tangent.X, tangent.Y), dt * walk * 1.1f);
+        var point = PathPoint(route);
+        rig.Transform = new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(point.X, elevation(point.X, point.Y), point.Y));
+
+        var stride = Mathf.Tau * phase;
+        var sway = walk * Mathf.Sin(stride) + .36f * alert * Mathf.Cos(.87f * clock);
+        var rise = .011f * walk * Mathf.Sin(2 * stride);
+        var breath = .004f * Mathf.Sin(clock * 3.08f);
+        var fore = Ground(rig, new Vector3(0, 0, .264f));
+        var rear = Ground(rig, new Vector3(0, 0, -.264f));
+        var pitch = -Mathf.Atan2(fore - rear, .528f);
+        var hips = new Transform3D(Basis.Identity, new Vector3(-.012f * sway, rear - rise, 0));
+        var ribs = Pivot(new Vector3(0, .55f, 0), new Vector3(0, .55f + (fore + rear) * .5f, 0),
+            new Basis(Vector3.Right, pitch).Scaled(new Vector3(1 + 2 * breath, 1 + breath, 1)));
+        var chest = new Transform3D(Basis.Identity, new Vector3(.012f * sway, fore + rise + breath - sniff * .028f, 0));
+        rig.SetBonePose(0, hips);
+        rig.SetBonePose(1, ribs);
+        rig.SetBonePose(2, chest);
+        Look(rig, chest, camera, sniff, alert, rise, dt);
+        for (var i = 0; i < 4; i++)
         {
-            fawn.Time += dt;
-            Walk(fawn, dt);
-            Pose(fawn, dt);
+            var wave = Mathf.Sin(5.4f * clock + 1.7f * Mathf.Sin(clock * .47f) - .29f * i);
+            var rotation = Basis.FromEuler(new Vector3(-.21f + .26f * alert + .07f * wave,
+                wave * (.23f + .068f * i) * (.72f + .4f * alert), 0));
+            rig.SetBonePose(Tail + i, Pivot(TailRoot, hips * TailRoot, rotation));
+            Leg(rig, i, i < 2 ? chest : hips, walk);
         }
     }
 
-    private void Walk(Fawn f, float dt)
+    private Vector2 PathPoint(float angle) => garden + new Vector2(2.7f * Mathf.Sin(angle), 1.69f * Mathf.Cos(angle));
+    private static Vector2 Tangent(float angle) => new(2.7f * Mathf.Cos(angle), -1.69f * Mathf.Sin(angle));
+
+    private float Ground(Skeleton3D rig, Vector3 local)
     {
-        f.Rest -= dt;
-        if (f.Rest <= 0 && f.Position.DistanceTo(f.Goal) < .09f)
+        var p = rig.Transform * local;
+        return elevation(p.X, p.Z) - rig.Position.Y;
+    }
+
+    private void Look(Skeleton3D rig, Transform3D chest, Camera3D? camera, float sniff, float alert, float nod, float dt)
+    {
+        // Briefly acknowledge the observer, without turning the head backwards when
+        // the camera crosses the tail. Ease out before returning to nose-led tracking.
+        var targetYaw = .13f * Mathf.Sin(.98f * clock);
+        var targetPitch = .035f * Mathf.Sin(2.2f * clock);
+        if (camera != null)
         {
-            for (var attempt = 0; attempt < 16; attempt++)
+            var eye = rig.ToLocal(camera.GlobalPosition) - Poll;
+            // React once when approached. Separate enter/leave distances avoid repeated
+            // glances as the camera hovers around the edge of the dog's personal space.
+            var distance = eye.LengthSquared();
+            if (!nearby && distance < 4 * 4)
             {
-                var goal = origin + Vector2.FromAngle(Range(-Mathf.Pi, Mathf.Pi)) * Range(.6f, 3.9f);
-                if (f.Position.DistanceTo(goal) < 1.3f || !Safe(goal, f.Size) || !Clear(goal, f)) continue;
-                f.Goal = goal;
-                break;
+                nearby = true;
+                noticedAt = clock;
             }
-            if (f.Position.DistanceTo(f.Goal) < .09f) f.Rest = 1;
+            else if (distance > 5 * 5) nearby = false;
+            var greeting = 1 - Mathf.SmoothStep(2, 2.43f, clock - noticedAt);
+            var bearing = Mathf.Atan2(eye.X, eye.Z);
+            var moment = (clock + .55f) % 5.72f;
+            var glance = Mathf.SmoothStep(0, .48f, moment) * (1 - Mathf.SmoothStep(1.77f, 2.63f, moment));
+            var attention = Mathf.Max(.95f * greeting, Mathf.Max(.79f * alert, .82f * glance))
+                * (1 - Mathf.SmoothStep(1.8f, 2.7f, Mathf.Abs(bearing))) * (1 - sniff);
+            var limit = 1.12f + .23f * greeting;
+            targetYaw = Mathf.Lerp(targetYaw, Mathf.Clamp(bearing, -limit, limit), attention);
+            var elevationAngle = Mathf.Atan2(eye.Y, new Vector2(eye.X, eye.Z).Length());
+            targetPitch = Mathf.Lerp(targetPitch, -Mathf.Clamp(elevationAngle, -.24f, .27f), attention);
         }
-        var delta = f.Goal - f.Position;
-        var speed = 0f;
-        if (f.Rest <= 0)
+        var damping = 1 - Mathf.Exp(-5.6f * dt);
+        headYaw = Mathf.Lerp(headYaw, targetYaw, damping);
+        headPitch = Mathf.Lerp(headPitch, targetPitch, damping);
+        var look = headYaw + .17f * sniff * Mathf.Sin(5 * clock);
+        var tilt = headPitch + 1.9f * nod + .76f * sniff;
+        var anchor = chest * Withers;
+        var noseFloor = Ground(rig, new Vector3(0, 0, .68f));
+        var height = noseFloor + .073f + .296f * HeadSize * Mathf.Sin(tilt) + .009f * Mathf.Sin(16 * clock);
+        var reach = Poll - Withers;
+        var down = Mathf.Atan2(reach.Y, reach.Z) - Mathf.Asin(Mathf.Clamp((height - anchor.Y) / reach.Length(), -.9f, .9f));
+        var neck = Pivot(Withers, anchor, Basis.FromEuler(new Vector3(sniff * down + nod, .41f * look, 0)));
+        var turn = Basis.FromEuler(new Vector3(tilt, look, alert * .103f * Mathf.Sin(1.75f * clock)));
+        rig.SetBonePose(3, neck);
+        rig.SetBonePose(4, Pivot(Poll, neck * Poll, turn));
+        head.Transform = new Transform3D(turn.Scaled(Vector3.One * HeadSize), neck * Poll);
+        head.Animate(clock, sniff, alert);
+    }
+
+    // Four-beat walk. Solve elbow/stifle analytically between shoulder/hip and the grounded
+    // carpus/hock. The foreleg folds back and the hind leg folds forward.
+    private void Leg(Skeleton3D rig, int index, Transform3D trunk, float walk)
+    {
+        var front = index < 2;
+        var x = (index % 2 == 0 ? -1 : 1) * .088f;
+        var root = new Vector3(x, .52f, front ? .267f : -.242f);
+        var joint = new Vector3(x, .335f, front ? .182f : -.14f);
+        var ankle = new Vector3(x, front ? .111f : .172f, front ? .224f : -.329f);
+        var paw = new Vector3(x, .044f, front ? .26f : -.301f);
+        var cycle = (phase + (index % 2) * .5f + (front ? 0 : .23f)) % 1;
+        var swing = Mathf.Clamp((cycle - .62f) / .38f, 0, 1);
+        var lift = Mathf.Sin(Mathf.Pi * swing) * walk;
+        var planted = Footfall(rig, index, paw, cycle, swing, walk);
+        var floor = Ground(rig, planted);
+        var slope = -Mathf.Atan2(Ground(rig, planted + .064f * Vector3.Back) - floor, .064f);
+        planted.Y = paw.Y + floor + lift * .067f;
+        var reach = planted.Z - paw.Z;
+        var wrist = planted + ankle - paw;
+        wrist.Z -= .033f * lift + .057f * reach;
+        var shoulder = trunk * root;
+        shoulder.Z += (front ? .30f : .16f) * reach;
+        var span = wrist - shoulder;
+        var length = span.Length();
+        var upper = joint.DistanceTo(root);
+        var lower = ankle.DistanceTo(joint);
+        // Let the shoulder blade travel at full extension. Keeping a little bend avoids a
+        // backwards knee snap when the paw lands below the nominal ground plane.
+        var stretch = Mathf.Max(1, (length + .003f) / (upper + lower));
+        upper *= stretch;
+        lower *= stretch;
+        var along = (upper * upper - lower * lower + length * length) / (2 * length);
+        var bend = Mathf.Sqrt(Mathf.Max(0, upper * upper - along * along));
+        var elbow = shoulder + span.Normalized() * along + span.Cross(Vector3.Right).Normalized() * (front ? -bend : bend);
+        var bone = Limbs + 4 * index;
+        rig.SetBonePose(bone, Segment(root, joint, shoulder, elbow));
+        rig.SetBonePose(bone + 1, Segment(joint, ankle, elbow, wrist));
+        rig.SetBonePose(bone + 2, Segment(ankle, paw, wrist, planted));
+        var toeRoll = slope * (1 - lift) + .33f * lift * Mathf.Cos(Mathf.Pi * swing);
+        rig.SetBonePose(bone + 3, Pivot(paw, planted, new Basis(Vector3.Right, toeRoll)));
+    }
+
+    private Vector3 Footfall(Skeleton3D rig, int index, Vector3 paw, float cycle, float swing, float walk)
+    {
+        // A stance paw stays at the same meadow coordinate even when the animal turns.
+        // During swing, aim half a stance beyond touchdown along the curved walking path.
+        if (clock == 0)
         {
-            f.Yaw = Mathf.RotateToward(f.Yaw, Mathf.Atan2(delta.X, delta.Y), dt * 1.45f);
-            var course = new Vector2(Mathf.Sin(f.Yaw), Mathf.Cos(f.Yaw));
-            var alignment = Mathf.Max(0, course.Dot(delta.Normalized()));
-            speed = Mathf.Min(f.Size * .52f, delta.Length()) * alignment * alignment;
-            var next = f.Position + course * (speed * dt);
-            if (!Safe(next, f.Size) || !Clear(next, f) || next.DistanceSquaredTo(origin) > 16)
+            // Rest with the near forepaw forward and the opposite hip carrying more weight.
+            var stagger = index switch { 0 => .047f, 1 => -.031f, 2 => -.041f, _ => .027f };
+            contacts[index] = takeoffs[index] = rig.Transform * (paw + stagger * Vector3.Back);
+        }
+        if (swing == 0) takeoffs[index] = contacts[index];
+        else if (walk > 0)
+        {
+            var ahead = route + (1.31f - cycle) * Stride * walk / Tangent(route).Length();
+            var target = PathPoint(ahead);
+            var facing = Tangent(ahead);
+            var landing = new Vector3(target.X, 0, target.Y)
+                + paw.Rotated(Vector3.Up, Mathf.Atan2(facing.X, facing.Y));
+            contacts[index] = takeoffs[index].Lerp(landing, Mathf.SmoothStep(0, 1, swing));
+        }
+        var local = rig.Transform.Inverse() * contacts[index];
+        // Bound the first partial stride after stopping to investigate a scent.
+        local.X = Mathf.Clamp(local.X, paw.X - .058f, paw.X + .058f);
+        local.Z = Mathf.Clamp(local.Z, paw.Z - .222f, paw.Z + .222f);
+        return local;
+    }
+
+    private static Transform3D Segment(Vector3 a, Vector3 b, Vector3 start, Vector3 end)
+    {
+        var axis = (b - a).Normalized();
+        var rotation = new Basis(new Quaternion(axis, (end - start).Normalized()));
+        var extension = axis * (start.DistanceTo(end) / a.DistanceTo(b) - 1);
+        var length = new Basis(Vector3.Right + axis.X * extension, Vector3.Up + axis.Y * extension,
+            Vector3.Back + axis.Z * extension);
+        return Pivot(a, start, rotation * length);
+    }
+
+    // Cross sections in millimetres. Weight 0.25 means 75% on the current bone and 25%
+    // on its neighbour. At the root of a leg, -1 is the attached chest or pelvis.
+    private readonly record struct Slice(float Y, float Z, float Width, float Depth, float Weight)
+    {
+        public Vector4 Shape => new(Y, Z, Width, Depth);
+    }
+
+    private sealed class CoatMesh
+    {
+        private static readonly Color Back = new("bd793f"), Side = new("d59a59"), Bib = new("f5deb8"),
+            Nape = new("ca8846"), Feather = new("ebbb7d"), Pad = new("4a3226"), Claw = new("856650");
+        private readonly SurfaceTool mesh = new();
+        private readonly int[] bones = new int[4];
+        private readonly float[] weights = new float[4];
+        private int vertices;
+
+        public ArrayMesh Build()
+        {
+            mesh.Begin(Mesh.PrimitiveType.Triangles);
+            mesh.SetMaterial(DogCoat.Fur("ffffff", .018f));
+            // Deep brisket behind the front paws, rising flank, then a muscular croup.
+            Loft(36, 0, 0, 0, Vector3.Up, (p, s) =>
             {
-                next = f.Position;
-                speed = 0;
-                f.Goal = next;
+                var saddle = Mathf.SmoothStep(-.27f, .87f, s);
+                var bib = Mathf.SmoothStep(.21f, .38f, p.Z) * (1 - Mathf.SmoothStep(-.25f, .65f, s));
+                return Side.Lerp(Back, saddle).Lerp(Bib, Mathf.Max(bib, Mathf.SmoothStep(.53f, .94f, -s)));
+            },
+                new(485, -403, .5f, .5f, 0), new(482, -386, 77, 77, 0), new(481, -348, 124, 124, 0),
+                new(485, -279, 151, 152, 0), new(489, -210, 148, 149, .13f), new(497, -151, 129, 135, .46f),
+                new(485, -72, 123, 142, .8f), new(470, 18, 145, 166, 1), new(463, 120, 164, 190, 1.44f),
+                new(463, 204, 165, 196, 1.92f), new(465, 275, 158, 187, 2), new(471, 340, 139, 165, 2),
+                new(482, 391, 101, 120, 2), new(505, 426, 49, 61, 2), new(512, 437, .5f, .5f, 2));
+
+            // A ruff sweeps from the shoulder blades into the occiput. Its wider lower
+            // sections bury the moving scapula and curve back underneath the jaw.
+            Loft(36, 0, 0, 0, new Vector3(0, .71f, -.704f),
+                (_, s) => Nape.Lerp(Side, .42f * (1 - s)).Lerp(Bib, Mathf.SmoothStep(.22f, .82f, -s)),
+                new(434, 149, 67, 64, 2), new(482, 193, 143, 156, 2), new(516, 223, 161, 190, 2.13f),
+                new(555, 270, 159, 190, 2.46f), new(596, 327, 152, 177, 2.87f), new(633, 368, 143, 150, 3),
+                new(678, 409, 129, 127, 3.53f), new(706, 439, 118, 110, 3.9f),
+                new(724, 474, 103, 89, 4), new(726, 501, 61, 57, 4));
+
+            // The tail has a narrow upper ridge and a longer pale fringe underneath.
+            Loft(24, Tail, 0, 0, Vector3.Zero,
+                (p, s) => Back.Lerp(Feather, Mathf.SmoothStep(-.77f, .85f, s))
+                    .Lerp(Bib, Mathf.Max(Mathf.SmoothStep(.27f, .99f, s), Mathf.SmoothStep(.671f, .831f, -p.Z))),
+                new(545, -273, 36, 33, 0), new(563, -339, 49, 54, 0), new(553, -415, 47, 61, .47f),
+                new(526, -505, 45, 71, 1.04f), new(519, -593, 41, 75, 1.57f), new(534, -675, 38, 70, 2.13f),
+                new(565, -745, 32, 54, 2.54f), new(605, -799, 21, 36, 2.86f), new(654, -834, .5f, .5f, 3));
+            for (var i = 0; i < 4; i++) Limb(i);
+            var result = mesh.Commit();
+            mesh.Dispose();
+            return result;
+        }
+
+        private void Limb(int index)
+        {
+            var x = (index % 2 == 0 ? -88 : 88);
+            var bone = Limbs + index * 4;
+            var front = index < 2;
+            var anchor = front ? 2 : 0;
+            static Color LegColor(Vector3 p, float s)
+            {
+                var baseColor = Side.Lerp(Nape, Mathf.SmoothStep(.28f, .56f, p.Y));
+                var fringe = Mathf.SmoothStep(.14f, .9f, -s) * (1 - Mathf.SmoothStep(.18f, .45f, p.Y));
+                return baseColor.Lerp(Bib, Mathf.Max(fringe, 1 - Mathf.SmoothStep(.07f, .183f, p.Y)));
             }
-            f.Position = next;
-            if (next.DistanceTo(f.Goal) < .09f) f.Rest = Range(1.4f, 4.2f);
-        }
-        f.Stride = (f.Stride + speed * dt / (.53f * f.Size)) % 1;
-        f.Motion = Mathf.MoveToward(f.Motion, Mathf.Clamp(speed / (.32f * f.Size), 0, 1), dt * 5);
-    }
-
-    private void Pose(Fawn f, float dt)
-    {
-        var t = f.Time;
-        var point = f.Position;
-        var baseY = elevation(point.X, point.Y);
-        f.Root.Position = new(point.X, baseY, point.Y);
-        f.Root.Rotation = new(0, f.Yaw, 0);
-        var bob = .009f * Mathf.Sin(t * 2.6f) + f.Motion * .017f * Mathf.Sin(f.Stride * Mathf.Tau * 2);
-        f.Trunk.Position = new(0, .69f + bob, 0);
-        f.Graze = Mathf.MoveToward(f.Graze, f.Rest > .55f && f.Rest < 2.7f ? 1 : 0, dt * 1.65f);
-        f.Neck.Rotation = new(f.Graze * 1.58f + .045f * Mathf.Sin(t * 3.2f), .29f * Mathf.Sin(t * 1.08f), 0);
-        f.Head.Rotation = new(.06f * Mathf.Sin(t * 4.8f), .12f * Mathf.Sin(t * .8f), .09f * Mathf.Sin(t * 1.4f));
-        f.Tail.Rotation = new(-.72f + .21f * Mathf.Sin(t * 5), 0, .42f * Mathf.Sin(t * 3.3f));
-        var blink = Mathf.Clamp(Mathf.Abs(t % 3.74f - 1.1f) * 12, .07f, 1);
-        f.Eyes.Scale = new(1, blink, 1);
-        for (var side = 0; side < 2; side++)
-        {
-            var twitch = Mathf.Pow(Mathf.Max(0, Mathf.Sin(t * 2.1f + side)), 18);
-            f.Ears[side].Rotation = new(.13f, 0, (side == 0 ? 1 : -1) * (.93f + .23f * twitch));
-        }
-
-        for (var k = 0; k < 4; k++)
-        {
-            var fore = k < 2;
-            var hip = new Vector3((k % 2 == 0 ? -.136f : .136f), .68f + bob, fore ? .27f : -.29f);
-            var phase = (f.Stride + (k % 2) * .5f + (fore ? 0 : .25f)) % 1;
-            // During stance the hoof moves backwards in local space at precisely walking speed.
-            var swing = Mathf.Clamp((phase - .62f) / .38f, 0, 1);
-            var travel = .53f * (.31f - phase + Mathf.SmoothStep(0, 1, swing)) * f.Motion;
-            var foot = new Vector3(hip.X, 0, hip.Z + travel);
-            var offset = foot.Rotated(Vector3.Up, f.Yaw) * f.Size;
-            var sample = elevation(point.X + offset.X, point.Y + offset.Z);
-            foot.Y = (sample - baseY) / f.Size + .052f + .092f * Mathf.Sin(Mathf.Pi * swing) * f.Motion;
-            var span = foot - hip;
-            var bend = Mathf.Sqrt(Mathf.Max(.0002f, .331f * .331f - span.LengthSquared() / 4));
-            var knee = (foot + hip) * .5f + new Vector3(0, span.Z, -span.Y).Normalized() * (fore ? bend : -bend);
-            Limb(f.Thighs[k], hip, knee);
-            Limb(f.Shins[k], knee, foot);
-            f.Hooves[k].Position = foot;
-        }
-    }
-
-    private static void Limb(Node3D limb, Vector3 a, Vector3 b)
-    {
-        var delta = b - a;
-        limb.Position = a;
-        limb.Rotation = new(-Mathf.Atan2(delta.Z, -delta.Y), 0, 0);
-        limb.Scale = new(1, delta.Length() / .331f, 1);
-    }
-
-    private sealed class Fawn
-    {
-        public readonly Node3D Root = new();
-        public readonly Node3D Trunk, Neck, Head, Eyes, Tail;
-        public readonly Node3D[] Ears = new Node3D[2];
-        public readonly Node3D[] Thighs = new Node3D[4], Shins = new Node3D[4], Hooves = new Node3D[4];
-        public readonly float Size;
-        public Vector2 Position, Goal;
-        public float Yaw, Time, Rest, Graze, Stride, Motion;
-
-        public Fawn(Model model, float size, Vector2 point, float yaw, float time)
-        {
-            Size = size;
-            Position = Goal = point;
-            Yaw = yaw;
-            Time = time;
-            Rest = .75f + time * .17f;
-            Root.Scale = Vector3.One * size;
-            Trunk = Part(Root, model.Body, Vector3.Zero);
-            Tail = Part(Trunk, model.Tail, new(0, .07f, -.45f));
-            Neck = Part(Trunk, model.Neck, new(0, .022f, .26f));
-            Head = Part(Neck, model.Head, new(0, .365f, .19f));
-            Eyes = Part(Head, model.Eyes, new(0, .056f, 0));
-            Ears[0] = Part(Head, model.Ear, new(-.15f, .148f, .012f));
-            Ears[1] = Part(Head, model.Ear, new(.15f, .148f, .012f));
-            for (var i = 0; i < 4; i++)
+            if (front)
             {
-                Thighs[i] = Part(Root, model.Thigh, Vector3.Zero);
-                Shins[i] = Part(Root, model.Shin, Vector3.Zero);
-                Hooves[i] = Part(Root, model.Hoof, Vector3.Zero);
+                Loft(24, bone, anchor, x, Vector3.Back, LegColor,
+                    new(586, 192, 28, 44, -1), new(539, 210, 60, 87, -.93f), new(482, 225, 77, 103, -.74f),
+                    new(431, 223, 73, 95, -.49f), new(371, 205, 61, 78, -.18f), new(333, 195, 48, 57, .39f),
+                    new(292, 196, 41, 51, .84f), new(235, 207, 36, 45, 1), new(171, 218, 29, 34, 1),
+                    new(124, 222, 30, 35, 1.32f), new(108, 224, 31, 36, 1.68f), new(84, 234, 28, 31, 2),
+                    new(48, 255, 33, 33, 2.8f));
             }
-        }
-
-        private static MeshInstance3D Part(Node3D parent, Mesh mesh, Vector3 position)
-        {
-            var part = new MeshInstance3D { Mesh = mesh, Position = position };
-            parent.AddChild(part);
-            return part;
-        }
-    }
-
-    // Bake one colored mesh per moving part, then reuse those meshes across the herd.
-    private sealed class Model
-    {
-        private static readonly Color Cream = new("fff2d4"), Milk = new("fffbe9"), Coral = new("ec7758"),
-            Honey = new("ffd367"), Gold = new("dc8333"), Peach = new("ffb881"), Ink = new("302737"),
-            Mint = new("35c9bb"), Cocoa = new("704339");
-
-        public readonly Mesh Body, Neck, Head, Eyes, Ear, Tail, Thigh, Shin, Hoof;
-
-        public Model()
-        {
-            var coat = new StandardMaterial3D
+            else
             {
-                VertexColorUseAsAlbedo = true,
-                VertexColorIsSrgb = true,
-                Roughness = .72f,
-                RimEnabled = true,
-                Rim = .28f,
-                RimTint = .45f
-            };
-            Mesh Bake(Action<Sculpt> draw)
-            {
-                using var tool = new SurfaceTool();
-                tool.Begin(Mesh.PrimitiveType.Triangles);
-                tool.SetMaterial(coat);
-                draw(new Sculpt(tool));
-                return tool.Commit();
+                Loft(24, bone, anchor, x, Vector3.Back, LegColor,
+                    new(591, -246, 24, 40, -1), new(553, -248, 55, 89, -.89f), new(503, -241, 72, 118, -.68f),
+                    new(447, -226, 77, 121, -.41f), new(395, -207, 72, 114, -.15f), new(344, -181, 63, 96, .39f),
+                    new(309, -197, 51, 77, .89f), new(258, -255, 41, 67, 1), new(206, -309, 31, 46, 1.18f),
+                    new(176, -329, 30, 38, 1.58f), new(151, -328, 27, 33, 1.92f), new(104, -318, 25, 29, 2),
+                    new(71, -311, 27, 29, 2.26f), new(46, -301, 32, 31, 2.86f));
             }
-
-            Body = Bake(m =>
+            var z = front ? 260 : -301;
+            Loft(20, bone, anchor, x, Vector3.Back, (p, _) => Bib.Lerp(Pad, 1 - Mathf.SmoothStep(.007f, .013f, p.Y)),
+                new(76, z - 11, 17, 21, 2.73f), new(61, z - 3, 35, 38, 2.97f), new(42, z + 4, 45, 47, 3),
+                new(21, z + 8, 45, 45, 3), new(8, z + 6, 37, 39, 3), new(2, z, .5f, .5f, 3));
+            for (var toe = 0; toe < 4; toe++)
             {
-                m.Oval(new(0, .005f, -.022f), new(.255f, .283f, .51f), Milk, Peach, rings: 12);
-                m.Oval(new(0, .015f, .258f), new(.222f, .255f, .234f), Milk, Cream);
-                foreach (var side in new[] { -1, 1 })
-                {
-                    // The back markings follow the ellipsoid, so they stay flush even at grazing angles.
-                    foreach (var (y, z, radius) in new[] { (.10f, -.30f, .042f), (.178f, -.19f, .034f),
-                        (.112f, -.09f, .048f), (.186f, .028f, .035f), (.09f, .12f, .029f) })
-                    {
-                        var x = .255f * Mathf.Sqrt(1 - Mathf.Pow((y - .005f) / .283f, 2) - Mathf.Pow((z + .022f) / .51f, 2));
-                        m.Oval(new(side * (x - .008f), y, z), new(.019f, radius, radius), Milk, Milk,
-                            new(0, -side * z, side * y * 3.8f), rings: 5);
-                    }
-                }
-            });
-            Neck = Bake(m =>
-            {
-                m.Oval(new(0, .175f, .085f), new(.155f, .277f, .159f), Cream, Milk, new(.48f, 0, 0));
-                m.Oval(new(0, .198f, .109f), new(.166f, .043f, .165f), new("118e90"), Mint, new(.48f, 0, 0));
-                m.Oval(new(0, .079f, .258f), new(.041f, .052f, .037f), Gold, Honey);
-            });
-            Head = Bake(m =>
-            {
-                m.Oval(new(0, .035f, .066f), new(.252f, .225f, .24f), Cream, Peach, rings: 12);
-                m.Oval(new(0, -.048f, .27f), new(.139f, .09f, .117f), Cream, Milk);
-                m.Oval(new(0, -.02f, .375f), new(.046f, .033f, .025f), Ink, Cocoa);
-                m.Oval(new(-.011f, -.008f, .398f), new(.012f, .006f, .004f), Peach, Milk, rings: 4);
-                m.Oval(new(0, .154f, .258f), new(.032f, .059f, .014f), Milk, Cream, new(-.54f, 0, 0));
-                foreach (var s in new[] { -1, 1 })
-                {
-                    m.Oval(new(.173f * s, -.013f, .233f), new(.043f, .018f, .013f), Coral, Peach, new(0, s * .75f, 0));
-                    m.Branch(new(0, -.068f, .384f), new(.039f * s, -.077f, .377f), .006f, Cocoa);
-                    m.Branch(new(.039f * s, -.077f, .377f), new(.065f * s, -.063f, .37f), .006f, Cocoa);
-                    var root = new Vector3(s * .091f, .211f, .035f);
-                    var fork = new Vector3(s * .138f, .345f, -.012f);
-                    var tip = new Vector3(s * .118f, .455f, -.04f);
-                    var bud = new Vector3(s * .211f, .388f, -.013f);
-                    m.Branch(root, fork, .032f, Gold);
-                    m.Branch(fork, tip, .024f, Honey);
-                    m.Branch(fork, bud, .02f, Honey);
-                    m.Oval(tip, new(.03f, .038f, .03f), Honey, Milk);
-                    m.Oval(bud, new(.026f, .028f, .026f), Gold, Honey);
-                    m.Oval(root + new Vector3(.032f * s, .018f, .029f), new(.033f, .074f, .023f),
-                        new("119b98"), Mint, new(.18f, 0, -s * .93f));
-                }
-            });
-            Eyes = Bake(m =>
-            {
-                foreach (var s in new[] { -1, 1 })
-                {
-                    var yaw = new Vector3(0, s * .60f, 0);
-                    var center = new Vector3(s * .139f, .006f, .264f);
-                    m.Oval(center, new(.048f, .062f, .028f), Cocoa, Ink, yaw);
-                    m.Oval(center + new Vector3(s * .013f, -.012f, .02f), new(.032f, .037f, .011f), Mint, Ink, yaw);
-                    m.Oval(center + new Vector3(s * .017f, .002f, .026f), new(.025f, .037f, .012f), Ink, Ink, yaw);
-                    m.Oval(center + new Vector3(s * .023f - .009f, .023f, .035f), new(.013f, .014f, .01f), Milk, Milk, rings: 5);
-                }
-            });
-            Ear = Bake(m =>
-            {
-                m.Oval(new(0, .114f, 0), new(.084f, .153f, .049f), Peach, Cream, taper: -.30f);
-                m.Oval(new(0, .123f, .032f), new(.054f, .108f, .023f), Coral, Peach, taper: -.38f);
-            });
-            Tail = Bake(m =>
-            {
-                m.Oval(new(0, .119f, 0), new(.104f, .17f, .12f), Coral, Peach, taper: .18f);
-                m.Oval(new(0, .228f, -.012f), new(.089f, .119f, .098f), Cream, Milk, taper: -.45f);
-            });
-            Thigh = Bake(m => m.Oval(new(0, -.129f, 0), new(.078f, .234f, .098f), Cream, Peach, taper: .47f));
-            Shin = Bake(m => m.Oval(new(0, -.163f, 0), new(.049f, .20f, .051f), Coral, Cream, taper: .19f));
-            Hoof = Bake(m => m.Oval(new(0, .001f, .014f), new(.06f, .054f, .082f), Ink, Cocoa));
-        }
-    }
-
-    private sealed class Sculpt(SurfaceTool mesh)
-    {
-        private int vertex;
-
-        public void Branch(Vector3 a, Vector3 b, float width, Color color)
-        {
-            var axis = (b - a).Normalized();
-            var cross = Vector3.Up.Cross(axis);
-            var rotation = cross.LengthSquared() < .00001f
-                ? Basis.Identity : new Basis(cross.Normalized(), Vector3.Up.AngleTo(axis));
-            Ellipsoid((a + b) * .5f, new(width, a.DistanceTo(b) * .5f + width, width),
-                color, color.Lightened(.18f), rotation, 6, 0);
-        }
-
-        public void Oval(Vector3 center, Vector3 radii, Color bottom, Color top, Vector3 rotation = default,
-            int rings = 8, float taper = 0) =>
-            Ellipsoid(center, radii, bottom, top, Basis.FromEuler(rotation), rings, taper);
-
-        private void Ellipsoid(Vector3 center, Vector3 radii, Color bottom, Color top, Basis basis,
-            int rings, float taper)
-        {
-            var segments = rings * 2;
-            for (var row = 0; row <= rings; row++)
-            {
-                var v = Mathf.Pi * (row / (float)rings - .5f);
-                var h = Mathf.Sin(v);
-                var r = Mathf.Cos(v);
-                var width = r * (1 + taper * h);
-                var slope = h * (1 + taper * h) - taper * r * r;
-                for (var i = 0; i < segments; i++)
-                {
-                    var u = Mathf.Tau * i / segments;
-                    var x = Mathf.Cos(u);
-                    var z = Mathf.Sin(u);
-                    var normal = new Vector3(r * x, slope, r * z) / radii;
-                    mesh.SetNormal(basis * normal.Normalized());
-                    mesh.SetColor(bottom.Lerp(top, (h + 1) * .5f));
-                    mesh.AddVertex(center + basis * (new Vector3(width * x, h, width * z) * radii));
-                    vertex++;
-                }
-                if (row == 0) continue;
-                var start = vertex - segments;
-                for (var i = 0; i < segments; i++)
-                {
-                    var a = start + i;
-                    var b = start + (i + 1) % segments;
-                    if (row > 1) Triangle(a - segments, b - segments, a);
-                    if (row < rings) Triangle(b - segments, b, a);
-                }
+                var middle = toe is 1 or 2;
+                var at = x + (toe - 1.5f) * 20.2f;
+                var tip = z + (middle ? 55 : 46);
+                Loft(12, bone, anchor, at, Vector3.Back, (p, _) => Bib.Lerp(Pad, 1 - Mathf.SmoothStep(.006f, .012f, p.Y)),
+                    new(46, tip - 17, 1, 1, 3), new(36, tip - 13, 10, 18, 3),
+                    new(20, tip - 9, 12, 20, 3), new(7, tip - 9, 10, 16, 3), new(2, tip - 11, 1, 1, 3));
+                Loft(8, bone, anchor, at, Vector3.Up, (_, _) => Claw,
+                    new(21, tip + 4, 5, 6, 3), new(17, tip + 10, 4, 5, 3), new(11, tip + 15, .4f, .4f, 3));
             }
         }
 
-        private void Triangle(int a, int b, int c)
+        // Sample smooth longitudinal curves, then differentiate the surface in both directions.
+        // Shared indices across the circular seam keep the highlights continuous as the joints flex.
+        private void Loft(int sides, int first, int anchor, float x, Vector3 axis,
+            Func<Vector3, float, Color> pigment, params Slice[] profile)
         {
-            mesh.AddIndex(a);
-            mesh.AddIndex(b);
-            mesh.AddIndex(c);
+            const int steps = 4;
+            var rows = (profile.Length - 1) * steps + 1;
+            var points = new Vector3[rows * sides];
+            var influence = new float[rows];
+            for (var row = 0; row < rows; row++)
+            {
+                var i = Math.Min(profile.Length - 2, row / steps);
+                var t = (float)row / steps - i;
+                var a = profile[i];
+                var b = profile[i + 1];
+                var pre = profile[Math.Max(0, i - 1)].Shape;
+                var post = profile[Math.Min(i + 2, profile.Length - 1)].Shape;
+                var s = a.Shape.CubicInterpolate(b.Shape, pre, post, t);
+                var vertical = axis;
+                if (axis == Vector3.Zero)
+                {
+                    var tangent = (b.Shape - pre).Lerp(post - a.Shape, t);
+                    vertical = new Vector3(0, tangent.Y, -tangent.X).Normalized();
+                }
+                influence[row] = Mathf.Lerp(a.Weight, b.Weight, t);
+                var offset = first < Limbs ? x : x * (1 - .22f * Mathf.SmoothStep(315, 495, s.X));
+                for (var j = 0; j < sides; j++)
+                {
+                    var angle = Mathf.Tau * j / sides;
+                    var position = new Vector3(offset + s.Z * Mathf.Cos(angle), s.X, s.Y) + vertical * (s.W * Mathf.Sin(angle));
+                    points[row * sides + j] = .001f * position;
+                }
+            }
+            for (var row = 0; row < rows; row++)
+            {
+                var lower = Mathf.FloorToInt(influence[row]);
+                var blend = influence[row] - lower;
+                bones[0] = lower < 0 ? anchor : first + lower;
+                bones[1] = blend > 0 ? first + lower + 1 : bones[0];
+                weights[0] = 1 - blend;
+                weights[1] = blend;
+                for (var j = 0; j < sides; j++)
+                {
+                    var k = row * sides + j;
+                    var next = row * sides + (j + 1) % sides;
+                    var around = points[next] - points[row * sides + (j + sides - 1) % sides];
+                    var along = points[row == rows - 1 ? k : k + sides] - points[row == 0 ? k : k - sides];
+                    mesh.SetNormal(around.Cross(along).Normalized());
+                    var tint = pigment(points[k], Mathf.Sin(Mathf.Tau * j / sides));
+                    // The coat shader uses vertex alpha to shorten the hair near the toes.
+                    if (first >= Limbs) tint.A = .13f + .87f * Mathf.SmoothStep(.047f, .197f, points[k].Y);
+                    mesh.SetColor(tint);
+                    mesh.SetBones(bones);
+                    mesh.SetWeights(weights);
+                    mesh.AddVertex(points[k]);
+                    if (row == 0) continue;
+                    var here = vertices + k;
+                    var there = vertices + next;
+                    mesh.AddIndex(here - sides); mesh.AddIndex(here); mesh.AddIndex(there - sides);
+                    mesh.AddIndex(there - sides); mesh.AddIndex(here); mesh.AddIndex(there);
+                }
+            }
+            vertices += points.Length;
         }
     }
 }

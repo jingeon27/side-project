@@ -6,6 +6,9 @@ namespace EarthB.Planet;
 internal partial class Hamlet : Node3D
 {
     private MeshInstance3D? sails;
+    private StandardMaterial3D? lamplight;
+    private const float Daylight = .32f;
+    private float intensity = Daylight;
 
     public void Build(Func<float, float, float> ground, Vector3 center, int level, int seed)
     {
@@ -13,6 +16,15 @@ internal partial class Hamlet : Node3D
         sails = null;
         var village = new Village(this, ground, center, seed);
         village.Build(Math.Clamp(level, 1, 4));
+    }
+
+    // One material for every pane and gate lantern, without per-lamp lights or shadow maps.
+    public void LightWindows(float warmth)
+    {
+        var next = Mathf.Lerp(Daylight, 1.56f, Mathf.SmoothStep(0, 1, Math.Clamp(warmth, 0f, 1f)));
+        if (Mathf.Abs(next - intensity) < .002f) return;
+        intensity = next;
+        if (lamplight != null) lamplight.EmissionEnergyMultiplier = next;
     }
 
     public override void _Process(double delta)
@@ -53,14 +65,19 @@ internal partial class Hamlet : Node3D
             if (level >= 4) Cottage(3.35f, -6.95f, -.12f, 6);
 
             Well();
-            solid.Pose = Transform3D.Identity;
+            solid.Pose = panes.Pose = Transform3D.Identity;
+            var leftGate = new Vector2(-2.4f, 10.65f);
+            var rightGate = new Vector2(1.55f, 10.35f);
             Fence(new(-9.5f, 5.5f), new(-7.25f, 8.7f), 3);
-            Fence(new(-7.25f, 8.7f), new(-2.4f, 10.65f), 4);
-            Fence(new(1.55f, 10.35f), new(6.9f, 9.05f), 4);
+            Fence(new(-7.25f, 8.7f), leftGate, 4);
+            Fence(rightGate, new(6.9f, 9.05f), 4);
             Fence(new(6.9f, 9.05f), new(9.6f, 5.8f), 3);
+            Lantern(leftGate);
+            Lantern(rightGate);
             Footpath();
             solid.Place(scene, "Limestone and oak", textured: true);
-            panes.Place(scene, "Lamplight", lit: true);
+            scene.lamplight = panes.Place(scene, "Lamplight", lit: true)?.MaterialOverride as StandardMaterial3D;
+            if (scene.lamplight != null) scene.lamplight.EmissionEnergyMultiplier = scene.intensity;
             if (vents.Count != 0) Chimneys();
         }
 
@@ -181,8 +198,9 @@ internal partial class Hamlet : Node3D
         private void Window(float x, float y, float z, float width, float height, Color shutter, bool shutters = true)
         {
             solid.Box(new(x, y, z + .048f), new(width + .13f, height + .14f, .105f), Walnut);
-            panes.Box(new(x, y - height * .19f, z + .108f), new(width, height * .62f, .025f), Amber);
-            panes.Box(new(x, y + height * .31f, z + .108f), new(width, height * .38f, .025f), new Color("789199"));
+            var across = Vector3.Right * (width * .5f);
+            panes.Panel(new(x, y - height * .19f, z + .12f), across, Vector3.Up * (height * .31f), Amber);
+            panes.Panel(new(x, y + height * .31f, z + .12f), across, Vector3.Up * (height * .19f), new Color("789199"));
             solid.Box(new(x, y, z + .132f), new(.054f, height, .041f), Oak);
             solid.Box(new(x, y + height * .12f, z + .132f), new(width, .048f, .043f), Oak);
             solid.Box(new(x, y - height / 2 - .066f, z + .092f), new(width + .21f, .1f, .235f), Plank);
@@ -409,6 +427,25 @@ internal partial class Hamlet : Node3D
             }
         }
 
+        private void Lantern(Vector2 gate)
+        {
+            var foot = Surface(gate);
+            if (foot.Y <= .4f) return;
+            Vector3 At(float y) => foot + Vector3.Up * y;
+            solid.Box(At(1.28f), new(.108f, .81f, .108f), Oak);
+            solid.Round(At(.89f), .105f, .122f, .095f, Iron, 8);
+            solid.Round(At(1.62f), .114f, .082f, .19f, Iron, 8);
+            panes.Round(At(1.73f), .398f, .143f, .19f, new Color("ffd89e"), 6);
+            for (var i = 0; i < 6; i++)
+            {
+                var direction = Vector3.Back.Rotated(Vector3.Up, i * Mathf.Tau / 6);
+                solid.Beam(At(1.73f) + direction * .143f, At(2.13f) + direction * .19f, .026f, Iron);
+            }
+            solid.Round(At(2.12f), .05f, .245f, .235f, Iron, 6);
+            solid.Round(At(2.17f), .145f, .234f, .052f, Copper, 6);
+            solid.Round(At(2.31f), .083f, .052f, .026f, Iron, 6);
+        }
+
         private void Footpath()
         {
             for (var i = 0; i < 24; i++)
@@ -456,29 +493,29 @@ internal partial class Hamlet : Node3D
                 Colors = new[] { new Color(.61f, .56f, .5f, .12f), new Color(.8f, .76f, .7f, .43f),
                     new Color(.85f, .84f, .81f, .2f), new Color(.84f, .86f, .88f, 0) }
             };
-            foreach (var vent in vents)
-                scene.AddChild(new CpuParticles3D
-                {
-                    Position = vent,
-                    Mesh = smoke,
-                    Amount = 29,
-                    Lifetime = 4.4f,
-                    Preprocess = 4.4f,
-                    Direction = new(.4f, 1, .08f),
-                    Gravity = new(.13f, .025f, 0),
-                    Spread = 11,
-                    InitialVelocityMin = .65f,
-                    InitialVelocityMax = .84f,
-                    ColorRamp = fade,
-                    ScaleAmountMin = 1.1f,
-                    ScaleAmountMax = 1.82f,
-                    ScaleAmountCurve = size,
-                    UseFixedSeed = true,
-                    Seed = (uint)random.Next(),
-                    Randomness = .4f,
-                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                    Emitting = true
-                });
+            scene.AddChild(new CpuParticles3D
+            {
+                EmissionShape = CpuParticles3D.EmissionShapeEnum.Points,
+                EmissionPoints = vents.ToArray(),
+                Mesh = smoke,
+                Amount = 29 * vents.Count,
+                Lifetime = 4.4f,
+                Preprocess = 4.4f,
+                Direction = new(.4f, 1, .08f),
+                Gravity = new(.13f, .025f, 0),
+                Spread = 11,
+                InitialVelocityMin = .65f,
+                InitialVelocityMax = .84f,
+                ColorRamp = fade,
+                ScaleAmountMin = 1.1f,
+                ScaleAmountMax = 1.82f,
+                ScaleAmountCurve = size,
+                UseFixedSeed = true,
+                Seed = (uint)random.Next(),
+                Randomness = .4f,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Emitting = true
+            });
         }
     }
 
@@ -517,7 +554,7 @@ internal partial class Hamlet : Node3D
             triangles.Add(i); triangles.Add(i + 3); triangles.Add(i + 2);
         }
 
-        private void Panel(Vector3 p, Vector3 u, Vector3 v, Color color) =>
+        public void Panel(Vector3 p, Vector3 u, Vector3 v, Color color) =>
             Quad(p - u - v, p + u - v, p + u + v, p - u + v, color);
 
         public void Block(Vector3 p, Vector3 x, Vector3 y, Vector3 z, Color color)
@@ -578,6 +615,7 @@ internal partial class Hamlet : Node3D
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data);
             instance.Mesh = mesh;
+            if (lit) instance.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             instance.MaterialOverride = new StandardMaterial3D
             {
                 VertexColorUseAsAlbedo = true,
@@ -588,8 +626,7 @@ internal partial class Hamlet : Node3D
                 Uv1Triplanar = textured,
                 Uv1Scale = Vector3.One * .31f,
                 EmissionEnabled = lit,
-                Emission = new Color("ff9746"),
-                EmissionEnergyMultiplier = .42f
+                Emission = new Color("ff9746")
             };
             parent.AddChild(instance);
             return instance;
