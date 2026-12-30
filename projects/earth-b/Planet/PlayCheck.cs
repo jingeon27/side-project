@@ -142,7 +142,24 @@ public partial class Earth
                 case 249:
                     Check(meadow?.Cell == Home, "route returns home");
                     Check(metrics.Count(Intent.Explore, false) == 6 && metrics.Results(Intent.Explore, Failure.None) == 6, "six trips");
-                    GD.Print("EARTH B PASS: globe, 8192 cells, tools, growth, ground, rain, forest, village, restore, six biomes, approach, companion, audio.");
+                    game.Advance(32);
+                    Check(game.World.LastMigration != null, "new autonomous village");
+                    Tap(Key.G);
+                    Tap(Key.Space);
+                    break;
+                case 253:
+                    Check(hud.RecentTrip != null, "recent migration visible");
+                    Snap("discovery");
+                    Press(new Vector2(72, 84));
+                    Check(orbit.Selected == game.World.LastMigration!.Value.Destination, "focus most recent village");
+                    Check(game.Paused && metrics.Results(Intent.Migration, Failure.None) == 1, "migration leaves clock paused");
+                    break;
+                case 411:
+                    Check(orbit.Center.DistanceTo(orbit.Focus) < .001f, "end of flight");
+                    Snap("migration");
+                    Tap(Key.G);
+                    Check(meadow?.Cell == game.World.LastMigration!.Value.Destination, "enter new village");
+                    GD.Print("EARTH B PASS: globe, 8192 cells, tools, growth, ground, rain, forest, village, restore, six biomes, approach, companion, audio, migration.");
                     CloseGame();
                     break;
             }

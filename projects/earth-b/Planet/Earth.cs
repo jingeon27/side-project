@@ -59,6 +59,17 @@ public partial class Earth : Node3D
         metrics.Complete(Intent.Inspect);
     }
 
+    private void ReturnToOrbit()
+    {
+        previousTerrain = meadow!;
+        previousTerrain.Visible = false;
+        previousTerrain.ProcessMode = ProcessModeEnum.Disabled;
+        meadow = null;
+        orbit.Visible = true;
+        orbit.Activate();
+        orbit.Reset();
+    }
+
     private void Travel(int? destination = null)
     {
         var leaving = meadow != null && !destination.HasValue;
@@ -66,16 +77,7 @@ public partial class Earth : Node3D
         metrics.Click(intent);
         game.Cancel();
         if (moving) { metrics.Complete(Intent.Move); moving = false; }
-        if (leaving)
-        {
-            previousTerrain = meadow!;
-            previousTerrain.Visible = false;
-            previousTerrain.ProcessMode = ProcessModeEnum.Disabled;
-            meadow = null;
-            orbit.Visible = true;
-            orbit.Activate();
-            orbit.Reset();
-        }
+        if (leaving) ReturnToOrbit();
         else
         {
             var chosen = destination ?? (orbit.Selected < 0 ? Home : orbit.Selected);
@@ -108,6 +110,26 @@ public partial class Earth : Node3D
         guideUntil = clock + 7;
         cameraUntil = clock + 8;
         metrics.Complete(intent);
+    }
+
+    private void VisitMigration()
+    {
+        metrics.Click(Intent.Migration);
+        if (hud.RecentTrip is not { } trip || game.World.Town[trip.Destination] == 0)
+        {
+            Say(T("주민들이 새 마을을 세우면 이곳에서 볼 수 있습니다.", "Look here when families settle a new village."));
+            metrics.Complete(Intent.Migration, Failure.Invalid);
+            return;
+        }
+        game.Cancel();
+        if (moving) { metrics.Complete(Intent.Move); moving = false; }
+        if (meadow != null) ReturnToOrbit();
+        orbit.TraceMigration(trip.Origin, trip.Destination);
+        cameraUntil = clock + 15;
+        var day = trip.Tick / Biosphere.TicksPerDay + 1;
+        Say(T($"{day:N0}일째에 주민 {Biosphere.Migrants}명이 이주한 곳입니다.", $"{Biosphere.Migrants} people settled here on day {day:N0}."), 7.5);
+        hud.DismissTrip(clock);
+        metrics.Complete(Intent.Migration);
     }
 
     private void History()
@@ -161,7 +183,7 @@ public partial class Earth : Node3D
     private void Command(Key key)
     {
         notice = "";
-        if (key is Key.Tab or Key.R or Key.F or Key.V or Key.Escape) hud.Visible = true;
+        if (key is Key.Tab or Key.R or Key.F or Key.V or Key.Escape or Key.J) hud.Visible = true;
         switch (key)
         {
             case Key.Escape:
@@ -184,6 +206,7 @@ public partial class Earth : Node3D
                 Travel(Ecoregions.Next(game.World, meadow?.Cell ?? (orbit.Selected >= 0 ? orbit.Selected : Home)));
                 break;
             case Key.H: History(); break;
+            case Key.J: VisitMigration(); break;
             case Key.P: Follow(); break;
             case Key.M:
                 metrics.Click(Intent.Sound);
@@ -369,6 +392,7 @@ public partial class Earth : Node3D
             meadow.Update(game.World, dt, elapsed, game.Paused, rotate, orbit.ShowClouds);
         }
         sounds.Mix(meadow?.Habitat, meadow?.Rain ?? 0, (float)dt);
+        hud.ObserveMigration(clock, meadow == null && !pressed.HasValue);
         hud.ShowState(english, meadow != null, orbit.ShowClouds, sounds.Muted, meadow?.Following == true,
             meadow?.Cell ?? orbit.Selected, hovered,
             clock < messageUntil ? notice : "", clock < guideUntil);

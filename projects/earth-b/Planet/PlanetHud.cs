@@ -17,6 +17,10 @@ internal partial class PlanetHud : Control
     private int selected, target;
     private string notice = "";
     private Key hover;
+    private int announcedAt;
+    private double bannerUntil, nextAnnouncement;
+    private bool showingTrip;
+    internal (int Tick, int Origin, int Destination)? RecentTrip { get; private set; }
     private (bool, bool, bool, bool, Blessing?, int, int, PlanetStorage, Vector2) last;
     private string T(string ko, string en) => english ? en : ko;
     private float Edge => Size.X - 395;
@@ -38,6 +42,37 @@ internal partial class PlanetHud : Control
         run = game;
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    }
+
+    // Hold the displayed destination steady for a click even when the game runs at 16x.
+    // The camera stays with the player until they explicitly choose the new settlement.
+    public void ObserveMigration(double now, bool inOrbit)
+    {
+        var trip = run.World.LastMigration;
+        var previous = RecentTrip;
+        if (trip == null || previous is { } old && run.World.Town[old.Destination] == 0)
+        {
+            RecentTrip = null;
+            bannerUntil = 0;
+        }
+        if (now >= bannerUntil) RecentTrip = trip;
+        var canShow = inOrbit && Visible && run.Power == null && !run.Tools;
+        if (canShow && now >= nextAnnouncement && RecentTrip is { } found && found.Tick != announcedAt)
+        {
+            announcedAt = found.Tick;
+            bannerUntil = now + 8;
+            nextAnnouncement = now + 50;
+        }
+        var visible = RecentTrip != null && (run.Tools || canShow && now < bannerUntil);
+        if (visible != showingTrip || visible && previous != RecentTrip) QueueRedraw();
+        showingTrip = visible;
+    }
+
+    public void DismissTrip(double now)
+    {
+        announcedAt = run.World.LastMigration?.Tick ?? 0;
+        nextAnnouncement = now + 50;
+        bannerUntil = 0;
     }
 
     public Key At(Vector2 p)
@@ -187,6 +222,13 @@ internal partial class PlanetHud : Control
         var day = run.World.Tick / Biosphere.TicksPerDay + 1;
         var state = run.Paused ? T("일시 정지", "Paused") : run.Speed == 1 ? "" : $"{run.Speed}×";
         Text(38, 53, T($"{day:N0}일째     {state}", $"Day {day:N0}     {state}"), 17, run.Paused ? Gold : Paper, true);
+        if (showingTrip && RecentTrip is { } trip)
+        {
+            var biome = Ecoregions.Name(Ecoregions.At(run.World, trip.Destination), english);
+            var label = T($"새 마을  ·  {biome}", $"New village  ·  {biome}");
+            var width = bold.GetStringSize(label, fontSize: 17).X + 38;
+            Command(Key.J, 38, 91, width, label, "J", true);
+        }
         Location();
         if (run.Tools) ToolPanel();
         else

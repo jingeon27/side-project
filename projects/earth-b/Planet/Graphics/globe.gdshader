@@ -9,6 +9,9 @@ uniform vec3 blessing;
 uniform vec3 blessing_color : source_color;
 uniform float pulse=5.;
 uniform float focus = 0.0;
+uniform vec3 origin;
+uniform vec3 destination;
+uniform float route_age = 8.;
 uniform float reach = 0.;
 uniform vec3 marker : source_color = vec3(.53,1.,.89);
 varying vec3 sphere;
@@ -54,16 +57,32 @@ void fragment() {
     float daylight = smoothstep(-.22,.32,base_light);
     vec3 diffuse = color * (.018+daylight*(.25+max(0.,base_light)*1.1));
     diffuse += color*vec3(.10,.17,.28)*(1.-daylight);
-    float blocks=texture(weather,uv*62.).r;
-    diffuse += vec3(1.,.59,.155)*life.g*(1.-daylight)*coast*(.14+3.2*smoothstep(.56,.73,blocks));
+    // Project lights around each settlement centre. A nearest sample prevents interpolation from
+    // painting square city blocks across empty cells. The atlas still blends forest cover and fields.
+    vec2 grid = uv * vec2(128., 64.);
+    vec2 district = fract(grid) - .5;
+    float town = textureLod(activity, (floor(grid)+.5)/vec2(128.,64.), 0.).g;
+    vec2 offset = district * vec2(length(n.xz), 1.);
+    float extent = .29 + .71*town;
+    vec2 local = offset / extent;
+    float blocks = texture(weather, uv*57.).r;
+    float noise = texture(weather, uv*17.).r;
+    vec2 warped = local + .19*(vec2(noise,blocks)-.5);
+    float fringe = 1.-smoothstep(.27,.49,max(abs(district.x),abs(district.y)));
+    float core = exp(-dot(local,local)*102.);
+    float suburban = exp(-dot(warped,warped)*18.);
+    float lamps = smoothstep(.47, .70, blocks)*smoothstep(.31,.62,noise);
+    float road = exp(-3600.*pow(abs(local.y+.32*local.x+.032*sin(18.*local.x)),2.));
+    float network = 1.3*core + suburban*(.105 + 2.65*lamps + .64*road);
+    vec3 light = mix(vec3(1., .39, .095), vec3(1., .84, .53), blocks);
+    diffuse += light * town * fringe * coast * (1.-daylight) * network;
     diffuse = mix(diffuse,vec3(.07,.39,.79),life.b*.39);
     float facing = clamp(dot(n,eye),0.,1.);
     float rim = pow(1.-facing,3.5);
     diffuse = mix(diffuse,vec3(.065,.285,.66),.115*daylight*pow(1.-facing,1.6));
     diffuse += vec3(.075,.36,.94)*rim*(.15+1.25*daylight);
     diffuse += vec3(.28,.69,1.)*pow(1.-facing,13.)*(.42+daylight);
-    vec2 offset = (fract(uv*vec2(128.,64.))-.5)*vec2(length(n.xz),1.);
-    diffuse += vec3(.94,.56,.22)*life.g*.85*exp(-dot(offset,offset)*100.)*coast;
+    diffuse += vec3(.94,.56,.22)*town*.85*core*coast;
     float d = length(n-target);
     float ring = (1.-smoothstep(.0005,.003,abs(d-.025)))*.9+.85*exp(-d*d*25000.);
     diffuse += marker*ring*focus;
@@ -77,6 +96,22 @@ void fragment() {
     if (pulse<2.5) {
         float wavefront=abs(length(n-blessing)-.085*mod(pulse,1.25));
         diffuse += blessing_color*(1.-smoothstep(.0,.006,wavefront))*(1.-pulse/2.5);
+    }
+    if (route_age < 7.5) {
+        // Project the short spherical arc onto the globe and keep a constant pixel width as the camera moves.
+        vec3 axis = normalize(cross(origin, destination));
+        vec3 eastward = cross(axis, origin);
+        float angle = atan(dot(destination, eastward), dot(destination, origin));
+        float t = clamp(atan(dot(n, eastward), dot(n, origin)) / max(angle, .0001), 0., 1.);
+        float progress = smoothstep(.9, 2.9, route_age);
+        float along = min(t, progress) * angle;
+        vec3 track = origin * cos(along) + eastward * sin(along);
+        float width = max(.00056, length(fwidth(n)) * .54);
+        float path = 1. - smoothstep(width * .5, width * 2.1, length(n - track));
+        float dotlight = exp(-dot(n-origin, n-origin) * 17500.);
+        float beacon = exp(-dot(n-track, n-track) * 9000.) * (1. - smoothstep(.0, .12, abs(t-progress)));
+        float opacity = smoothstep(.48, 1., route_age) * (1. - smoothstep(5.5, 7.5, route_age));
+        diffuse += vec3(1., .61, .19) * opacity * (path*.87 + dotlight*1.4 + beacon*1.65);
     }
     ALBEDO = diffuse;
 }

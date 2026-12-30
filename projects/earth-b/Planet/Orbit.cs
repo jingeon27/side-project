@@ -17,7 +17,9 @@ internal partial class Orbit : Node3D
     private float desired = 33.5f, distance = 33.5f;
     private int lastFrame = -1;
     private float pulseAge = 5;
-    private double solarPhase;
+    private float routeAge = 8;
+    private Vector2 departure, flight;
+    private float startDistance;
     public bool ShowClouds { get; set; } = true;
     public bool Close => desired < 12.2f;
     public int Selected { get; private set; } = -1;
@@ -133,12 +135,14 @@ internal partial class Orbit : Node3D
 
     public void Select(Vector3 normal)
     {
+        routeAge = 8;
         Focus = normal;
         Selected = normal == Vector3.Zero ? -1 : CellAt(normal);
     }
 
     public void Drag(Vector2 movement)
     {
+        routeAge = 8;
         var factor = (distance - 10) * 4.7f / GetViewport().GetVisibleRect().Size.Y;
         longitude -= movement.X * factor / Mathf.Max(.27f, Mathf.Cos(Mathf.DegToRad(latitude)));
         latitude = Math.Clamp(latitude + movement.Y * factor, -87, 87);
@@ -151,7 +155,36 @@ internal partial class Orbit : Node3D
         latitude = Math.Clamp(p.Y, -87, 87);
     }
 
-    public void Zoom(float steps) => desired = Math.Clamp(10 + (desired - 10) * Mathf.Pow(.72f, steps), 11.75f, 44);
+    public void Zoom(float steps)
+    {
+        routeAge = 8;
+        desired = Math.Clamp(10 + (desired - 10) * Mathf.Pow(.72f, steps), 11.75f, 44);
+    }
+
+    public void TraceMigration(int origin, int destination)
+    {
+        Select(CellNormal(destination));
+        var start = CellNormal(origin);
+        departure = new Vector2(longitude, latitude);
+        // A village just across the date line is a short hop, not a full revolution.
+        flight = Coordinates(Focus) - departure;
+        flight.X = Mathf.PosMod(flight.X + 180, 360) - 180;
+        startDistance = distance;
+        land.SetShaderParameter("origin", start);
+        land.SetShaderParameter("destination", Focus);
+        routeAge = 0;
+    }
+
+    private void ApproachSettlement(float dt)
+    {
+        routeAge += dt;
+        var t = Mathf.SmoothStep(0, 1.35f, routeAge);
+        var p = departure + t * flight;
+        longitude = p.X;
+        latitude = p.Y;
+        // Pull back on a long flight and descend for the last part of the journey.
+        desired = Mathf.Lerp(startDistance, 17.5f, t) + 8 * Mathf.Sin(t * Mathf.Pi);
+    }
     public void Reset() => desired = 33.5f;
     public void Activate() => camera.MakeCurrent();
 
@@ -185,13 +218,18 @@ internal partial class Orbit : Node3D
     public void Update(Biosphere world, double dt, double elapsed, bool rotating, int hover, Blessing? power, bool markers = true)
     {
         if (lastFrame != world.Tick) Refresh(world);
-        if (rotating) longitude += (float)dt * 1.02f;
+        if (routeAge < 1.35f) ApproachSettlement((float)dt);
+        else
+        {
+            routeAge += (float)dt;
+            if (rotating) longitude += (float)dt * 1.02f;
+        }
+        land.SetShaderParameter("route_age", markers && power == null ? routeAge : 8f);
         distance = Mathf.Lerp(distance, desired, 1 - Mathf.Exp(-9 * (float)dt));
         camera.Position = Center * distance;
         camera.LookAt(Vector3.Zero, Vector3.Up);
         // The sun is anchored to a separate, slow visual clock so the two-second game days never flash.
-        solarPhase = elapsed * .012;
-        var sunlight = PositionAt(79f + 56f * Mathf.Sin((float)solarPhase), 32f);
+        var sunlight = PositionAt(79f - (float)(elapsed % 420) * 360 / 420, 23.4f * Mathf.Cos((float)(elapsed * .002)));
         pulseAge += (float)dt;
         land.SetShaderParameter("pulse", pulseAge);
         space.SetShaderParameter("sun", camera.Basis.Inverse() * sunlight);
