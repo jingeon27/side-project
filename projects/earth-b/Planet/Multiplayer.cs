@@ -29,6 +29,7 @@ public partial class Earth
         guideUntil = clock + 7;
         cameraUntil = clock + 8;
         visitedPeer = 0;
+        nextWeather = 0;
         reportedCell = -1;
         orbit.ShowVisitors([]);
         orbit.BeginWorld(game.World);
@@ -263,7 +264,9 @@ public partial class Earth
             var id = outcome.PlayerId;
             Say(power switch
             {
-                Blessing.Rain => T($"동료 {id}  ·  비를 불렀습니다.", $"Player {id} called down rain."),
+                Blessing.Rain when game.World.WeatherAt(outcome.Value).Temperature <= 0 =>
+                    T($"동료 {id}의 힘으로 눈이 내립니다.", $"Player {id} brought snow."),
+                Blessing.Rain => T($"동료 {id}의 힘으로 비가 내립니다.", $"Player {id} brought rain."),
                 Blessing.Forest => T($"동료 {id}  ·  숲을 심었습니다.", $"Player {id} planted a forest."),
                 _ => T($"동료 {id}  ·  무리를 이끌었습니다.", $"Player {id} guided a settlement.")
             });

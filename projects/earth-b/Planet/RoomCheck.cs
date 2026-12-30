@@ -117,6 +117,13 @@ public partial class Earth
             case 6 when other!.World.BlessedUntil[Home] > other.World.Tick && game.World.BlessedUntil[Home] > game.World.Tick:
                 Check(metrics.Results(Intent.Rain, Failure.None) == 1, "acknowledged rain");
                 Check(other.World.BlessedUntil[Home] == game.World.BlessedUntil[Home], "rain shared");
+                var before = Wire.Snapshot(game.World);
+                Tap(Key.X);
+                Check(game.Paused && orbit.Selected >= 0 && metrics.Results(Intent.Weather, Failure.None) == 1 &&
+                    before.SequenceEqual(Wire.Snapshot(game.World)), "private weather tour in a shared world");
+                for (var cell = 0; cell < Biosphere.Width * Biosphere.Height; ++cell)
+                    Check(other.World.WeatherAt(cell).Equals(game.World.WeatherAt(cell)), "identical weather on both peers");
+                Tap(Key.T);
                 forestSite = Enumerable.Range(0, 8192).First(i =>
                     other.World.Forest[i] == 0 && other.World.CanApply(Blessing.Forest, i));
                 Check(second!.Send(RoomAction.Forest, forestSite) > 0, "peer planted forest");

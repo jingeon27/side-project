@@ -13,6 +13,7 @@ internal partial class PlanetHud : Control
     private readonly SystemFont bold = new() { FontNames = ["Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Arial"], FontWeight = 700 };
     private readonly List<(Rect2 Rect, Key Code)> actions = new();
     private PlanetRun run;
+    private Biosphere? displayed;
     private (int Count, bool IsHost, bool Connected) room;
     private bool english, ground, clouds, instructions, muted, following;
     private int selected, target;
@@ -124,8 +125,10 @@ internal partial class PlanetHud : Control
         var next = At(GetLocalMousePosition());
         var state = (run.Tools, run.Paused, run.Orbit, Visible, run.ConfirmingRestart, run.Power, run.Speed, run.World.Tick, run.Storage, Size);
         var aimed = run.Power.HasValue ? over : -1;
-        if (state == last && selected == cell && english == en && ground == meadow && clouds == weather &&
+        // Multiplayer interventions can change local weather even while the clock is paused.
+        if (displayed == run.World && state == last && selected == cell && english == en && ground == meadow && clouds == weather &&
             silence == muted && tracking == following && message == notice && hint == instructions && hover == next && aimed == target) return;
+        displayed = run.World;
         last = state;
         english = en;
         selected = cell;
@@ -146,7 +149,7 @@ internal partial class PlanetHud : Control
         var pen = new Vector2(Mathf.Round(x), Mathf.Round(y));
         var align = center > 0 ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         var width = center > 0 ? center : -1;
-        if (ground || !run.Tools)
+        if (ground || !run.Tools || x < Edge)
         {
             DrawString(font, pen + new Vector2(0, 2), value, align, width, size, Shade);
             DrawStringOutline(font, pen, value, align, width, size, 3, new Color("03112042"));
@@ -185,7 +188,7 @@ internal partial class PlanetHud : Control
         Text(x, y + 108, T($"인구 {w.Population:N0}명     마을 {w.Villages:N0}곳     숲 {w.Trees:N0}곳",
             $"{w.Population:N0} people     {w.Villages:N0} towns     {w.Trees:N0} woods"), 16, Mint, true);
         Section(y + 138, T("자연과 정착", "Land & life"));
-        Command(Key.R, x, y + 209, 350, T("이틀 동안 비 내리기", "Bring two days of rain"), "R");
+        Command(Key.R, x, y + 209, 350, T("이틀 동안 비나 눈 내리기", "Bring rain or snow for two days"), "R");
         Command(Key.F, x, y + 251, 350, T("주변까지 숲 가꾸기", "Grow a forest"), "F");
         Command(Key.V, x, y + 293, 350, w.Villages == 0 ? T("첫 무리 이끌기", "Guide the first band") :
             T("주민 15명 이주시키기", "Relocate 15 people"), "V");
@@ -212,7 +215,8 @@ internal partial class PlanetHud : Control
         Section(y + 463, T("관찰과 기록", "View & history"));
         Command(Key.G, x, y + 532, 350, ground ? T("지구로 돌아가기", "Return to orbit") : T("지상 내려가기", "Descend to land"), "G");
         Command(Key.O, x, y + 573, 350, run.Orbit ? T("자동 회전 끄기", "Stop orbiting") : T("자동 회전 켜기", "Start orbiting"), "O");
-        Command(Key.C, x, y + 614, 350, clouds ? T("구름 숨기기", "Hide clouds") : T("구름 보이기", "Show clouds"), "C");
+        Command(Key.C, x, y + 614, 169, clouds ? T("구름 숨기기", "Hide clouds") : T("구름 보이기", "Show clouds"), "C");
+        Command(Key.X, x + 202, y + 614, 148, T("날씨 탐방", "Weather tour"), "X");
         Command(Key.N, x, y + 655, 169, T("다음 생태계", "Next biome"), "N");
         Command(Key.H, x + 202, y + 655, 148, T("역사와 연구", "History"), "H");
         Command(Key.F11, x, y + 696, 191, T("전체 화면", "Fullscreen"), "F11");
@@ -236,6 +240,34 @@ internal partial class PlanetHud : Control
         Text(Edge, y + 30, title, 15, Quiet);
     }
 
+    private string SkyName(SkyKind kind) => kind switch
+    {
+        SkyKind.Cloudy => T("흐림", "Cloudy"),
+        SkyKind.Fog => T("안개", "Fog"),
+        SkyKind.Rain => T("비", "Rain"),
+        SkyKind.Storm => T("뇌우", "Thunderstorm"),
+        SkyKind.Snow => T("눈", "Snow"),
+        SkyKind.Blizzard => T("눈보라", "Blizzard"),
+        SkyKind.Dust => T("먼지바람", "Blowing dust"),
+        _ => T("맑음", "Clear")
+    };
+
+    private string Wind(WeatherState sky)
+    {
+        var speed = MathF.Sqrt(sky.WindX * sky.WindX + sky.WindZ * sky.WindZ);
+        if (speed < .5f) return T($"고요  {speed:0.0} m/s", $"Calm  {speed:0.0} m/s");
+        // Meteorological direction names the wind's origin. +X is east, +Z is south.
+        var octant = (int)MathF.Round(MathF.Atan2(-sky.WindX, sky.WindZ) * 4 / MathF.PI) & 7;
+        var from = octant switch
+        {
+            0 => T("북풍", "N"), 1 => T("북동풍", "NE"),
+            2 => T("동풍", "E"), 3 => T("남동풍", "SE"),
+            4 => T("남풍", "S"), 5 => T("남서풍", "SW"),
+            6 => T("서풍", "W"), _ => T("북서풍", "NW")
+        };
+        return $"{from}  {speed:0.0} m/s";
+    }
+
     private void Location()
     {
         var w = run.World;
@@ -244,19 +276,31 @@ internal partial class PlanetHud : Control
         var location = Orbit.Coordinates(Orbit.CellNormal(selected));
         var lat = $"{Math.Abs(location.Y):0.0}°{(location.Y >= 0 ? "N" : "S")}";
         var lon = $"{Math.Abs(location.X):0.0}°{(location.X >= 0 ? "E" : "W")}";
-        var place = selected == Earth.Home ? T("한반도", "Korea") : w.Terrain.HeightAt(selected) <= 0 ? T("바다", "Ocean") :
-            Ecoregions.Name(Ecoregions.At(w, selected), english);
-        var rain = w.RainUntil[selected] > w.Tick ? Ecoregions.At(w, selected) == Biome.Alpine
-            ? T("     눈", "     Snow") : T("     비", "     Rain") : "";
-        Text(38, h - 65, place + rain, 21, Paper, true);
+        var place = selected == Earth.Home ? T("한반도", "Korea")
+            : w.Terrain.HeightAt(selected) <= 0 ? T("바다", "Ocean")
+            : location.Y < -66.5f ? T("남극 빙원", "Antarctic ice")
+            : location.Y > 66.5f ? T("북극권", "Arctic")
+            : Ecoregions.Name(Ecoregions.At(w, selected), english);
+        var sky = w.WeatherAt(selected);
+        Text(38, h - 65, place, 21, Paper, true);
+        Text(56 + bold.GetStringSize(place, fontSize: 21).X, h - 65,
+            $"{SkyName(sky.Kind)}    {sky.Temperature:0.0} °C", 18, Mint, true);
         var status = ground && !run.Tools
             ? following ? T("따라가는 중       Esc 해제", "Tracking       Esc to leave") : w.PeopleAt(selected) > 0 ? T($"주민 {w.PeopleAt(selected):N0}명", $"Population {w.PeopleAt(selected):N0}")
                 : T($"수분 {w.Moisture[selected]}%    숲 {w.Forest[selected]}%", $"Moisture {w.Moisture[selected]}%    Forest {w.Forest[selected]}%")
             : $"{lat}   {lon}     {PlanetTerrain.Elevation(location.X, location.Y):N0} m";
         Text(38, h - 37, status, 16, Paper, true);
-        if (run.Tools && w.Terrain.Habitable(selected))
+        if (!run.Tools) return;
+        var line = h - 108;
+        if (w.Terrain.Habitable(selected))
+        {
             Text(38, h - 108, T($"주민 {w.PeopleAt(selected):N0}명    수분 {w.Moisture[selected]}%    수목 {w.Forest[selected]}%",
                 $"People {w.PeopleAt(selected):N0}    Moisture {w.Moisture[selected]}%    Trees {w.Forest[selected]}%"), 16, Mint, true);
+            line -= 28;
+        }
+        Text(38, line, T($"구름 {sky.Cover * 100:0}%    강수 강도 {sky.Precipitation * 100:0}%    적설 {sky.SnowPack * 100:0}%",
+            $"Cloud {sky.Cover * 100:0}%    Precipitation {sky.Precipitation * 100:0}%    Snowpack {sky.SnowPack * 100:0}%"), 16, Paper, true);
+        Text(38, line - 28, $"{Wind(sky)}     {T("기압", "Pressure")}  {sky.Pressure:0} hPa", 16, Paper, true);
     }
 
     private string PowerHint(Blessing power)
@@ -269,9 +313,14 @@ internal partial class PlanetHud : Control
         if (!run.World.CanApply(power, target))
             return run.World.Town[target] > 0 ? T("마을이 있습니다. 다른 땅을 고르세요", "A town already stands here") :
                 run.World.Farms[target] ? T("농경지는 그대로 둡니다", "This land is cultivated") : T("숲이 무성합니다", "This forest is fully grown");
+        if (power == Blessing.Rain)
+        {
+            var temperature = run.World.WeatherAt(target).Temperature;
+            var action = temperature <= 0 ? T("클릭해 눈 내리기", "Click for snow") : T("클릭해 비 내리기", "Click for rain");
+            return $"{temperature:0.0} °C     {action}";
+        }
         return power switch
         {
-            Blessing.Rain => T("클릭해 이틀 동안 비 내리기", "Click for two days of rain"),
             Blessing.Forest => T("클릭해 주변까지 숲 가꾸기", "Click to grow a forest"),
             _ when run.World.Villages == 0 => T("클릭해 첫 무리가 향할 곳 정하기", "Click to guide the first band here"),
             _ => T("클릭해 주민 15명 이주시키기", "Click to relocate 15 people")
@@ -303,11 +352,12 @@ internal partial class PlanetHud : Control
         }
         if (ground)
         {
+            var depth = run.Tools ? 246f : 132f;
             for (var i = 0; i < 44; i++)
             {
                 var opacity = .62f * Mathf.Pow(1 - i / 44f, 2);
                 DrawRect(new Rect2(0, i * 3, w, 3), new Color(.01f, .04f, .068f, opacity));
-                DrawRect(new Rect2(0, h - 3 - i * 3, w, 3), new Color(.01f, .042f, .068f, opacity));
+                DrawRect(new Rect2(0, h - (i + 1) * depth / 44, w, depth / 44), new Color(.01f, .042f, .068f, opacity));
             }
         }
         var day = run.World.Tick / Biosphere.TicksPerDay + 1;
@@ -368,7 +418,12 @@ internal partial class PlanetHud : Control
         if (run.Storage is PlanetStorage.Unavailable or PlanetStorage.Conflict or PlanetStorage.Retry)
             hint = run.Storage == PlanetStorage.Retry ? T("저장 재시도 대기 중", "Save pending") : T("저장이 중단되었습니다. 기존 파일을 보존합니다.", "Saving stopped. The existing file is safe.");
         if (hint.Length > 0)
-            Text(0, h - 40, hint, 17, Gold, true, run.Tools ? w - 410 : w);
+        {
+            var available = run.Tools ? w - 410 : w;
+            var left = (available - bold.GetStringSize(hint, fontSize: 17).X) / 2;
+            var separate = selected >= 0 && !run.Power.HasValue && left < 355;
+            Text(0, h - (separate ? run.Tools ? 210 : 108 : 40), hint, 17, Gold, true, available);
+        }
         else if (instructions && !run.Tools)
             Text(0, h - 40, ground ? T("WASD 이동    Shift 가속    더블클릭으로 다가가기    N 다음 생태계", "WASD move    Shift to sprint    Double-click to approach    N next biome") :
                 T("드래그 회전     휠 확대     더블클릭 지상 보기", "Drag to orbit     Scroll to zoom     Double-click to descend"), 15, Paper, true, w);

@@ -79,11 +79,11 @@ public partial class Earth : Node3D
         orbit.Reset();
     }
 
-    private void Travel(int? destination = null)
+    private void Travel(int? destination = null, Intent? started = null)
     {
         var leaving = meadow != null && !destination.HasValue;
-        var intent = destination.HasValue ? Intent.Explore : leaving ? Intent.Planet : Intent.View;
-        metrics.Click(intent);
+        var intent = started ?? (destination.HasValue ? Intent.Explore : leaving ? Intent.Planet : Intent.View);
+        if (!started.HasValue) metrics.Click(intent);
         game.Cancel();
         if (moving) { metrics.Complete(Intent.Move); moving = false; }
         if (leaving)
@@ -138,6 +138,7 @@ public partial class Earth : Node3D
     {
         guideUntil = clock + 7;
         cameraUntil = clock + 8;
+        if (intent == Intent.Weather) WeatherArrived();
         metrics.Complete(intent);
     }
 
@@ -305,6 +306,7 @@ public partial class Earth : Node3D
             case Key.F: ChangePower(Blessing.Forest); break;
             case Key.V: ChangePower(Blessing.Village); break;
             case Key.G: Travel(); break;
+            case Key.X: VisitWeather(); break;
             case Key.N:
                 Travel(Ecoregions.Next(game.World, meadow?.Cell ?? (orbit.Selected >= 0 ? orbit.Selected : Home)));
                 break;
@@ -368,9 +370,10 @@ public partial class Earth : Node3D
         cameraUntil = clock + 6;
         Say(power switch
         {
-            Blessing.Rain when Ecoregions.At(game.World, cell) == Biome.Alpine =>
-                T("고산 지역에 이틀 동안 눈이 내립니다.", "Snow will fall here for two days."),
-            Blessing.Rain => T("이곳에 이틀 동안 비가 내립니다.", "Rain will fall for two days."),
+            Blessing.Rain when game.World.WeatherAt(cell).Temperature <= 0 =>
+                T("눈이 내립니다. 이틀 안에 기온이 오르면 비로 바뀝니다.", "Snow begins. It can turn to rain over the next two days."),
+            Blessing.Rain => T("비가 내립니다. 이틀 안에 기온이 낮아지면 눈으로 바뀝니다.",
+                "Rain begins. It can turn to snow over the next two days."),
             Blessing.Forest => T("새 숲이 뿌리를 내렸습니다.", "A new forest has taken root."),
             _ when game.World.Villages == 0 => T("첫 무리를 이쪽으로 이끕니다. 정착하려면 물과 식량이 필요합니다.", "The band will look here for water and food."),
             _ => T("주민 15명이 이곳으로 이주했습니다.", "15 people moved here from another village.")
@@ -524,10 +527,10 @@ public partial class Earth : Node3D
             EnterTerrain(trip.Cell, trip.Intent);
         }
         if (survey) Tour(clock, dt);
+        if (closing) return;
         if (game.Shared)
         {
             var target = game.World.Tick * .25;
-        if (closing) return;
             if (game.Paused || reconnecting || Math.Abs(elapsed - target) > 3) elapsed = target;
             else elapsed = Math.Min(target + .25 * game.Speed, elapsed + dt * game.Speed);
         }
@@ -564,7 +567,7 @@ public partial class Earth : Node3D
         sounds.Mix(meadow, game.World, (float)elapsed, (float)dt, ConversationActive());
         hud.ObserveMigration(clock, meadow == null && !pressed.HasValue);
         hud.ShowState(english, meadow != null, orbit.ShowClouds, sounds.Muted, meadow?.Following == true,
-            meadow?.Cell ?? orbit.Selected, hovered,
+            meadow?.Cell ?? (game.Tools && orbit.Selected < 0 ? Orbit.CellAt(orbit.Center) : orbit.Selected), hovered,
             clock < messageUntil ? notice : "", clock < guideUntil);
         if (capture != null) VerifyFrame();
         if (survey && Engine.GetWriteMoviePath().Length != 0)

@@ -9,7 +9,8 @@ public enum Intent
     Create, Pin, Seek, Preview, Cancel, Branch, Compare, Return, Rebranch, Save, Restore,
     Export, Play, Pause, Speed, Language, Replay, Step, Switch, Sound, View, Autosave, Follow, Alternative,
     Toolkit, Orbit, Rotate, Zoom, Clouds, Rain, Forest, Village, History, Planet, Inspect, Fullscreen, Power, Explore, Move, Approach, Companion, Migration, Origins, Restart,
-    Multiplayer, Host, Join, Leave, Invite, Visit, StopServer, Reconnect, Talk, VoiceMute, VoiceVolume, MutePeer
+    Multiplayer, Host, Join, Leave, Invite, Visit, StopServer, Reconnect, Talk, VoiceMute, VoiceVolume, MutePeer,
+    Weather
 }
 
 public enum Failure { None, Invalid, Storage, Corrupt, Unsupported, Cancelled, Network, Denied, Throttled }

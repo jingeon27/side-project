@@ -111,6 +111,7 @@ public sealed class PlanetRunTests : IDisposable
     [InlineData(Intent.Companion, "companion")]
     [InlineData(Intent.Move, "move")]
     [InlineData(Intent.Explore, "explore")]
+    [InlineData(Intent.Weather, "weather")]
     [InlineData(Intent.Approach, "approach")]
     [InlineData(Intent.Sound, "sound")]
     public void NavigationEventsDistinguishIntentFromResult(Intent action, string name)
