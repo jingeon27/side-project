@@ -133,7 +133,8 @@ public class PlayTests
     public void CanPickRewindCancelCompareSaveAndReturn()
     {
         var folder = Directory.CreateTempSubdirectory("EarthB-tests-");
-        var window = new GameWindow(folder.FullName) { Width = 1440, Height = 840 };
+        var metrics = new Metrics();
+        var window = new GameWindow(folder.FullName, metrics) { Width = 1440, Height = 840 };
         try
         {
             window.Show();
@@ -208,6 +209,8 @@ public class PlayTests
             Click("meal");
             Assert.Equal(76, game.Session.CursorTick);
             Click("alternative");
+            Assert.Equal(1, metrics.Count(Intent.Alternative, false));
+            Assert.Equal(1, metrics.Results(Intent.Alternative, Failure.None));
             Assert.True(game.Preview);
             Assert.Equal(590, game.Target!.Value.Grain);
             Assert.Equal(45, game.Tick);

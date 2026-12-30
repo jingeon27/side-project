@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Automation;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -28,7 +29,9 @@ internal sealed class ResearchWindow : Window
     private readonly WriteableBitmap[] images = new WriteableBitmap[2];
     private readonly Slider slider = new() { Width = 610, Minimum = 0, Maximum = 256, TickFrequency = 1, IsSnapToTickEnabled = true };
     private readonly Button play;
-    private readonly Metrics metrics = new(replay: true);
+    private readonly Button speed;
+    private readonly Button[] policies = new Button[2];
+    private readonly Metrics metrics;
     private readonly bool english;
     private int person;
     private int control = 1;
@@ -56,8 +59,9 @@ internal sealed class ResearchWindow : Window
         return films.ToArray();
     }
 
-    public ResearchWindow(ReplayData[] films, bool useEnglish)
+    public ResearchWindow(ReplayData[] films, bool useEnglish, Metrics? recorder = null)
     {
+        metrics = recorder ?? new Metrics(replay: true);
         records = films;
         english = useEnglish;
         Width = 1073;
@@ -75,37 +79,47 @@ internal sealed class ResearchWindow : Window
             Canvas.SetTop(item, y);
             canvas.Children.Add(item);
         }
+        void Label(int x, int y, string text, int size, string colour, bool bold = false) => Place(new TextBlock
+        {
+            Text = text, Foreground = Paint(colour), FontSize = size, FontWeight = bold ? FontWeight.Bold : FontWeight.Normal
+        }, x, y);
+
+        void Run(Intent intent, Action run)
+        {
+            metrics.Click(intent);
+            run();
+            metrics.Complete(intent);
+        }
+
         Button Command(int x, int y, int width, string name, Intent intent, Action run)
         {
             var button = new Button
             {
                 Width = width, Height = 40, FontSize = 16, Content = name, Background = Paint(Artwork.Panel),
+                FontWeight = FontWeight.SemiBold, Cursor = new Cursor(StandardCursorType.Hand),
                 Foreground = Paint(Paper), CornerRadius = new CornerRadius(7), HorizontalContentAlignment = HorizontalAlignment.Center
             };
-            button.Click += (_, _) =>
-            {
-                var type = button == play && timer.IsEnabled ? Intent.Pause : intent;
-                metrics.Click(type);
-                run();
-                metrics.Complete(type);
-            };
+            button.Click += (_, _) => Run(button == play && timer.IsEnabled ? Intent.Pause : intent, run);
             Place(button, x, y);
             return button;
         }
-        Place(new TextBlock
-        {
-            FontSize = 22, FontWeight = FontWeight.Bold, Foreground = Paint(Paper),
-            Text = T("읽기 전용 연구 기록", "Read-only research replay") + $"     /     SEED {films[0].seed}     /     {films[0].population}" +
-                T("명", " residents")
-        }, 54, 25);
-        Command(906, 16, 230, T("대조 정책 바꾸기", "Switch control"), Intent.Switch, CycleControl);
+        Place(new Border { Width = 1192, Height = 70, Background = Paint("#193032") }, 0, 0);
+        Label(54, 19, T("연구 기록", "Research replay"), 24, Paper, true);
+        Label(268, 25, T($"읽기 전용     시드 {films[0].seed}     {films[0].population}명     256틱",
+            $"Read only     Seed {films[0].seed}     {films[0].population} residents     256 ticks"), 16, Light);
+        Label(759, 25, T("비교 대상", "Compare with"), 16, Light);
+        policies[0] = Command(881, 15, 122, T("무작위", "Random"), Intent.Switch, () => SelectControl(1));
+        policies[1] = Command(1012, 15, 124, T("반응형", "Reactive"), Intent.Switch, () => SelectControl(2));
+        PaintSelection();
         for (var i = 0; i < 2; i++)
         {
             var index = i;
             var x = 54 + i * 570;
-            captions[i].FontSize = 18;
+            Place(new Border { Width = 4, Height = 20, Background = Paint(i == 0 ? Accent : Water) }, x, 86);
+            captions[i].FontSize = 17;
+            captions[i].FontWeight = FontWeight.SemiBold;
             captions[i].Foreground = Paint(i == 0 ? Accent : Water);
-            Place(captions[i], x, 82);
+            Place(captions[i], x + 15, 85);
             var length = films[i].size * 16;
             images[i] = new WriteableBitmap(new PixelSize(length, length), new Vector(96, 96), PixelFormat.Rgba8888, AlphaFormat.Opaque);
             var view = new Image { Source = images[i], Width = 512, Height = 512 };
@@ -123,22 +137,46 @@ internal sealed class ResearchWindow : Window
                 metrics.Complete(Intent.Pin);
             };
             Place(view, x, 121);
+            Place(new Border { Width = 512, Height = 47, Background = Paint("#182E30") }, x, 633);
             details[i].FontSize = 16;
             details[i].Foreground = Paint(Paper);
-            Place(details[i], x, 650);
+            Place(details[i], x + 14, 646);
         }
-        Command(54, 702, 53, "‹", Intent.Step, () => PauseAt(Tick - 1));
+        var previous = Command(54, 702, 53, "‹", Intent.Step, () => PauseAt(Tick - 1));
         play = Command(117, 702, 108, T("재생", "Play"), Intent.Play, Toggle);
-        Command(235, 702, 53, "›", Intent.Step, () => PauseAt(Tick + 1));
-        Command(302, 702, 90, "1× / 4×", Intent.Speed, () =>
-            timer.Interval = TimeSpan.FromMilliseconds(timer.Interval.TotalMilliseconds > 100 ? 62.5 : 250));
+        play.Background = Paint(Water);
+        play.Foreground = Paint(Ink);
+        play.Resources["ButtonBackgroundPointerOver"] = Paint("#AEF1F0");
+        play.Resources["ButtonForegroundPointerOver"] = play.Foreground;
+        var next = Command(235, 702, 53, "›", Intent.Step, () => PauseAt(Tick + 1));
+        AutomationProperties.SetName(previous, T("이전 틱", "Previous tick"));
+        AutomationProperties.SetName(next, T("다음 틱", "Next tick"));
+        speed = Command(302, 702, 90, "1×", Intent.Speed, ChangeSpeed);
+        AutomationProperties.SetName(slider, T("연구 기록 시간축", "Replay timeline"));
+        slider.Resources["SliderTrackValueFill"] = Paint(Water);
+        slider.Resources["SliderThumbBackground"] = Paint(Water);
+        // A drag can move through many frames. It is one seek, just like a click on a marker.
+        var dragging = false;
+        var moved = false;
+        void EndDrag()
+        {
+            if (moved) metrics.Complete(Intent.Seek);
+            dragging = moved = false;
+        }
+        slider.AddHandler(PointerPressedEvent, (_, _) => dragging = true,
+            Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        slider.AddHandler(PointerReleasedEvent, (_, _) => EndDrag(),
+            Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+        slider.AddHandler(PointerCaptureLostEvent, (_, _) => EndDrag(),
+            Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         slider.ValueChanged += (_, _) =>
         {
             var value = (int)Math.Round(slider.Value);
             if (value == Tick) return;
-            metrics.Click(Intent.Seek);
+            if (!moved) metrics.Click(Intent.Seek);
             PauseAt(value);
-            metrics.Complete(Intent.Seek);
+            moved = dragging;
+            if (!dragging) metrics.Complete(Intent.Seek);
         };
         Place(slider, 420, 705);
         status.Foreground = Paint(Accent);
@@ -147,24 +185,27 @@ internal sealed class ResearchWindow : Window
         var markers = new ReplayIndex(records[0]).Markers;
         var labels = english ? new[] { "First sprout", "First pickup", "Reinvestment", "Other picker" } :
             new[] { "첫 발아", "첫 회수", "재투입", "타인 회수" };
-        for (var i = 0; i < markers.Length; i++)
+        Label(54, 769, T("학습군 사건", "Learned policy"), 16, Accent, true);
+        var column = 0;
+        foreach (var i in Enumerable.Range(0, markers.Length).Where(i => markers[i] > 0).OrderBy(i => markers[i]))
         {
             var to = markers[i];
-            if (to >= 0) Command(54 + i * 191, 760, 176, labels[i] + $"   T{to - 1}", Intent.Seek, () => PauseAt(to));
+            Command(183 + column++ * 184, 760, 174, labels[i] + $"   T{to - 1}", Intent.Seek, () => PauseAt(to));
         }
         Command(950, 760, 186, T("게임으로 복귀", "Back to game"), Intent.Return, Close);
         timer.Tick += (_, _) => Seek(Tick + 1);
         AddHandler(KeyDownEvent, (_, e) =>
         {
-            if (e.Key == Key.Left) PauseAt(Tick - 1);
-            else if (e.Key == Key.Right) PauseAt(Tick + 1);
-            else if (e.Key == Key.Space) Toggle();
-            else if (e.Key == Key.Escape) Close();
+            if (e.Key == Key.Left) Run(Intent.Step, () => PauseAt(Tick - 1));
+            else if (e.Key == Key.Right) Run(Intent.Step, () => PauseAt(Tick + 1));
+            else if (e.Key == Key.Space) Run(timer.IsEnabled ? Intent.Pause : Intent.Play, Toggle);
+            else if (e.Key == Key.Escape) Run(Intent.Return, Close);
             else return;
             e.Handled = true;
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Closed += (_, _) =>
         {
+            EndDrag();
             timer.Stop();
             foreach (var image in images) image.Dispose();
         };
@@ -173,10 +214,36 @@ internal sealed class ResearchWindow : Window
 
     private ReplayData Film(int i) => records[i == 0 ? 0 : control];
 
-    public void CycleControl()
+    public void CycleControl() => SelectControl(control == 1 ? 2 : 1);
+
+    private void SelectControl(int index)
     {
-        control = control == 1 ? 2 : 1;
+        if (index == control) return;
+        control = index;
+        PaintSelection();
         Seek(Tick);
+    }
+
+    private void PaintSelection()
+    {
+        for (var i = 0; i < policies.Length; i++)
+        {
+            var current = control == i + 1;
+            var button = policies[i];
+            button.Background = Paint(current ? Water : Artwork.Panel);
+            button.Foreground = Paint(current ? Ink : Light);
+            button.Resources["ButtonBackgroundPointerOver"] = Paint(current ? "#AEF1F0" : "#315052");
+            button.Resources["ButtonForegroundPointerOver"] = button.Foreground;
+            var name = i == 0 ? T("무작위", "Random") : T("반응형", "Reactive");
+            button.Content = current ? "✓  " + name : name;
+        }
+    }
+
+    private void ChangeSpeed()
+    {
+        var fast = timer.Interval.TotalMilliseconds > 100;
+        timer.Interval = TimeSpan.FromMilliseconds(fast ? 62.5 : 250);
+        speed.Content = fast ? "4×" : "1×";
     }
 
     private void Toggle()
@@ -212,12 +279,12 @@ internal sealed class ResearchWindow : Window
                 for (var y = 0; y < side; y++)
                     Marshal.Copy(maps[i].Pixels, (side - y - 1) * side * 4, output.Address + y * output.RowBytes, side * 4);
             }
-            var name = i == 0 ? T("학습 동결", "Frozen") : control == 1 ? T("무작위", "Random") : T("반응형", "Reactive");
+            var name = i == 0 ? T("학습군", "Learned") : control == 1 ? T("무작위", "Random") : T("반응형", "Reactive");
             var hunger = (double)data.hungryTicks / (256 * data.population);
-            captions[i].Text = name + T($"     최종 반복 {data.repeated}명     부족률 {hunger:P1}", $"     Final repeats {data.repeated}     Hunger {hunger:P1}");
+            captions[i].Text = name + T($"        반복 재배 {data.repeated}명     전체 부족률 {hunger:P1}", $"      Repeated {data.repeated}     Overall hunger {hunger:P1}");
             var action = resident.action < 0 ? "–" : english ? ((EarthB.Core.Act)resident.action).ToString() :
                 new[] { "위", "아래", "왼쪽", "오른쪽", "줍기", "내려놓기", "먹기", "대기" }[resident.action];
-            details[i].Text = $"#{person:000}   " +
+            details[i].Text = $"{Scenario.Name(person, english)}  #{person:000}     " +
                 T($"포만도 {resident.satiety}/8     곡식 {resident.carried}/6     행동 {action}",
                     $"Satiety {resident.satiety}/8     Bag {resident.carried}/6     Action {action}");
         }
