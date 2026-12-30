@@ -59,6 +59,7 @@ public sealed class PlanetRunTests : IDisposable
     }
 
     [Theory]
+    [InlineData(Intent.Migration, "migration")]
     [InlineData(Intent.Companion, "companion")]
     [InlineData(Intent.Move, "move")]
     [InlineData(Intent.Explore, "explore")]

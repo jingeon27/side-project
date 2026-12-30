@@ -12,6 +12,7 @@ public sealed class Biosphere
 {
     public const int Width = 128, Height = 64;
     public const int TicksPerDay = 8;
+    public const int Migrants = 15;
     private const int Count = Width * Height, Version = 1, RainLength = 16;
     private readonly int[] land;
     private readonly bool[] coast = new bool[Count];
@@ -22,6 +23,8 @@ public sealed class Biosphere
     public int Trees { get; private set; }
     public int Villages { get; private set; }
     public int Population { get; private set; }
+    // A live observation only. Opening a save shouldn't announce an earlier trip as a new event.
+    public (int Tick, int Origin, int Destination)? LastMigration { get; private set; }
     public PlanetTerrain Terrain { get; }
     public byte[] Forest { get; } = new byte[Count];
     public byte[] Town { get; } = new byte[Count];
@@ -166,6 +169,7 @@ public sealed class Biosphere
         if (Residents[i] == 0 && count > 0) Villages++;
         if (Residents[i] > 0 && count == 0) Villages--;
         Population += count - Residents[i];
+        if (count == 0 && LastMigration?.Destination == i) LastMigration = null;
         Residents[i] = count;
         Town[i] = Stage(count);
     }
@@ -262,8 +266,9 @@ public sealed class Biosphere
         {
             var candidate = Offset(i, Roll(i, 707, 11, attempt) - 5, Roll(i, 708, 11, attempt) - 5);
             if (!Terrain.Habitable(candidate) || Moisture[candidate] < 42 || NearTown(candidate, 3)) continue;
-            SetPopulation(i, people - 15);
-            Settle(candidate, 15);
+            SetPopulation(i, people - Migrants);
+            Settle(candidate, Migrants);
+            LastMigration = (Tick, i, candidate);
             return;
         }
     }

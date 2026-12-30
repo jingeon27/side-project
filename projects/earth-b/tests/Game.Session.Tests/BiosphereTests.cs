@@ -45,6 +45,25 @@ public sealed class BiosphereTests
     }
 
     [Fact]
+    public void MigrationLinksAnExistingCommunityToAnAutonomousSettlementOnlyForTheCurrentVisit()
+    {
+        var world = new Biosphere();
+        Assert.Null(world.LastMigration);
+        for (var i = 0; i < 128 && world.LastMigration == null; i++) world.Step();
+        Assert.NotNull(world.LastMigration);
+        var trip = world.LastMigration.Value;
+        Assert.Equal(world.Tick, trip.Tick);
+        Assert.NotEqual(trip.Origin, trip.Destination);
+        Assert.True(world.Town[trip.Origin] > 0);
+        Assert.True(world.Town[trip.Destination] > 0);
+        var copy = Load(Save(world));
+        Assert.Null(copy.LastMigration);
+        Assert.Equal(world.Residents[trip.Destination], copy.Residents[trip.Destination]);
+        Assert.True(copy.Apply(Blessing.Village, Cells.First(i => copy.CanApply(Blessing.Village, i))));
+        Assert.Null(copy.LastMigration);
+    }
+
+    [Fact]
     public void CommandsTargetHabitableGroundAndCanBeRepeatedOnTheSamePlanet()
     {
         var world = new Biosphere(97);
