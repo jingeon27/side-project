@@ -188,8 +188,8 @@ internal partial class DogHead : Node3D
         var across = 2 * u - 1;
         var up = 2 * v - 1;
         var aperture = Mathf.Sqrt(Mathf.Max(.0004f, 1 - across * across)) * (1 - .21f * across * across);
-        var x = side * (64 + 18.7f * across);
-        var y = 39 + 3.5f * across + up * aperture * 13.4f;
+        var x = side * (61 + 19.2f * across);
+        var y = 39 + 3.8f * across + up * aperture * 12.5f;
         var skin = FrontPoint(x, y);
         // The cornea faces partly sideways, so the eye remains visible in profile.
         var dome = (1 - up * up) * aperture * aperture;
@@ -216,15 +216,17 @@ internal partial class DogHead : Node3D
             float radius = length(p);
             float a = atan(p.y,p.x);
             float striae = .87+.08*sin(42.*a+radius*2.)+.05*sin(93.*a);
-            vec3 iris = mix(vec3(.072,.024,.009),vec3(.245,.091,.022),smoothstep(.51,.88,radius))*striae;
-            vec3 c = mix(vec3(.004,.002,.002),iris,smoothstep(.59,.64,radius));
+            vec3 iris = mix(vec3(.034,.013,.005),vec3(.123,.049,.018),smoothstep(.51,.88,radius))*striae;
+            vec3 c = mix(vec3(.004,.002,.002),iris,smoothstep(.65,.72,radius));
             c = mix(c,vec3(.018,.009,.007),smoothstep(.85,1.,radius));
             float lid = smoothstep(.0,.19,min(top-UV.y,UV.y-bottom)) * (1.-smoothstep(.83,1.,abs(UV.x)));
             ALBEDO = mix(vec3(.009,.005,.004),c*(1.-.39*UV.y),lid);
             vec2 shine = (p-vec2(-.24,.32))*vec2(.85,1.25);
-            EMISSION = vec3(.9,.94,1.) * (1.05*exp(-dot(shine,shine)*62.)) * lid;
-            SPECULAR = .41;
-            ROUGHNESS = mix(.4,.245,lid);
+            // Keep the skylight on the upper cornea. A hard sun streak can hide a pupil at game scale.
+            float sky = smoothstep(.15, .83, p.y) * (1. - smoothstep(.64, .98, radius));
+            EMISSION = (vec3(.052,.075,.105)*sky + vec3(.9,.94,1.) * exp(-dot(shine,shine)*44.)) * lid;
+            SPECULAR = .115;
+            ROUGHNESS = mix(.5,.365,lid);
         }
         """;
 
@@ -256,8 +258,8 @@ internal partial class DogHead : Node3D
     private static void LipsAndWhiskers(Surface surface, int side)
     {
         Vector3 Lip(float t) => SidePoint(side,
-            -23 - 15 * Mathf.SmoothStep(0, .44f, t) - 3.6f * Mathf.Sin(t * Mathf.Pi), 128 + 141 * t);
-        surface.Tube(32, Lip, t => .95f + 1.8f * Bell((t - .2f) / .32f), Liner);
+            -31 - 7 * Mathf.SmoothStep(0, .54f, t) - 2.8f * Mathf.Sin(t * Mathf.Pi), 142 + 127 * t);
+        surface.Tube(32, Lip, t => .93f + 1.25f * Bell((t - .2f) / .32f), Liner);
         var corner = Lip(1);
         surface.Tube(18, t => FrontPoint(corner.X * (1 - t), -38 - 3 * Mathf.Sin(t * Mathf.Pi)),
             t => 1.1f + .5f * t, Liner);

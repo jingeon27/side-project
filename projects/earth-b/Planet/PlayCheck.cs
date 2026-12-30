@@ -234,6 +234,8 @@ public partial class Earth
         {
             case 8:
                 Check(world.Population == 0 && world.Villages == 0, "pristine planet");
+                _Input(new InputEventKey { Keycode = Key.Key3, Pressed = true });
+                Check(game.Speed == 1, "ignore external input in isolated capture");
                 Tap(Key.J);
                 Check(metrics.Results(Intent.Origins, Failure.Invalid) == 1, "no phantom settlement");
                 AdvanceTo(88);
@@ -282,7 +284,7 @@ public partial class Earth
     {
         var camera = GetViewport().GetCamera3D();
         var site = new Vector3(-1.1f, meadow!.HeightAt(-1.1f, 6.9f), 6.9f);
-        _Input(new InputEventMouseButton
+        HandleInput(new InputEventMouseButton
         {
             ButtonIndex = MouseButton.Left,
             Position = camera.UnprojectPosition(site),
@@ -324,12 +326,12 @@ public partial class Earth
         if (!ok) throw new InvalidDataException($"Planet verification failed at {check}.");
     }
 
-    private void Tap(Key code) => _Input(new InputEventKey { Keycode = code, Pressed = true });
+    private void Tap(Key code) => HandleInput(new InputEventKey { Keycode = code, Pressed = true });
 
     private void Press(Vector2 point)
     {
-        _Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = point, Pressed = true });
-        _Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = point, Pressed = false });
+        HandleInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = point, Pressed = true });
+        HandleInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = point, Pressed = false });
     }
 
     private void Snap(string name)

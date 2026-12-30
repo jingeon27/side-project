@@ -393,6 +393,12 @@ public partial class Earth : Node3D
 
     public override void _Input(InputEvent ev)
     {
+        // A real key press must not change the clock or camera of an automated capture.
+        if (capture == null) HandleInput(ev);
+    }
+
+    private void HandleInput(InputEvent ev)
+    {
         if (closing) return;
         if (survey)
         {
@@ -515,7 +521,7 @@ public partial class Earth : Node3D
             if (Input.IsPhysicalKeyPressed(Key.D)) move.X++;
             if (Input.IsPhysicalKeyPressed(Key.A)) move.X--;
             hovered = meadow.Cell;
-            var walking = !survey && !game.ConfirmingRestart && !arrival.HasValue && !game.Tools && move.LengthSquared() > .01f;
+            var walking = capture == null && !survey && !game.ConfirmingRestart && !arrival.HasValue && !game.Tools && move.LengthSquared() > .01f;
             if (walking && !moving) metrics.Click(Intent.Move);
             if (!walking && moving) metrics.Complete(Intent.Move);
             moving = walking;
