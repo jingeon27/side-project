@@ -41,8 +41,12 @@ void fragment() {
     }
     if (biome == 4) grass_tint = vec3(.48,.285,.092)*(.75+.55*detail.r);
     if (biome == 5) grass_tint *= vec3(.65,.55,1.08);
-    if (biome == 0 || biome == 4) grass_tint = mix(grass_tint, micro*vec3(1.37,1.91,1.23),.52);
+    if (biome == 0 || biome == 4) grass_tint = mix(grass_tint, micro*vec3(1.28,1.68,1.12),.54);
     if (biome == 1 || biome == 5) grass_tint = mix(grass_tint, micro*vec3(1.17,1.18,1.05),.67);
+    if (biome == 0 || biome == 1 || biome == 5) {
+        float flecks = texture(grass,p*.071+micro.gb*.028).g;
+        grass_tint *= vec3(.61,.68,.66) * (.84 + .22*mixin + .24*flecks);
+    }
     vec3 base = mix(grass_tint,dirt*(.72+.69*micro.r),path);
     base = mix(base,dirt*vec3(1.38,1.6,1.8),1.-smoothstep(.45,1.35,pos.y+detail.r*.6));
     float cliffs = smoothstep(.13,.46,hill+rock.r*.21);

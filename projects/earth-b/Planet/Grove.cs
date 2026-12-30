@@ -1,4 +1,5 @@
 using Godot;
+using EarthB.Session;
 using static EarthB.Planet.Landscape;
 
 namespace EarthB.Planet;
@@ -11,7 +12,7 @@ internal sealed class Grove(Node3D root, Landscape surface)
     private readonly List<MultiMesh> thickets = new();
     private readonly List<Transform3D> pines = new();
     private int permanent, previous = -1;
-    private MultiMesh? laneGrass;
+    private MultiMesh? laneGrass, campGrass, fieldGrass;
     private ShaderMaterial? wild;
     private float R(float min, float max) => min + (max - min) * dice.NextSingle();
     private static Vector3 Radial(float angle) => new(Mathf.Cos(angle), 0, Mathf.Sin(angle));
@@ -28,9 +29,11 @@ internal sealed class Grove(Node3D root, Landscape surface)
         return batch;
     }
 
-    public void Settle(bool present)
+    public void Settle(Settlement stage)
     {
-        if (laneGrass != null) laneGrass.VisibleInstanceCount = present ? 0 : -1;
+        if (campGrass != null) campGrass.VisibleInstanceCount = stage >= Settlement.Camp ? 0 : -1;
+        if (laneGrass != null) laneGrass.VisibleInstanceCount = stage >= Settlement.Farming ? 0 : -1;
+        if (fieldGrass != null) fieldGrass.VisibleInstanceCount = stage == Settlement.Farming ? 0 : -1;
     }
 
     public void Grow(int forest)
@@ -71,6 +74,8 @@ internal sealed class Grove(Node3D root, Landscape surface)
         var rocks = new List<Transform3D>();
         var tufts = new List<Transform3D>();
         var clearing = new List<Transform3D>();
+        var hearth = new List<Transform3D>();
+        var barley = new List<Transform3D>();
         var blooms = new List<Transform3D>[] { new(), new(), new() };
         var density = habitat switch { Biome.Desert => 4500, Biome.Alpine => 9000, Biome.Boreal => 30000, _ => 65000 };
         for (var i = 0; i < density; i++)
@@ -80,12 +85,13 @@ internal sealed class Grove(Node3D root, Landscape surface)
             var height = surface.Height(x, z);
             if (height < 1.07f) continue;
             var lane = RoadDistance(x, z) < R(.9f, 1.44f) || Clearing(x, z) < 10f;
-            if (lane && surface.Settled && i % 3 != 0) continue;
+            var fire = new Vector2(x - 5.3f, z + 4.6f).LengthSquared() < 3.15f ||
+                new Vector2(x - 1.95f, z + 7.8f).LengthSquared() < 3.9f;
+            var field = x is > 9.8f and < 14.5f && z is > -5.6f and < -1.7f;
             var at = new Vector3(x, height - .05f, z);
             var scale = R(.38f, 1.22f);
-            var lowGrass = surface.Settled
-                ? Mathf.SmoothStep(.75f, 3.09f, new Vector2(x + 1.1f, z - 7.1f).Length() + .25f * Mathf.Sin(z * 4 + x * 1.9f))
-                : 1;
+            var lowGrass = Mathf.SmoothStep(.61f, 2.82f,
+                new Vector2(x + .54f, z - 6.83f).Length() + .31f * Mathf.Sin(z * 4 + x * 1.9f));
             var blade = R(.51f, 1.22f) * Mathf.Lerp(.22f, 1, lowGrass);
             if (habitat == Biome.Alpine)
             {
@@ -94,13 +100,15 @@ internal sealed class Grove(Node3D root, Landscape surface)
             }
             if (habitat == Biome.Savanna) blade *= 1.24f;
             if (habitat == Biome.Desert && height > 1.95f && i % 7 != 0) continue;
-            (lane ? clearing : tufts).Add(new Transform3D(new Basis(Vector3.Up, R(0, 6.28f)).Scaled(new Vector3(scale, blade, scale)), at));
-            if (!lane && habitat is not (Biome.Desert or Biome.Alpine or Biome.Savanna) && lowGrass > .55f && i % 8 == 0 && Mathf.Sin(.9f * x + .36f * z) + Mathf.Sin(z * 1.86f) > .49f)
+            (fire ? hearth : field ? barley : lane ? clearing : tufts).Add(new Transform3D(new Basis(Vector3.Up, R(0, 6.28f)).Scaled(new Vector3(scale, blade, scale)), at));
+            if (!fire && !field && !lane && habitat is not (Biome.Desert or Biome.Alpine or Biome.Savanna) && lowGrass > .55f && i % 8 == 0 && Mathf.Sin(.9f * x + .36f * z) + Mathf.Sin(z * 1.86f) > .49f)
                 blooms[dice.Next(3)].Add(new Transform3D(new Basis(Vector3.Up, x).Scaled(Vector3.One * R(.53f, 1.28f)), at));
         }
         var tuft = GrassMesh();
         Batch(tuft, tufts, false);
         if (clearing.Count > 0) laneGrass = Batch(tuft, clearing, false);
+        if (hearth.Count > 0) campGrass = Batch(tuft, hearth, false);
+        if (barley.Count > 0) fieldGrass = Batch(tuft, barley, false);
         for (var i = 0; i < 3; i++) if (blooms[i].Count > 0) Batch(Flowers(i), blooms[i], false);
 
         void Tree(float x, float z, float size)
@@ -167,13 +175,24 @@ internal sealed class Grove(Node3D root, Landscape surface)
         {
             var axis = Radial(n * 2.4f);
             var start = axis * R(.01f, .22f);
-            var width = axis.Cross(Vector3.Up) * R(.008f, .023f);
-            var end = start + Vector3.Up * R(.22f, .55f) + axis * R(.13f, .32f);
+            var width = axis.Cross(Vector3.Up) * R(.005f, .0145f);
+            var height = R(.19f, .48f);
+            var reach = R(.11f, .31f);
+            var end = start + Vector3.Up * height + axis * reach;
+            var bend = start + Vector3.Up * (height * .69f) + axis * (reach * .29f);
             tool.SetColor(new Color(R(.61f, 1), R(.74f, 1), R(.48f, 1)));
-            tool.SetNormal(Vector3.Up);
+            tool.SetNormal((Vector3.Up - axis * .53f).Normalized());
             tool.SetUV(Vector2.Zero); tool.AddVertex(start - width);
             tool.SetUV(Vector2.Right); tool.AddVertex(start + width);
-            tool.SetUV(Vector2.Down); tool.AddVertex(end);
+            tool.SetNormal((Vector3.Up - axis * .29f).Normalized());
+            tool.SetUV(new Vector2(.19f, .59f)); tool.AddVertex(bend - width * .62f);
+            tool.SetUV(new Vector2(.81f, .59f)); tool.AddVertex(bend + width * .62f);
+            tool.SetNormal(Vector3.Up);
+            tool.SetUV(new Vector2(.5f, 1)); tool.AddVertex(end);
+            var first = n * 5;
+            tool.AddIndex(first); tool.AddIndex(first + 1); tool.AddIndex(first + 2);
+            tool.AddIndex(first + 2); tool.AddIndex(first + 1); tool.AddIndex(first + 3);
+            tool.AddIndex(first + 2); tool.AddIndex(first + 3); tool.AddIndex(first + 4);
         }
         return tool.Commit();
     }

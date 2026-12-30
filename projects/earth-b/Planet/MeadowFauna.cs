@@ -22,6 +22,7 @@ internal partial class MeadowFauna : Node3D
     private float rain, accumulated, clock, route, phase, yaw, headYaw, headPitch;
 
     internal Vector3? DogPosition => dog?.GlobalPosition;
+    internal float DogHeading => yaw;
 
     public void Weather(float rain) => this.rain = Mathf.Clamp(rain, 0, 1);
 
