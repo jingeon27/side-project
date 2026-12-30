@@ -17,6 +17,14 @@
 | [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02)   | 길과 물가의 색상            |
 | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01)             | 전나무 가지의 색상과 투명도 |
 
+추가한 지표 재질은 각 지역에 맞게 색상과 OpenGL 법선 지도를 함께 쓴다. 초원과 사바나에는 [Grass Path 2](https://polyhaven.com/a/grass_path_2), 우림과 북방 숲에는 [Forest Ground 04](https://polyhaven.com/a/forest_ground_04), 사막에는 [Sand 02](https://polyhaven.com/a/sand_02), 설원에는 [Snow 03](https://polyhaven.com/a/snow_03)을 적용했다. 각 파일은 Poly Haven이 제공하는 CC0 원본 1K JPG다.
+
 [원본 파일의 SHA-256](atlas.sha256)은 프로젝트 폴더에서 `shasum -a 256 -c docs/atlas.sha256`으로 확인한다. Unity는 준비 명령을 실행할 때 이 중 지표 영상과 풀밭·바위 색상 지도를 복사한다.
+
+## 기후와 현장 연출
+
+위도, 고도와 대략적인 기후대에 따라 6개 환경을 표현한다. 자동 탐방은 사람이 살 수 있는 지역 중 한반도, 아마존, 사하라, 히말라야 주변 고지대, 동아프리카와 시베리아의 기준 좌표에 가장 가까운 해당 유형을 고른다. 실제 생태 분포나 기상 관측을 복원한 자료는 아니다. 지구에서 한 칸에 해당하는 영역을 지상에서는 걸어서 관찰할 수 있는 크기로 재구성한다. 하늘의 조명은 시뮬레이션 속 하루가 2초인 점을 고려해 240초 주기로 밝아지고 어두워진다. 카메라는 게임 시간과 독립적으로 이동한다.
+
+지상에서는 선택한 환경과 강수량에 따라 초원, 우림, 바람, 빗소리를 섞는다. 배경음악과 대사는 없다. Sound로 이 프로젝트를 위해 만든 자연 환경음 4개 구간에서 시작과 끝의 여유분을 잘라내고, 순환 경계를 1.25초 동안 교차해 Ogg Vorbis로 인코딩했다. 소리를 끄거나 지구 시점으로 나가면 재생 채널이 순차적으로 멈춘다.
 
 데스크톱 렌더러는 [Godot Engine](https://godotengine.org/license/)을, 별도 역사 기록 창은 [Avalonia](https://github.com/AvaloniaUI/Avalonia)를 사용한다. 관련 라이선스 고지는 [licenses](licenses)에 있다.
