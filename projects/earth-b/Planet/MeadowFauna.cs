@@ -8,7 +8,7 @@ namespace EarthB.Planet;
 internal partial class MeadowFauna : Node3D
 {
     private const int Tail = 5, Limbs = 9, Bones = Limbs + 4 * 4;
-    private const float Stride = .60f, HeadSize = 1.15f;
+    private const float Stride = .60f, HeadSize = 1.20f;
     private static readonly Vector3 Withers = new(0, .508f, .235f), Poll = new(0, .697f, .425f);
     private static readonly Vector3 TailRoot = new(0, .562f, -.306f);
     private Func<float, float, float> elevation = null!;
@@ -36,7 +36,7 @@ internal partial class MeadowFauna : Node3D
         birds.Build(ground, seed);
         if (!dog) return;
 
-        var rig = new Skeleton3D { Name = "Retriever" };
+        var rig = new Skeleton3D { Name = "Village dog" };
         this.dog = rig;
         AddChild(rig);
         var skin = new Skin();
@@ -116,8 +116,10 @@ internal partial class MeadowFauna : Node3D
         for (var i = 0; i < 4; i++)
         {
             var wave = Mathf.Sin(5.4f * clock + 1.7f * Mathf.Sin(clock * .47f) - .29f * i);
-            var rotation = Basis.FromEuler(new Vector3(-.21f + .26f * alert + .07f * wave,
-                wave * (.23f + .068f * i) * (.72f + .4f * alert), 0));
+            // A raised sickle tail. The plumed tip trails the base when wagging and drops during a sniff.
+            var wag = wave * (.18f + .058f * i) * (.44f + .7f * alert);
+            var rotation = Basis.FromEuler(new Vector3(-.22f * walk - .46f * sniff + .042f * wave,
+                .5f * wag, wag - .12f));
             rig.SetBonePose(Tail + i, Pivot(TailRoot, hips * TailRoot, rotation));
             Leg(rig, i, i < 2 ? chest : hips, walk);
         }
@@ -277,7 +279,7 @@ internal partial class MeadowFauna : Node3D
         public ArrayMesh Build()
         {
             mesh.Begin(Mesh.PrimitiveType.Triangles);
-            mesh.SetMaterial(DogCoat.Fur("ffffff", .018f));
+            mesh.SetMaterial(DogCoat.Fur("ffffff", .015f));
             // Deep brisket behind the front paws, rising flank, then a muscular croup.
             Loft(36, 0, 0, 0, Vector3.Up, (p, s) =>
             {
@@ -300,13 +302,14 @@ internal partial class MeadowFauna : Node3D
                 new(678, 409, 129, 127, 3.53f), new(706, 439, 118, 110, 3.9f),
                 new(724, 474, 103, 89, 4), new(726, 501, 61, 57, 4));
 
-            // The tail has a narrow upper ridge and a longer pale fringe underneath.
-            Loft(24, Tail, 0, 0, Vector3.Zero,
-                (p, s) => Back.Lerp(Feather, Mathf.SmoothStep(-.77f, .85f, s))
-                    .Lerp(Bib, Mathf.Max(Mathf.SmoothStep(.27f, .99f, s), Mathf.SmoothStep(.671f, .831f, -p.Z))),
-                new(545, -273, 36, 33, 0), new(563, -339, 49, 54, 0), new(553, -415, 47, 61, .47f),
-                new(526, -505, 45, 71, 1.04f), new(519, -593, 41, 75, 1.57f), new(534, -675, 38, 70, 2.13f),
-                new(565, -745, 32, 54, 2.54f), new(605, -799, 21, 36, 2.86f), new(654, -834, .5f, .5f, 3));
+            // The pale fringe follows the outside of the curl, continuing from the back of the thigh.
+            Loft(28, Tail, 0, 0, Vector3.Zero,
+                (p, s) => Back.Lerp(Feather, Mathf.SmoothStep(-.63f, .66f, s))
+                    .Lerp(Bib, Mathf.Max(Mathf.SmoothStep(.06f, .79f, s), Mathf.SmoothStep(.427f, .62f, p.Y + p.Z))),
+                new(536, -269, 33, 31, 0), new(567, -340, 40, 40, .07f), new(603, -398, 44, 49, .38f),
+                new(658, -440, 47, 54, .74f), new(727, -447, 51, 61, 1.1f), new(787, -412, 53, 64, 1.48f),
+                new(819, -351, 53, 65, 1.84f), new(816, -283, 48, 59, 2.23f), new(787, -226, 36, 47, 2.51f),
+                new(747, -189, 22, 30, 2.8f), new(715, -174, .5f, .5f, 3));
             for (var i = 0; i < 4; i++) Limb(i);
             var result = mesh.Commit();
             mesh.Dispose();

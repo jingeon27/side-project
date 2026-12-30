@@ -80,8 +80,8 @@ internal partial class DogHead : Node3D
     private static readonly Vector4[] Sections =
     {
         new(.5f, 24, 23, 22), new(64, 91, 21, -45), new(90, 116, 20, -67),
-        new(104, 128, 21, -79), new(110, 133, 19, -85), new(113, 132, 17, -87),
-        new(115, 129, 14, -87), new(113, 123, 12, -85), new(108, 112, 10, -82),
+        new(106, 128, 21, -81), new(116, 135, 19, -90), new(121, 135, 17, -94),
+        new(123, 131, 14, -94), new(120, 124, 12, -90), new(111, 113, 10, -84),
         new(98, 99, 8, -78), new(84, 77, 4, -76), new(68, 50, -4, -73),
         new(62, 29, -10, -73), new(58, 21, -13, -71), new(56, 18, -16, -70),
         new(54, 16, -17, -68), new(50, 15, -18, -64), new(38, 13, -16, -54),
@@ -147,12 +147,15 @@ internal partial class DogHead : Node3D
         var lateral = Mathf.Abs(x);
         var baseCoat = Nape.Lerp(Golden, Mathf.SmoothStep(10, 93, z))
             .Lerp(Tan, 1 - Mathf.SmoothStep(2, 88, y));
-        var jaw = 1 - Mathf.SmoothStep(-52, 1, y + 8 * Bell((z - 131) / 43));
-        var mask = Mathf.SmoothStep(162, 225, z) * (1 - Mathf.SmoothStep(-12, 18, y));
+        // The cream cheek sweeps back from the muzzle under the darker eye mask.
+        var cheekEdge = 24 * Bell((lateral - 99) / 36) * Bell((z - 92) / 81);
+        var jaw = 1 - Mathf.SmoothStep(-27, 8, y - cheekEdge);
+        var mask = Mathf.SmoothStep(138, 201, z) * (1 - Mathf.SmoothStep(-8, 17, y));
         var color = baseCoat.Lerp(Cream, Mathf.Max(jaw, mask));
         var eyeArea = Bell((lateral - 64) / 29) * Bell((z - 144) / 43);
         color = color.Lerp(Sable, .89f * eyeArea * Bell((y - 39) / 21));
-        color = color.Lerp(Biscuit, .89f * eyeArea * Bell((y - 65) / 12));
+        var brow = Bell((lateral - 55) / 16) * Bell((y - 68 + (lateral - 55) * .21f) / 11);
+        color = color.Lerp(Cream, .93f * brow * Bell((z - 142) / 44));
         color = color.Lerp(Cream, .68f * Bell((lateral - 74) / 29) * Bell((y - 12) / 14) * Bell((z - 151) / 25));
         color = color.Lerp(Biscuit, .57f * Bell(x / 19) * Bell((y - 64) / 44) * Bell((z - 146) / 47));
         color = color.Lerp(Sable, .43f * Mathf.SmoothStep(245, 289, z) * Mathf.SmoothStep(-31, 0, y));
@@ -165,10 +168,10 @@ internal partial class DogHead : Node3D
         var rim = Mathf.Sin(u * Mathf.Tau);
         var facing = Mathf.Cos(u * Mathf.Tau);
         var taper = Mathf.Pow(1 - v, .58f) * (1 + .23f * Mathf.Sin(v * Mathf.Pi));
-        var width = 44 * taper + .18f;
+        var width = 47 * taper + .18f;
         var bend = v * v * v * v;
-        var x = 33 * v + 13 * Mathf.Sin(v * Mathf.Pi) + rim * width;
-        var y = 161 * v - 30 * bend - 10 * rim * taper;
+        var x = 26 * v + 10 * Mathf.Sin(v * Mathf.Pi) + rim * width;
+        var y = 168 * v - 27 * bend - 10 * rim * taper;
         var bowl = facing > 0 ? 6 * facing + 19 * rim * rim * Mathf.Sqrt(facing) : 22 * facing;
         var z = -19 * v + 51 * bend + (.44f + .56f * taper) * bowl * (1 - bend) - rim * width * .28f;
         var inner = Mathf.SmoothStep(.25f, .86f, facing) * Mathf.SmoothStep(.055f, .28f, v)
@@ -185,8 +188,8 @@ internal partial class DogHead : Node3D
         var across = 2 * u - 1;
         var up = 2 * v - 1;
         var aperture = Mathf.Sqrt(Mathf.Max(.0004f, 1 - across * across)) * (1 - .21f * across * across);
-        var x = side * (64 + 17.3f * across);
-        var y = 39 + 2.5f * across + up * aperture * 12.8f;
+        var x = side * (64 + 18.7f * across);
+        var y = 39 + 3.5f * across + up * aperture * 13.4f;
         var skin = FrontPoint(x, y);
         // The cornea faces partly sideways, so the eye remains visible in profile.
         var dome = (1 - up * up) * aperture * aperture;
