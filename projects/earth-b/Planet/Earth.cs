@@ -15,6 +15,7 @@ public partial class Earth : Node3D
     private readonly ConfigFile preferences = new();
     private string settingsFile = "";
     private Meadow? meadow, previousTerrain;
+    private (int Cell, Intent Intent, ulong ReadyFrame)? arrival;
     private bool moving, closing;
     private int hovered = -1;
     private double elapsed;
@@ -77,39 +78,67 @@ public partial class Earth : Node3D
         metrics.Click(intent);
         game.Cancel();
         if (moving) { metrics.Complete(Intent.Move); moving = false; }
-        if (leaving) ReturnToOrbit();
+        if (leaving)
+        {
+            ReturnToOrbit();
+            FinishTravel(intent);
+            return;
+        }
+        var chosen = destination ?? (orbit.Selected < 0 ? Home : orbit.Selected);
+        if (!game.World.Terrain.Habitable(chosen))
+        {
+            Say(T("생활 가능한 육지를 고르세요. Esc로 선택을 지울 수 있습니다.", "Choose habitable land. Esc clears the selection."));
+            metrics.Complete(intent, Failure.Invalid);
+            return;
+        }
+        // Reopening a cached terrain needs no loading state. For a first visit, present the
+        // destination before the graphics driver prepares its pipelines on the main thread.
+        if ((meadow ?? previousTerrain)?.Cell == chosen || survey)
+        {
+            EnterTerrain(chosen, intent);
+            return;
+        }
+        arrival = (chosen, intent, Engine.GetProcessFrames() + 3);
+        hud.Arriving(Ecoregions.Name(Ecoregions.At(game.World, chosen), english));
+    }
+
+    private void EnterTerrain(int chosen, Intent intent)
+    {
+        orbit.Select(Orbit.CellNormal(chosen));
+        orbit.CenterOn(orbit.Focus);
+        orbit.Visible = false;
+        var existing = meadow ?? previousTerrain;
+        previousTerrain = null;
+        if (existing?.Cell == chosen)
+        {
+            meadow = existing;
+            meadow.Visible = true;
+            meadow.ProcessMode = ProcessModeEnum.Inherit;
+            meadow.Activate();
+        }
         else
         {
-            var chosen = destination ?? (orbit.Selected < 0 ? Home : orbit.Selected);
-            if (!game.World.Terrain.Habitable(chosen))
-            {
-                Say(T("생활 가능한 육지를 고르세요. Esc로 선택을 지울 수 있습니다.", "Choose habitable land. Esc clears the selection."));
-                metrics.Complete(intent, Failure.Invalid);
-                return;
-            }
-            orbit.Select(Orbit.CellNormal(chosen));
-            orbit.CenterOn(orbit.Focus);
-            orbit.Visible = false;
-            var existing = meadow ?? previousTerrain;
-            previousTerrain = null;
-            if (existing?.Cell == chosen)
-            {
-                meadow = existing;
-                meadow.Visible = true;
-                meadow.ProcessMode = ProcessModeEnum.Inherit;
-                meadow.Activate();
-            }
-            else
-            {
-                existing?.QueueFree();
-                meadow = new Meadow();
-                AddChild(meadow);
-                meadow.Build(game.World, chosen);
-            }
+            existing?.QueueFree();
+            meadow = new Meadow();
+            AddChild(meadow);
+            meadow.Build(game.World, chosen);
         }
+        FinishTravel(intent);
+    }
+
+    private void FinishTravel(Intent intent)
+    {
         guideUntil = clock + 7;
         cameraUntil = clock + 8;
         metrics.Complete(intent);
+    }
+
+    private void CancelArrival()
+    {
+        if (arrival is not { } trip) return;
+        arrival = null;
+        hud.Arriving(null);
+        metrics.Complete(trip.Intent, Failure.Cancelled);
     }
 
     private void VisitMigration()
@@ -291,6 +320,17 @@ public partial class Earth : Node3D
             if (ev is InputEventKey { Pressed: true, Keycode: Key.Escape }) CloseGame();
             return;
         }
+        if (arrival.HasValue)
+        {
+            if (ev is InputEventKey { Pressed: true, Keycode: Key.Escape } or
+                InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right })
+            {
+                metrics.Click(Intent.Cancel);
+                CancelArrival();
+                metrics.Complete(Intent.Cancel);
+            }
+            return;
+        }
         if (ev is InputEventKey { Pressed: true, Echo: false } key)
         {
             if (!key.AltPressed && !key.CtrlPressed && !key.MetaPressed) Command(key.PhysicalKeycode == Key.None ? key.Keycode : key.PhysicalKeycode);
@@ -361,6 +401,12 @@ public partial class Earth : Node3D
         if (closing) return;
         var dt = capture == null ? delta : 1.0 / 60;
         clock += dt;
+        if (arrival is { } trip && Engine.GetProcessFrames() >= trip.ReadyFrame)
+        {
+            arrival = null;
+            hud.Arriving(null);
+            EnterTerrain(trip.Cell, trip.Intent);
+        }
         if (survey) Tour(clock, dt);
         if (!game.Paused) elapsed += Math.Min(.25, dt);
         game.Advance(dt);
@@ -380,7 +426,7 @@ public partial class Earth : Node3D
             if (Input.IsPhysicalKeyPressed(Key.D)) move.X++;
             if (Input.IsPhysicalKeyPressed(Key.A)) move.X--;
             hovered = meadow.Cell;
-            var walking = !survey && !game.Tools && move.LengthSquared() > .01f;
+            var walking = !survey && !arrival.HasValue && !game.Tools && move.LengthSquared() > .01f;
             if (walking && !moving) metrics.Click(Intent.Move);
             if (!walking && moving) metrics.Complete(Intent.Move);
             moving = walking;
@@ -416,6 +462,7 @@ public partial class Earth : Node3D
     {
         if (closing) return;
         closing = true;
+        CancelArrival();
         game?.Flush();
         sounds?.Stop();
         // Let the mixer release the last Ogg buffers before the engine tears down its audio thread.

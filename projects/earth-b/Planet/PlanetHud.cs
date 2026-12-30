@@ -16,6 +16,14 @@ internal partial class PlanetHud : Control
     private bool english, ground, clouds, instructions, muted, following;
     private int selected, target;
     private string notice = "";
+    private string? arriving;
+
+    public void Arriving(string? place)
+    {
+        arriving = place;
+        QueueRedraw();
+    }
+
     private Key hover;
     private int announcedAt;
     private double bannerUntil, nextAnnouncement;
@@ -210,6 +218,13 @@ internal partial class PlanetHud : Control
         actions.Clear();
         var w = Size.X;
         var h = Size.Y;
+        if (arriving != null)
+        {
+            DrawRect(new Rect2(Vector2.Zero, Size), new Color("020e1a68"));
+            Text(0, h - 86, arriving, 26, Paper, true, w);
+            Text(0, h - 49, T("지형과 식생을 불러오는 중", "Preparing terrain and vegetation"), 16, Paper, false, w);
+            return;
+        }
         if (ground)
         {
             for (var i = 0; i < 44; i++)

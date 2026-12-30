@@ -11,7 +11,7 @@ public enum Intent
     Toolkit, Orbit, Rotate, Zoom, Clouds, Rain, Forest, Village, History, Planet, Inspect, Fullscreen, Power, Explore, Move, Approach, Companion, Migration
 }
 
-public enum Failure { None, Invalid, Storage, Corrupt, Unsupported }
+public enum Failure { None, Invalid, Storage, Corrupt, Unsupported, Cancelled }
 
 // Closed Amplitude catalogue. The local builds have no network sender or persistent device identity.
 public readonly struct Metric

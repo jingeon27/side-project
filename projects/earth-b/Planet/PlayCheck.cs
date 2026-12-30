@@ -58,9 +58,9 @@ public partial class Earth
                     Snap("tools");
                     Check(game.Tools, "toolkit opened");
                     Press(new Vector2(hud.Size.X - 250, (hud.Size.Y - 810) * .5f + 528));
-                    firstVisit = meadow;
                     break;
                 case 25:
+                    firstVisit = meadow;
                     Check(meadow?.Cell == Home && game.World.Tick > 0, "living ground");
                     Snap("meadow");
                     Check(sounds.Playing, "field audio");
@@ -158,6 +158,16 @@ public partial class Earth
                     Check(orbit.Center.DistanceTo(orbit.Focus) < .001f, "end of flight");
                     Snap("migration");
                     Tap(Key.G);
+                    Check(arrival != null, "pending terrain");
+                    Tap(Key.Escape);
+                    Check(meadow == null && arrival == null && metrics.Results(Intent.View, Failure.Cancelled) == 1,
+                        "cancel before terrain build");
+                    Tap(Key.G);
+                    break;
+                case 413:
+                    Snap("arrival");
+                    break;
+                case 420:
                     Check(meadow?.Cell == game.World.LastMigration!.Value.Destination, "enter new village");
                     GD.Print("EARTH B PASS: globe, 8192 cells, tools, growth, ground, rain, forest, village, restore, six biomes, approach, companion, audio, migration.");
                     CloseGame();
