@@ -201,7 +201,9 @@ public sealed class BiosphereTests
     {
         var dry = new Biosphere();
         var wet = new Biosphere();
-        var site = Cells.Where(i => dry.CanApply(Blessing.Village, i)).OrderBy(i => dry.Terrain.Fertility(i)).First();
+        // Select a hot, dry site. A freezing camp now receives snow instead of liquid water.
+        var site = Cells.Where(i => dry.CanApply(Blessing.Village, i) && dry.WeatherAt(i).Temperature > 24)
+            .OrderBy(i => dry.Terrain.Fertility(i)).First();
         foreach (var world in new[] { dry, wet })
         {
             Assert.True(world.Apply(Blessing.Village, site));
@@ -211,6 +213,7 @@ public sealed class BiosphereTests
         Advance(dry, 6 * Biosphere.TicksPerDay);
         for (var day = 0; day < 6; day++)
         {
+            Assert.True(wet.WeatherAt(site).Temperature > 0);
             Assert.True(wet.Apply(Blessing.Rain, site));
             Advance(wet, Biosphere.TicksPerDay);
         }

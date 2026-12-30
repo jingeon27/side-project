@@ -66,7 +66,9 @@ public sealed partial class Biosphere
 
     private int Food(int site)
     {
-        var total = Moisture[site] + Terrain.Fertility(site) + Forest[site] / 3;
+        // Rivers and lakes offer the band a reliable drinking and fishing site.
+        var total = Moisture[site] + Terrain.Fertility(site) + Forest[site] / 3 +
+            (int)(22 * Hydrography.Freshwater(site));
         for (var d = 0; d < 8; d++)
         {
             var neighbor = Neighbor(site, d);

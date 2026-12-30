@@ -13,7 +13,7 @@ public sealed partial class Biosphere
     public const int Width = 128, Height = 64;
     public const int TicksPerDay = 8;
     public const int Migrants = 15;
-    private const int Count = Width * Height, Version = 2, RainLength = 16;
+    private const int Count = Width * Height, Version = 3, RainLength = 16;
     private readonly int[] land;
     private readonly bool[] coast = new bool[Count];
     private readonly bool[] woodland = new bool[Count];
@@ -51,6 +51,7 @@ public sealed partial class Biosphere
             Moisture[i] = (byte)(12 + Terrain.Fertility(i) * 3 / 5 + (coast[i] ? 12 : 0));
             if (Roll(i, 700, 1000) < Terrain.Fertility(i) - 30) Grove(i, planted: false);
         }
+        if (initialize) InitializeSnow();
     }
 
     private int Roll(int cell, int stream, int limit, int index = 0) =>
@@ -92,16 +93,16 @@ public sealed partial class Biosphere
         if (!CanApply(power, cell)) return false;
         switch (power)
         {
-            case Blessing.Rain: Rain(cell, true); break;
+            case Blessing.Rain: Rain(cell); break;
             case Blessing.Forest: Grove(cell, planted: true); break;
             case Blessing.Village: Guide(cell); break;
         }
         return true;
     }
 
-    private void Rain(int cell, bool player)
+    private void Rain(int cell)
     {
-        var until = Tick + (player ? RainLength : 10);
+        var until = Tick + RainLength;
         for (var y = -3; y <= 3; y++)
         for (var x = -3; x <= 3; x++)
         {
@@ -109,8 +110,9 @@ public sealed partial class Biosphere
             var i = Offset(cell, x, y);
             if (!Terrain.Habitable(i)) continue;
             RainUntil[i] = Math.Max(RainUntil[i], until);
-            if (player) BlessedUntil[i] = until;
-            Moisture[i] = (byte)Math.Max(80, (int)Moisture[i]);
+            BlessedUntil[i] = until;
+            if (WeatherAt(i).Temperature > 0)
+                Moisture[i] = (byte)Math.Max(80, (int)Moisture[i]);
         }
     }
 
@@ -168,7 +170,9 @@ public sealed partial class Biosphere
         if (Tick >= int.MaxValue - RainLength) throw new InvalidOperationException("Planet clock exhausted.");
         Tick++;
         if (land.Length == 0) return;
-        if (Tick % TicksPerDay == 1) Rain(land[Roll(0, 704, land.Length)], false);
+        // High mountains and ice sheets collect snow even outside habitable latitudes.
+        for (var i = Tick % 4; i < Count; i += 4)
+            if (Terrain.HeightAt(i) > 0 && !Terrain.Habitable(i)) MeltOrAccumulate(i, WeatherAt(i));
         // Stagger the soil updates over one second and the settlement updates over one day.
         for (var n = Tick % 4; n < land.Length; n += 4) GrowSoil(land[n]);
         if (Tick % TicksPerDay == 0 && Villages == 0) Dawn();
@@ -185,16 +189,17 @@ public sealed partial class Biosphere
         var fertility = Terrain.Fertility(i);
         var target = 8 + fertility * 3 / 5 + (coast[i] ? 12 : 0) + Forest[i] / 10 + season;
         target = Math.Min(target, fertility + 20);
-        if (RainUntil[i] > Tick) target = 100;
-        var water = Moisture[i] + Math.Clamp(target - Moisture[i], -3, 3);
-        Moisture[i] = (byte)Math.Clamp(water, 0, 100);
+        var weather = WeatherAt(i);
+        var water = SoilWater(i, target, weather);
+        Moisture[i] = (byte)water;
         if (Town[i] != 0) return;
         if (Farms[i])
         {
-            if (water < 18 || !NearTown(i, 1)) Farms[i] = false;
+            if ((water < 18 && snow[i] == 0) || !NearTown(i, 1)) Farms[i] = false;
             return;
         }
 
+        if (snow[i] > 20) return;
         if (Forest[i] > 0)
         {
             if (water < 32) SetForest(i, Math.Max(0, Forest[i] - 7));
@@ -224,13 +229,14 @@ public sealed partial class Biosphere
             if (Farms[j])
             {
                 fields++;
-                supply += Terrain.Fertility(j) * Moisture[j] / 140;
+                // Overwintering fields feed fewer people until the thaw.
+                supply += Terrain.Fertility(j) * Moisture[j] / (140 + snow[j]);
                 continue;
             }
             if (Town[j] > 0 || !Terrain.Habitable(j)) continue;
             if (Forest[j] >= 35) supply += 5;
-            var score = Terrain.Fertility(j) + Moisture[j] - Forest[j] / 3;
-            if (Moisture[j] < 32 || score <= bestScore) continue;
+            var score = Terrain.Fertility(j) + Moisture[j] - Forest[j] / 3 - snow[j];
+            if (Moisture[j] < 32 || snow[j] > 35 || score <= bestScore) continue;
             bestScore = score;
             best = j;
         }
@@ -243,12 +249,15 @@ public sealed partial class Biosphere
         var people = Residents[i] + Math.Clamp((capacity - Residents[i]) / 6, -6, 9);
         SetPopulation(i, people < 6 ? 0 : people);
 
-        // Food-rich towns send families to nearby open land. Migration conserves population.
-        if (people < 85 || fields < 2 || capacity < people || CultureAt(i) != Settlement.Village || Roll(i, 706, 18) != 0) return;
+        // A mild crop shortage may send families looking for land. A town in a severe
+        // famine cannot equip a party or support the people who would stay behind.
+        if (people < 85 || fields < 2 || capacity < people - Migrants ||
+            CultureAt(i) != Settlement.Village || Roll(i, 706, 18) != 0) return;
         for (var attempt = 0; attempt < 12; attempt++)
         {
             var candidate = Offset(i, Roll(i, 707, 11, attempt) - 5, Roll(i, 708, 11, attempt) - 5);
-            if (!Terrain.Habitable(candidate) || Moisture[candidate] < 42 || NearTown(candidate, 3)) continue;
+            if (!Terrain.Habitable(candidate) || Moisture[candidate] < 42 || snow[candidate] > 25 ||
+                NearTown(candidate, 3)) continue;
             SetPopulation(i, people - Migrants);
             Settle(candidate, Migrants);
             LastMigration = (Tick, i, candidate);
@@ -272,6 +281,8 @@ public sealed partial class Biosphere
             writer.Write(Farms[i]);
         }
         WriteOrigins(writer);
+        for (var i = 0; i < Count; ++i)
+            if (Terrain.HeightAt(i) > 0) writer.Write(snow[i]);
     }
 
     // Live observers share the last migration while disk saves keep announcements session-local.
@@ -301,7 +312,7 @@ public sealed partial class Biosphere
     public static Biosphere Read(BinaryReader reader)
     {
         var version = reader.ReadInt32();
-        if (version is not (1 or Version)) throw new NotSupportedException("Unsupported biosphere format.");
+        if (version is < 1 or > Version) throw new NotSupportedException("Unsupported biosphere format.");
         var world = new Biosphere(reader.ReadInt32(), initialize: false) { Tick = reader.ReadInt32() };
         if (world.Tick < 0 || world.Tick > int.MaxValue - RainLength) throw new InvalidDataException("Invalid planet clock.");
         for (var i = 0; i < Count; i++)
@@ -325,6 +336,17 @@ public sealed partial class Biosphere
             world.Farms[i] = farm == 1;
         }
         world.ReadOrigins(reader, version);
+        if (version < 3)
+        {
+            world.InitializeSnow();
+            return world;
+        }
+        for (var i = 0; i < Count; ++i)
+        {
+            if (world.Terrain.HeightAt(i) <= 0) continue;
+            world.snow[i] = reader.ReadByte();
+            if (world.snow[i] > 100) throw new InvalidDataException("Invalid snow cover.");
+        }
         return world;
     }
 }
