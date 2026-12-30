@@ -89,7 +89,12 @@ if (args is ["prepare"])
         Require(PlanetGrid.Pick(x * r, y * r, z * r) == i, "Cannot pick cell " + i);
         Require((h > 0) == (globe.Terrain.HeightAt(i) > 0), "Incorrect shoreline");
     }
-    Require(globe.Terrain.Habitable(PlanetGrid.Home) && globe.Town[PlanetGrid.Home] > 0, "Missing home settlement");
+    Require(globe.Terrain.Habitable(PlanetGrid.Home) && globe.Population == 0 && globe.Villages == 0
+        && !globe.Farms.Any(p => p), "The planet must begin before settlement");
+    for (var i = 0; i < 100; i++) globe.Step();
+    Require(globe.Camp >= 0 && globe.Villages == 0 && !globe.Farms.Any(p => p), "Missing foragers");
+    for (var i = 0; i < 600; i++) globe.Step();
+    Require(globe.Villages > 0 && globe.Farms.Any(p => p), "No autonomous settlement");
     Console.WriteLine($"Planet grid OK: {PlanetGrid.Columns} × {PlanetGrid.Rows}, all cell centers matched.");
     var baseline = Path.Combine(streaming.FullName, "earth-parity.txt");
     File.WriteAllLines(baseline, Parity.Run());

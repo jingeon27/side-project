@@ -8,12 +8,12 @@ namespace EarthB.Session;
 public enum Blessing { Rain, Forest, Village }
 
 // The globe has its own clock and ecology. It neither trains nor reads the research policies.
-public sealed class Biosphere
+public sealed partial class Biosphere
 {
     public const int Width = 128, Height = 64;
     public const int TicksPerDay = 8;
     public const int Migrants = 15;
-    private const int Count = Width * Height, Version = 1, RainLength = 16;
+    private const int Count = Width * Height, Version = 2, RainLength = 16;
     private readonly int[] land;
     private readonly bool[] coast = new bool[Count];
     private readonly bool[] woodland = new bool[Count];
@@ -51,30 +51,6 @@ public sealed class Biosphere
             Moisture[i] = (byte)(12 + Terrain.Fertility(i) * 3 / 5 + (coast[i] ? 12 : 0));
             if (Roll(i, 700, 1000) < Terrain.Fertility(i) - 30) Grove(i, planted: false);
         }
-        if (!initialize || land.Length == 0) return;
-
-        // Start with an inhabited peninsula near the initial camera, then rank the rest of the globe.
-        var home = land.OrderBy(i => Math.Abs(i % Width - 109) + Math.Abs(i / Width - 18)).First();
-        Grove(home, planted: false);
-        Settle(home, 91);
-        foreach (var i in land.OrderByDescending(SiteScore))
-        {
-            if (NearTown(i, 3)) continue;
-            var people = Villages switch
-            {
-                1 or 2 => 152 + Roll(i, 703, 36),
-                < 8 => 75 + Roll(i, 703, 34),
-                _ => 15 + Roll(i, 703, 45)
-            };
-            Settle(i, people);
-            if (Villages == 42) break;
-        }
-    }
-
-    private int SiteScore(int i)
-    {
-        var distance = Math.Abs(i % Width - 109) + Math.Abs(i / Width - 19);
-        return Terrain.Fertility(i) + Math.Max(0, 25 - distance) + (coast[i] ? 10 : 0) + Roll(i, 702, 55);
     }
 
     private int Roll(int cell, int stream, int limit, int index = 0) =>
@@ -106,7 +82,7 @@ public sealed class Biosphere
         {
             Blessing.Rain => true,
             Blessing.Forest => Town[cell] == 0 && !Farms[cell] && Forest[cell] < 100,
-            Blessing.Village => Town[cell] == 0,
+            Blessing.Village => CanGuide(cell),
             _ => false
         };
     }
@@ -118,7 +94,7 @@ public sealed class Biosphere
         {
             case Blessing.Rain: Rain(cell, true); break;
             case Blessing.Forest: Grove(cell, planted: true); break;
-            case Blessing.Village: Settle(cell, 18); break;
+            case Blessing.Village: Guide(cell); break;
         }
         return true;
     }
@@ -170,6 +146,11 @@ public sealed class Biosphere
         if (Residents[i] > 0 && count == 0) Villages--;
         Population += count - Residents[i];
         if (count == 0 && LastMigration?.Destination == i) LastMigration = null;
+        if (count == 0)
+        {
+            settledAt[i] = 0;
+            if (FirstVillage == i) FirstVillage = -1;
+        }
         Residents[i] = count;
         Town[i] = Stage(count);
     }
@@ -179,7 +160,7 @@ public sealed class Biosphere
         Farms[i] = false;
         SetForest(i, 0);
         SetPopulation(i, count);
-        GrowTown(i, founding: true);
+        settledAt[i] = Tick;
     }
 
     public void Step()
@@ -190,8 +171,9 @@ public sealed class Biosphere
         if (Tick % TicksPerDay == 1) Rain(land[Roll(0, 704, land.Length)], false);
         // Stagger the soil updates over one second and the settlement updates over one day.
         for (var n = Tick % 4; n < land.Length; n += 4) GrowSoil(land[n]);
+        if (Tick % TicksPerDay == 0 && Villages == 0) Dawn();
         for (var n = Tick % TicksPerDay; n < land.Length; n += TicksPerDay)
-            if (Town[land[n]] > 0) GrowTown(land[n], founding: false);
+            if (Town[land[n]] > 0) GrowTown(land[n]);
     }
 
     private void GrowSoil(int i)
@@ -228,8 +210,10 @@ public sealed class Biosphere
             }
     }
 
-    private void GrowTown(int i, bool founding)
+    private void GrowTown(int i)
     {
+        // New camps subsist on gathering before cultivating nearby ground.
+        if (!ReadyToFarm(i)) return;
         var fields = 0;
         var supply = 0;
         var best = -1;
@@ -255,13 +239,12 @@ public sealed class Biosphere
             SetForest(best, 0);
             Farms[best] = true;
         }
-        if (founding) return;
         var capacity = Moisture[i] / 2 + (coast[i] ? 20 : 0) + supply;
         var people = Residents[i] + Math.Clamp((capacity - Residents[i]) / 6, -6, 9);
         SetPopulation(i, people < 6 ? 0 : people);
 
         // Food-rich towns send families to nearby open land. Migration conserves population.
-        if (people < 85 || fields < 2 || capacity < people || Roll(i, 706, 32) != 0) return;
+        if (people < 85 || fields < 2 || capacity < people || CultureAt(i) != Settlement.Village || Roll(i, 706, 18) != 0) return;
         for (var attempt = 0; attempt < 12; attempt++)
         {
             var candidate = Offset(i, Roll(i, 707, 11, attempt) - 5, Roll(i, 708, 11, attempt) - 5);
@@ -288,11 +271,13 @@ public sealed class Biosphere
             writer.Write(Residents[i]);
             writer.Write(Farms[i]);
         }
+        WriteOrigins(writer);
     }
 
     public static Biosphere Read(BinaryReader reader)
     {
-        if (reader.ReadInt32() != Version) throw new NotSupportedException("Unsupported biosphere format.");
+        var version = reader.ReadInt32();
+        if (version is not (1 or Version)) throw new NotSupportedException("Unsupported biosphere format.");
         var world = new Biosphere(reader.ReadInt32(), initialize: false) { Tick = reader.ReadInt32() };
         if (world.Tick < 0 || world.Tick > int.MaxValue - RainLength) throw new InvalidDataException("Invalid planet clock.");
         for (var i = 0; i < Count; i++)
@@ -315,6 +300,7 @@ public sealed class Biosphere
             world.BlessedUntil[i] = blessed;
             world.Farms[i] = farm == 1;
         }
+        world.ReadOrigins(reader, version);
         return world;
     }
 }
