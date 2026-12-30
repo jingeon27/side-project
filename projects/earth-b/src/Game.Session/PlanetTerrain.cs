@@ -8,13 +8,15 @@ namespace EarthB.Session;
 // NOAA ETOPO 2022 ice surface. Coordinates are in degrees, heights in meters above the EGM2008 geoid.
 public sealed class PlanetTerrain
 {
-    private const int Width = 4320, Height = 2160;
+    public const int Width = 4320, Height = 2160;
     private const int W = Biosphere.Width, H = Biosphere.Height;
     private static readonly short[] meters = ReadRelief();
     private static readonly double northPole = PolarMean(0);
     private static readonly double southPole = PolarMean(Height - 1);
     private static readonly float[] heights = CellHeights();
     private readonly int[] fertility = new int[W * H];
+
+    public static ReadOnlySpan<short> Relief => meters;
 
     public float HeightAt(int cell) => heights[cell];
     public int Fertility(int cell) => fertility[cell];

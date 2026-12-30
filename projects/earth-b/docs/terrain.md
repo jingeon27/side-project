@@ -35,3 +35,21 @@ dotnet test tests/Game.Session.Tests -c Release --filter 'FullyQualifiedName~Pla
 | NOAA 원본 GeoTIFF                                          | 465,969,062 | `9d27d4b8ea8e76977e2988bca667d7c8fa68b927355feffcddd6b4875a7fd08e` |
 | 복원한 고도 배열                                           |  18,662,400 | `226376576c0c268e2d3f31b7925babfcc1497cbe66a9ca8f0d236d2a242faf7a` |
 | [내장 gzip](../src/Game.Session/Data/etopo-2022-5m.i16.gz) |  11,286,178 | `188a34a427703e07cce29327c46a69806b3eef36365e631aac779a0122f4af57` |
+
+## 강, 호수와 빙하
+
+Natural Earth의 1:10,000,000 [하천과 호수 중심선](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/), [호수](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/), [빙하](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-glaciated-areas/) 자료를 사용했다. 원자료는 [퍼블릭 도메인](https://www.naturalearthdata.com/about/terms-of-use/)이다. 하천과 호수는 5.0.0, 빙하는 4.1.0이며 [변환 스크립트](../tools/build-water.py)가 세 압축 파일의 버전을 SHA-256으로 확인한다.
+
+1. River, Lake, Glaciated areas 피처를 고른다. 현대식 운하와 저수지, 간헐 호수와 알칼리 호수로 따로 분류된 피처는 제외한다. 현대 지형 자료이므로 고대 수계를 복원한 결과와는 다르다.
+2. 경위도 8,640×4,320에서 각 피처를 그린 후 2×2칸씩 합친다. 궤도에서 식별할 수 있게 하천 폭을 과장하고 지도 표시 등급을 반영했다. ETOPO와 같은 해상도의 [내장 파일](../src/Game.Session/Data/ne-water.rg8.gz)에는 한 칸당 강·호수와 빙하 순으로 두 바이트를 기록한다.
+3. 같은 강·호수 값을 128×64 생태계 칸별로 합산해 18,360으로 나눈 뒤 1에서 제한한다. 이 값은 가뭄 완화와 야영 식수에 쓰이는 상대 지수다. 실제 유량이나 수질을 의미하지 않는다. 빙하층과 계절에 따라 생기는 눈은 별도로 표시한다.
+
+위의 가상 환경에서 다음 명령으로 재현한다. 기존 원본을 쓰려면 rivers_lake_centerlines.zip, lakes.zip, glaciated_areas.zip이 든 디렉터리를 스크립트 인자로 지정한다.
+
+```sh
+.data/relief/bin/python -m pip install pyshp==2.3.1
+.data/relief/bin/python tools/build-water.py
+dotnet test tests/Game.Session.Tests -c Release --filter 'FullyQualifiedName~Hydrography'
+```
+
+복원한 18,662,400바이트의 SHA-256은 `c1aaa9eeb0f39ac5ceabfb5a8e2255b0000cb4b919d17a335e21a58aadd1f7bd`다. 테스트는 슈피리어호, 그린란드, 한반도, 아마존, 사하라, 나일강 하류와 태평양을 확인한다.
