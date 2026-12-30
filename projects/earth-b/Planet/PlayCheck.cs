@@ -1,3 +1,4 @@
+using EarthB.Presentation;
 using EarthB.Session;
 using Godot;
 
@@ -7,13 +8,35 @@ public partial class Earth
 {
     private string? capture;
     private int frames;
+    private bool profile;
+    private readonly List<double> intervals = new();
+    private ulong lastFrame;
+    private Meadow? firstVisit;
+    private readonly HashSet<string> pictures = new();
     private DirectoryInfo? scratch;
 
     private string LaunchDirectory()
     {
         var args = OS.GetCmdlineUserArgs();
+        survey = args.Contains("--tour");
+        if (survey)
+        {
+            scratch = Directory.CreateTempSubdirectory("earth-b-tour-");
+            return scratch.FullName;
+        }
         capture = args.FirstOrDefault(a => a.StartsWith("--capture=", StringComparison.Ordinal))?.Substring(10);
-        if (capture == null) return ProjectSettings.GlobalizePath("user://");
+        if (string.IsNullOrWhiteSpace(capture))
+        {
+            capture = null;
+            return ProjectSettings.GlobalizePath("user://");
+        }
+        Directory.CreateDirectory(capture);
+        profile = args.Contains("--profile");
+        if (profile)
+        {
+            frames = -440;
+            RenderingServer.RenderLoopEnabled = false;
+        }
         scratch = Directory.CreateTempSubdirectory("earth-b-demo-");
         return scratch.FullName;
     }
@@ -22,27 +45,35 @@ public partial class Earth
     {
         try
         {
+            if (frames < 0) { SampleFrame(); return; }
             switch (++frames)
             {
                 case 10:
                     Check(orbit.Hit(GetViewport().GetVisibleRect().Size / 2).DistanceTo(orbit.Center) < .001f, "camera hit");
                     for (var i = 0; i < 8192; i++) Check(Orbit.CellAt(Orbit.CellNormal(i)) == i, "cell coordinates");
                     Snap("orbit");
-                    Tap(Key.Tab);
+                    Press(new Vector2(hud.Size.X - 95, 46));
                     break;
                 case 15:
                     Snap("tools");
                     Check(game.Tools, "toolkit opened");
-                    Tap(Key.Tab);
-                    Tap(Key.G);
+                    Press(new Vector2(hud.Size.X - 250, (hud.Size.Y - 810) * .5f + 528));
+                    firstVisit = meadow;
                     break;
                 case 25:
                     Check(meadow?.Cell == Home && game.World.Tick > 0, "living ground");
                     Snap("meadow");
+                    Check(sounds.Playing, "field audio");
+                    Tap(Key.M);
                     Tap(Key.I);
                     break;
                 case 28:
                     Snap("landscape");
+                    Check(sounds.Muted && !sounds.Playing, "mute fades out");
+                    using (var settings = new ConfigFile())
+                        Check(settings.Load(settingsFile) == Error.Ok && settings.GetValue("world", "muted").AsBool(), "persistent mute");
+                    Tap(Key.M);
+                    Check(metrics.Results(Intent.Sound, Failure.None) == 2, "audio controls");
                     Tap(Key.I);
                     Tap(Key.R);
                     Press(GetViewport().GetVisibleRect().Size / 2);
@@ -50,7 +81,12 @@ public partial class Earth
                     break;
                 case 56:
                     Snap("rain");
+                    Check(meadow?.Rain > .45f && sounds.Playing, "rain and audio");
                     Tap(Key.G);
+                    Tap(Key.G);
+                    Check(meadow != null && meadow == firstVisit, "same landscape reused");
+                    Tap(Key.G);
+                    firstVisit = null;
                     Tap(Key.L);
                     Tap(Key.Tab);
                     break;
@@ -71,12 +107,88 @@ public partial class Earth
                     Check(game.World.Forest[seed] >= 35, "planted a forest");
                     var copy = new PlanetSlot(Path.Combine(scratch!.FullName, "planet.eb")).Open();
                     Check(copy.Villages == game.World.Villages && copy.Tick == game.World.Tick, "saved planet");
-                    GD.Print("EARTH B PASS: globe, 8192 cells, tools, growth, ground, rain, forest, village, restore.");
-                    GetTree().Quit();
+                    Tap(Key.L);
+                    Tap(Key.Space);
+                    orbit.Select(Orbit.CellNormal(Home));
+                    Tap(Key.G);
+                    Tap(Key.I);
+                    game.Advance(5);
+                    Check(meadow?.Cell == Home && game.World.Town[Home] > 0, "home before close-up");
+                    elapsed = 118;
+                    break;
+                case 102:
+                    Snap("dusk");
+                    elapsed = 4;
+                    TravelNearDog();
+                    break;
+                case 149:
+                    TravelNearDog();
+                    Press(meadow!.DogScreen!.Value);
+                    Check(meadow.Following, "pick and track dog");
+                    break;
+                case 195:
+                    Snap("dog");
+                    Check(metrics.Results(Intent.Approach, Failure.None) == 2, "approach on double-click");
+                    Tap(Key.P);
+                    Check(!meadow!.Following && metrics.Results(Intent.Companion, Failure.None) == 2, "release companion");
+                    Tap(Key.I);
+                    Tap(Key.N);
+                    break;
+                case 204: CheckRegion(Biome.Rainforest); break;
+                case 213: CheckRegion(Biome.Desert); break;
+                case 222: CheckRegion(Biome.Alpine); break;
+                case 231: CheckRegion(Biome.Savanna); break;
+                case 240: CheckRegion(Biome.Boreal); break;
+                case 249:
+                    Check(meadow?.Cell == Home, "route returns home");
+                    Check(metrics.Count(Intent.Explore, false) == 6 && metrics.Results(Intent.Explore, Failure.None) == 6, "six trips");
+                    GD.Print("EARTH B PASS: globe, 8192 cells, tools, growth, ground, rain, forest, village, restore, six biomes, approach, companion, audio.");
+                    CloseGame();
                     break;
             }
         }
-        catch (Exception ex) { GD.PushError(ex.Message); GetTree().Quit(1); }
+        catch (Exception ex) { GD.PushError(ex.Message); CloseGame(1); }
+    }
+
+    private void TravelNearDog()
+    {
+        var camera = GetViewport().GetCamera3D();
+        var site = new Vector3(-1.1f, meadow!.HeightAt(-1.1f, 6.9f), 6.9f);
+        _Input(new InputEventMouseButton
+        {
+            ButtonIndex = MouseButton.Left,
+            Position = camera.UnprojectPosition(site),
+            DoubleClick = true,
+            Pressed = true
+        });
+    }
+
+    private void CheckRegion(Biome expected)
+    {
+        Check(meadow != null && Ecoregions.At(game.World, meadow.Cell) == expected, expected.ToString());
+        Snap(expected.ToString().ToLowerInvariant());
+        Tap(Key.N);
+    }
+
+    // Optional warm frame-time sample, independent of capture readbacks and shader startup.
+    private void SampleFrame()
+    {
+        RenderingServer.ForceDraw(false, 1.0 / 60);
+        var now = Time.GetTicksUsec();
+        if (frames is >= -400 and < -220 or >= -180 and < 0) intervals.Add((now - lastFrame) / 1000d);
+        lastFrame = now;
+        if (++frames is not (-220 or 0)) return;
+        intervals.Sort();
+        GD.Print($"FRAME {(meadow == null ? "orbit" : "ground")} n={intervals.Count} median={intervals[intervals.Count / 2]:F2}ms p95={intervals[(int)(intervals.Count * .95)]:F2}ms meanFPS={1000d / intervals.Average():F1}");
+        intervals.Clear();
+        Tap(Key.G);
+        if (frames == 0)
+        {
+            RenderingServer.RenderLoopEnabled = true;
+            orbit.Select(Vector3.Zero);
+            Tap(Key.O);
+            Tap(Key.O);
+        }
     }
 
     private static void Check(bool ok, string check)
@@ -94,9 +206,12 @@ public partial class Earth
 
     private void Snap(string name)
     {
+        // macOS may stop presenting an occluded window. Render the current world to the viewport explicitly.
+        RenderingServer.ForceDraw(false, 1.0 / 60);
         using var shot = GetViewport().GetTexture().GetImage();
         var result = shot.SavePng(Path.Combine(capture!, name + ".png"));
         Check(result == Error.Ok, name);
+        Check(pictures.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(shot.GetData()))), "stale frame at " + name);
         GD.Print("Captured ", name, " ", shot.GetSize());
     }
 }

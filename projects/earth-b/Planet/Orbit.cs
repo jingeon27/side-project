@@ -9,6 +9,7 @@ internal partial class Orbit : Node3D
     private const float Radius = 10;
     private readonly Camera3D camera = new() { Fov = 40, Near = .05f, Far = 190 };
     private readonly Image activity = Image.CreateEmpty(Biosphere.Width, Biosphere.Height, false, Image.Format.Rgba8);
+    private readonly byte[] activityBytes = new byte[Biosphere.Width * Biosphere.Height * 4];
     private ImageTexture activityMap = null!;
     private ShaderMaterial land = null!, space = null!, sky = null!;
     private MeshInstance3D clouds = null!;
@@ -169,13 +170,19 @@ internal partial class Orbit : Node3D
     public void Refresh(Biosphere world)
     {
         for (var i = 0; i < world.Forest.Length; i++)
-            activity.SetPixel(i % 128, i / 128, new Color(world.Forest[i] * .01f, world.Town[i] / 4f,
-                world.BlessedUntil[i] > world.Tick ? 1f : 0, world.Farms[i] ? 1f : 0f));
+        {
+            var offset = i * 4;
+            activityBytes[offset] = (byte)(world.Forest[i] * 255 / 100);
+            activityBytes[offset + 1] = (byte)(world.Town[i] * 255 / 4);
+            activityBytes[offset + 2] = world.BlessedUntil[i] > world.Tick ? (byte)255 : (byte)0;
+            activityBytes[offset + 3] = world.Farms[i] ? (byte)255 : (byte)0;
+        }
+        activity.SetData(Biosphere.Width, Biosphere.Height, false, Image.Format.Rgba8, activityBytes);
         activityMap.Update(activity);
         lastFrame = world.Tick;
     }
 
-    public void Update(Biosphere world, double dt, double elapsed, bool rotating, int hover, bool power)
+    public void Update(Biosphere world, double dt, double elapsed, bool rotating, int hover, Blessing? power, bool markers = true)
     {
         if (lastFrame != world.Tick) Refresh(world);
         if (rotating) longitude += (float)dt * 1.02f;
@@ -195,8 +202,17 @@ internal partial class Orbit : Node3D
         clouds.Visible = ShowClouds;
         sky.SetShaderParameter("sunlight", sunlight);
         sky.SetShaderParameter("time_s", (float)elapsed);
-        var mark = power ? hover : Selected;
+        var mark = !markers ? -1 : power.HasValue ? hover : Selected;
+        var tint = power.HasValue && !world.CanApply(power.Value, mark) ? new Color("ff765d") : power switch
+        {
+            Blessing.Rain => new Color("8ee5ff"),
+            Blessing.Village => new Color("ffd181"),
+            _ => new Color("87ffb3")
+        };
+        land.SetShaderParameter("marker", tint);
+        land.SetShaderParameter("reach", power.HasValue && world.CanApply(power.Value, mark) ?
+            power.Value switch { Blessing.Rain => 3f, Blessing.Forest => 2f, _ => 0f } : 0f);
         land.SetShaderParameter("focus", mark < 0 ? 0f : .86f);
-        land.SetShaderParameter("target", mark < 0 ? Vector3.Zero : power ? CellNormal(mark) : Focus);
+        land.SetShaderParameter("target", mark < 0 ? Vector3.Zero : power.HasValue ? CellNormal(mark) : Focus);
     }
 }

@@ -9,6 +9,7 @@ uniform vec3 blessing;
 uniform vec3 blessing_color : source_color;
 uniform float pulse=5.;
 uniform float focus = 0.0;
+uniform float reach = 0.;
 uniform vec3 marker : source_color = vec3(.53,1.,.89);
 varying vec3 sphere;
 
@@ -66,6 +67,13 @@ void fragment() {
     float d = length(n-target);
     float ring = (1.-smoothstep(.0005,.003,abs(d-.025)))*.9+.85*exp(-d*d*25000.);
     diffuse += marker*ring*focus;
+    if (reach > 0. && focus > 0.) {
+        vec2 delta = abs(uv - coordinates(target));
+        float range = length(vec2(min(delta.x, 1.-delta.x)*128., delta.y*64.));
+        float rim_width = max(.06, fwidth(range));
+        float edge = 1. - smoothstep(.0, rim_width, abs(range-reach));
+        diffuse += marker * (.36*edge + .087*coast*(1.-smoothstep(reach-.6,reach,range)));
+    }
     if (pulse<2.5) {
         float wavefront=abs(length(n-blessing)-.085*mod(pulse,1.25));
         diffuse += blessing_color*(1.-smoothstep(.0,.006,wavefront))*(1.-pulse/2.5);

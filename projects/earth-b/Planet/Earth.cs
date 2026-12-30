@@ -11,7 +11,12 @@ public partial class Earth : Node3D
     private readonly Orbit orbit = new();
     private PlanetRun game = null!;
     private PlanetHud hud = null!;
-    private Meadow? meadow;
+    private FieldAudio sounds = null!;
+    private readonly ConfigFile preferences = new();
+    private string settingsFile = "";
+    private Meadow? meadow, previousTerrain;
+    private bool moving, closing;
+    private int hovered = -1;
     private double elapsed;
     private double clock;
     private double messageUntil, guideUntil = 12, cameraUntil;
@@ -22,10 +27,16 @@ public partial class Earth : Node3D
 
     public override void _Ready()
     {
+        GetTree().AutoAcceptQuit = false;
         var root = LaunchDirectory();
-        game = new PlanetRun(Path.Combine(root, "planet.eb"), metrics);
+        settingsFile = Path.Combine(root, "view.cfg");
+        if (File.Exists(settingsFile)) preferences.Load(settingsFile);
+        english = preferences.GetValue("world", "english", false).AsBool();
+        orbit.ShowClouds = preferences.GetValue("world", "clouds", true).AsBool();
+        sounds = new FieldAudio(this) { Muted = preferences.GetValue("world", "muted", false).AsBool() };
+        game = new PlanetRun(Path.Combine(root, "planet.eb"), metrics, orbit: preferences.GetValue("world", "orbit", true).AsBool());
         AddChild(orbit);
-        orbit.Update(game.World, 0, 0, false, -1, false);
+        orbit.Update(game.World, 0, 0, false, -1, null);
         var layer = new CanvasLayer();
         AddChild(layer);
         hud = new PlanetHud(game);
@@ -48,15 +59,18 @@ public partial class Earth : Node3D
         metrics.Complete(Intent.Inspect);
     }
 
-    private void Travel()
+    private void Travel(int? destination = null)
     {
-        var leaving = meadow != null;
-        var intent = leaving ? Intent.Planet : Intent.View;
+        var leaving = meadow != null && !destination.HasValue;
+        var intent = destination.HasValue ? Intent.Explore : leaving ? Intent.Planet : Intent.View;
         metrics.Click(intent);
         game.Cancel();
-        if (meadow is not null)
+        if (moving) { metrics.Complete(Intent.Move); moving = false; }
+        if (leaving)
         {
-            meadow.QueueFree();
+            previousTerrain = meadow!;
+            previousTerrain.Visible = false;
+            previousTerrain.ProcessMode = ProcessModeEnum.Disabled;
             meadow = null;
             orbit.Visible = true;
             orbit.Activate();
@@ -64,7 +78,7 @@ public partial class Earth : Node3D
         }
         else
         {
-            var chosen = orbit.Selected < 0 ? Home : orbit.Selected;
+            var chosen = destination ?? (orbit.Selected < 0 ? Home : orbit.Selected);
             if (!game.World.Terrain.Habitable(chosen))
             {
                 Say(T("생활 가능한 육지를 고르세요. Esc로 선택을 지울 수 있습니다.", "Choose habitable land. Esc clears the selection."));
@@ -74,9 +88,22 @@ public partial class Earth : Node3D
             orbit.Select(Orbit.CellNormal(chosen));
             orbit.CenterOn(orbit.Focus);
             orbit.Visible = false;
-            meadow = new Meadow();
-            AddChild(meadow);
-            meadow.Build(game.World, chosen);
+            var existing = meadow ?? previousTerrain;
+            previousTerrain = null;
+            if (existing?.Cell == chosen)
+            {
+                meadow = existing;
+                meadow.Visible = true;
+                meadow.ProcessMode = ProcessModeEnum.Inherit;
+                meadow.Activate();
+            }
+            else
+            {
+                existing?.QueueFree();
+                meadow = new Meadow();
+                AddChild(meadow);
+                meadow.Build(game.World, chosen);
+            }
         }
         guideUntil = clock + 7;
         cameraUntil = clock + 8;
@@ -106,6 +133,31 @@ public partial class Earth : Node3D
         else game.Select(action);
     }
 
+    private void SavePreferences()
+    {
+        preferences.SetValue("world", "english", english);
+        preferences.SetValue("world", "clouds", orbit.ShowClouds);
+        preferences.SetValue("world", "muted", sounds.Muted);
+        preferences.SetValue("world", "orbit", game.Orbit);
+        if (preferences.Save(settingsFile) != Error.Ok)
+            Say(T("이번 실행에서만 설정을 유지합니다.", "Settings apply for this session only."));
+    }
+
+    private void Follow()
+    {
+        metrics.Click(Intent.Companion);
+        if (meadow == null || !meadow.Follow())
+        {
+            Say(T("마을에 내려가면 개를 따라갈 수 있습니다.", "Visit an inhabited village to follow its dog."));
+            metrics.Complete(Intent.Companion, Failure.Invalid);
+            return;
+        }
+        game.Cancel();
+        cameraUntil = clock + 12;
+        if (meadow.Following) Say(T("개를 따라갑니다. 이동하거나 Esc로 놓아주세요.", "Following the dog. Move or press Esc to leave."), 2.4);
+        metrics.Complete(Intent.Companion);
+    }
+
     private void Command(Key key)
     {
         notice = "";
@@ -114,6 +166,7 @@ public partial class Earth : Node3D
         {
             case Key.Escape:
                 if (game.Tools || game.Power != null) game.Cancel();
+                else if (meadow?.Following == true) Follow();
                 else if (meadow != null) Travel();
                 else if (orbit.Selected >= 0) Inspect(Vector3.Zero);
                 else if (DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen) Command(Key.F11);
@@ -127,7 +180,17 @@ public partial class Earth : Node3D
             case Key.F: ChangePower(Blessing.Forest); break;
             case Key.V: ChangePower(Blessing.Village); break;
             case Key.G: Travel(); break;
+            case Key.N:
+                Travel(Ecoregions.Next(game.World, meadow?.Cell ?? (orbit.Selected >= 0 ? orbit.Selected : Home)));
+                break;
             case Key.H: History(); break;
+            case Key.P: Follow(); break;
+            case Key.M:
+                metrics.Click(Intent.Sound);
+                sounds.Muted = !sounds.Muted;
+                Say(sounds.Muted ? T("환경음 끔", "Ambience muted") : T("환경음 켬", "Ambience on"), 1.8);
+                metrics.Complete(Intent.Sound);
+                break;
             case Key.O: game.ToggleOrbit(); cameraUntil = 0; break;
             case Key.C:
                 metrics.Click(Intent.Clouds);
@@ -152,6 +215,7 @@ public partial class Earth : Node3D
                 metrics.Complete(Intent.Fullscreen);
                 break;
         }
+        if (key is Key.C or Key.O or Key.L or Key.M) SavePreferences();
     }
 
     private void UsePower(int cell)
@@ -170,6 +234,8 @@ public partial class Earth : Node3D
         cameraUntil = clock + 6;
         Say(power switch
         {
+            Blessing.Rain when Ecoregions.At(game.World, cell) == Biome.Alpine =>
+                T("고산 지역에 이틀 동안 눈이 내립니다.", "Snow will fall here for two days."),
             Blessing.Rain => T("이곳에 이틀 동안 비가 내립니다.", "Rain will fall for two days."),
             Blessing.Forest => T("새 숲이 뿌리를 내렸습니다.", "A new forest has taken root."),
             _ => T("첫 주민이 마을에 정착했습니다.", "The first settlers have arrived.")
@@ -196,6 +262,12 @@ public partial class Earth : Node3D
 
     public override void _Input(InputEvent ev)
     {
+        if (closing) return;
+        if (survey)
+        {
+            if (ev is InputEventKey { Pressed: true, Keycode: Key.Escape }) CloseGame();
+            return;
+        }
         if (ev is InputEventKey { Pressed: true, Echo: false } key)
         {
             if (!key.AltPressed && !key.CtrlPressed && !key.MetaPressed) Command(key.PhysicalKeycode == Key.None ? key.Keycode : key.PhysicalKeycode);
@@ -232,6 +304,15 @@ public partial class Earth : Node3D
             }
             if (mouse.ButtonIndex != MouseButton.Left) return;
             if (game.Tools) { game.Cancel(); return; }
+            if (mouse.DoubleClick && meadow != null && game.Power == null)
+            {
+                metrics.Click(Intent.Approach);
+                var found = meadow.Approach(mouse.Position);
+                if (!found) Say(T("가까운 땅을 더블클릭하세요.", "Double-click nearby ground."), 1.7);
+                else cameraUntil = clock + 10;
+                metrics.Complete(Intent.Approach, found ? Failure.None : Failure.Invalid);
+                return;
+            }
             if (mouse.DoubleClick && meadow == null && game.Power == null)
             {
                 var spot = orbit.Hit(mouse.Position);
@@ -248,21 +329,25 @@ public partial class Earth : Node3D
             var point = meadow != null ? Orbit.CellNormal(meadow.Cell) : orbit.Hit(mouse.Position);
             if (game.Power.HasValue) UsePower(point == Vector3.Zero ? -1 : Orbit.CellAt(point));
             else if (meadow == null) Inspect(point);
+            else if (meadow.HitDog(mouse.Position)) Follow();
         }
     }
 
     public override void _Process(double delta)
     {
+        if (closing) return;
         var dt = capture == null ? delta : 1.0 / 60;
         clock += dt;
+        if (survey) Tour(clock, dt);
         if (!game.Paused) elapsed += Math.Min(.25, dt);
         game.Advance(dt);
         dt = Math.Min(.15, dt);
         var rotate = game.Orbiting && pressed == null && clock > cameraUntil;
         if (meadow == null)
         {
-            var p = orbit.Hit(GetViewport().GetMousePosition());
-            orbit.Update(game.World, dt, elapsed, rotate, p == Vector3.Zero ? -1 : Orbit.CellAt(p), game.Power.HasValue);
+            var p = game.Power.HasValue ? orbit.Hit(GetViewport().GetMousePosition()) : Vector3.Zero;
+            hovered = p == Vector3.Zero ? -1 : Orbit.CellAt(p);
+            orbit.Update(game.World, dt, elapsed, rotate, hovered, game.Power, hud.Visible);
         }
         else
         {
@@ -271,20 +356,53 @@ public partial class Earth : Node3D
             if (Input.IsPhysicalKeyPressed(Key.S)) move.Y++;
             if (Input.IsPhysicalKeyPressed(Key.D)) move.X++;
             if (Input.IsPhysicalKeyPressed(Key.A)) move.X--;
-            if (!game.Tools && move.LengthSquared() > .01f)
+            hovered = meadow.Cell;
+            var walking = !survey && !game.Tools && move.LengthSquared() > .01f;
+            if (walking && !moving) metrics.Click(Intent.Move);
+            if (!walking && moving) metrics.Complete(Intent.Move);
+            moving = walking;
+            if (walking)
             {
-                meadow.Move(move.Normalized(), (float)dt);
+                meadow.Move(move.Normalized(), (float)dt * (Input.IsKeyPressed(Key.Shift) ? 2.4f : 1));
                 cameraUntil = clock + 9;
             }
             meadow.Update(game.World, dt, elapsed, game.Paused, rotate, orbit.ShowClouds);
         }
-        hud.ShowState(english, meadow != null, orbit.ShowClouds, meadow?.Cell ?? orbit.Selected,
+        sounds.Mix(meadow?.Habitat, meadow?.Rain ?? 0, (float)dt);
+        hud.ShowState(english, meadow != null, orbit.ShowClouds, sounds.Muted, meadow?.Following == true,
+            meadow?.Cell ?? orbit.Selected, hovered,
             clock < messageUntil ? notice : "", clock < guideUntil);
         if (capture != null) VerifyFrame();
+        if (survey && Engine.GetWriteMoviePath().Length != 0)
+            RenderingServer.ForceDraw(false, dt);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest && IsInsideTree()) CloseGame();
+        if (what == NotificationWMWindowFocusOut)
+        {
+            pressed = null;
+            if (dragged) metrics.Complete(Intent.Rotate);
+            dragged = false;
+        }
+    }
+
+    private void CloseGame(int status = 0)
+    {
+        if (closing) return;
+        closing = true;
+        game?.Flush();
+        sounds?.Stop();
+        // Let the mixer release the last Ogg buffers before the engine tears down its audio thread.
+        var tree = GetTree();
+        tree.CreateTimer(.15, true, false, true).Timeout += () => tree.Quit(status);
     }
 
     public override void _ExitTree()
     {
+        if (moving) metrics.Complete(Intent.Move);
+        sounds?.Stop();
         game?.Flush();
         scratch?.Delete(true);
     }

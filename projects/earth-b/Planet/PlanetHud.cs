@@ -4,22 +4,35 @@ using Godot;
 
 namespace EarthB.Planet;
 
-// A small edge overlay leaves the center for the planet. Every visible command shares its shortcut handler.
+// The world stays interactive. Only the open guide and the labels with shortcuts consume clicks.
 internal partial class PlanetHud : Control
 {
-    private static readonly Color Paper = new("f8faf3"), Quiet = new("bed2de"), Mint = new("88efd0"),
-        Gold = new("ffdb91"), Dark = new("0a1c2b"), Glass = new("081929e3"), Border = new("aacadd44");
+    private static readonly Color Paper = new("fffdf3"), Quiet = new("d1dee4"), Mint = new("98f2d6"),
+        Gold = new("ffdc9c"), Border = new("d9eee550"), Shade = new("020b13a0");
     private readonly SystemFont sans = new() { FontNames = ["Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Arial"] };
     private readonly SystemFont bold = new() { FontNames = ["Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Arial"], FontWeight = 700 };
     private readonly List<(Rect2 Rect, Key Code)> actions = new();
-    private readonly Dictionary<(Color, Color, int), StyleBoxFlat> panels = new();
     private readonly PlanetRun run;
-    private bool english, ground, clouds;
-    private int selected;
+    private bool english, ground, clouds, instructions, muted, following;
+    private int selected, target;
     private string notice = "";
-    private bool instructions;
-    private Vector2 pointer;
+    private Key hover;
+    private (bool, bool, bool, bool, Blessing?, int, int, PlanetStorage, Vector2) last;
     private string T(string ko, string en) => english ? en : ko;
+    private float Edge => Size.X - 395;
+    private readonly GradientTexture2D veil = new()
+    {
+        Width = 256,
+        Height = 1,
+        FillFrom = Vector2.Zero,
+        FillTo = Vector2.Right,
+        Gradient = new Gradient
+        {
+            Offsets = [0, .32f, .53f, 1],
+            Colors = [new Color("03121e00"), new Color("03121eb0"), new Color("03121eef"), new Color("061826fa")]
+        }
+    };
+
     public PlanetHud(PlanetRun game)
     {
         run = game;
@@ -31,130 +44,130 @@ internal partial class PlanetHud : Control
     {
         foreach (var action in actions)
             if (action.Rect.HasPoint(p)) return action.Code;
-        if (run.Tools && new Rect2(Size.X - 408, 22, 386, 703).HasPoint(p)) return Key.Unknown;
-        return Key.None;
+        return run.Tools && p.X >= Edge - 14 ? Key.Unknown : Key.None;
     }
 
-    public void ShowState(bool en, bool meadow, bool weather, int cell, string message, bool hint)
+    public void ShowState(bool en, bool meadow, bool weather, bool silence, bool tracking, int cell, int over, string message, bool hint)
     {
+        var next = At(GetLocalMousePosition());
+        var state = (run.Tools, run.Paused, run.Orbit, Visible, run.Power, run.Speed, run.World.Tick, run.Storage, Size);
+        var aimed = run.Power.HasValue ? over : -1;
+        if (state == last && selected == cell && english == en && ground == meadow && clouds == weather &&
+            silence == muted && tracking == following && message == notice && hint == instructions && hover == next && aimed == target) return;
+        last = state;
         english = en;
         selected = cell;
+        target = aimed;
         ground = meadow;
         clouds = weather;
+        muted = silence;
+        following = tracking;
         notice = message;
         instructions = hint;
-        pointer = GetLocalMousePosition();
+        hover = next;
         QueueRedraw();
-    }
-
-    private void Panel(Rect2 area, Color color, int corners = 12, Color? edge = null)
-    {
-        var line = edge ?? Colors.Transparent;
-        var key = (color, line, corners);
-        if (!panels.TryGetValue(key, out var style))
-        {
-            style = new StyleBoxFlat { BgColor = color, BorderColor = line, AntiAliasing = true };
-            style.SetCornerRadiusAll(corners);
-            if (edge != null) style.SetBorderWidthAll(1);
-            panels.Add(key, style);
-        }
-        DrawStyleBox(style, area);
     }
 
     private void Text(float x, float y, string value, int size = 16, Color? ink = null, bool heavy = false, float center = 0)
     {
         var font = heavy ? bold : sans;
         var pen = new Vector2(Mathf.Round(x), Mathf.Round(y));
-        var alignment = center > 0 ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        if (ground && !run.Tools) DrawStringOutline(font, pen, value, alignment, center > 0 ? center : -1, size, 3, new Color("07151f50"));
-        DrawString(font, pen, value, alignment, center > 0 ? center : -1, size, ink ?? Paper);
+        var align = center > 0 ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        var width = center > 0 ? center : -1;
+        if (ground || !run.Tools)
+        {
+            DrawString(font, pen + new Vector2(0, 2), value, align, width, size, Shade);
+            DrawStringOutline(font, pen, value, align, width, size, 3, new Color("03112042"));
+        }
+        DrawString(font, pen, value, align, width, size, ink ?? Paper);
     }
 
-    private void Hit(Key code, float x, float y, float w, float h, string caption, string shortcut = "", bool active = false, int size = 16)
+    private void Command(Key key, float x, float y, float width, string label, string binding, bool active = false)
     {
-        var area = new Rect2(x, y, w, h);
-        actions.Add((area, code));
-        var hover = area.HasPoint(pointer);
-        var fill = active ? Mint : hover ? new Color("345568") : run.Tools ? new Color("213847") : Glass;
-        Panel(area, fill, 11, hover ? Mint : Border);
-        var label = active ? Dark : Paper;
-        var keyWidth = shortcut.Length == 0 ? 0 : shortcut.Length * 9 + 18;
-        Text(x + (keyWidth == 0 ? 0 : 4), y + h * .5f + 6, caption, size, label, true, w - keyWidth);
-        if (keyWidth <= 0) return;
-        Panel(new Rect2(x + w - keyWidth - 4, y + (h - 23) * .5f, keyWidth - 6, 23), active ? new Color("174a43") : new Color("102430"), 6, Border);
-        Text(x + w - keyWidth - 4, y + h * .5f + 5, shortcut, 13, active ? Mint : Quiet, true, keyWidth - 6);
-    }
-
-    private void Clock()
-    {
-        var day = run.World.Tick / Biosphere.TicksPerDay + 1;
-        DrawCircle(new Vector2(44, 51), 4, run.Paused ? Gold : Mint);
-        var state = run.Paused ? T("일시 정지", "Paused") : T($"자동 성장   {run.Speed}×", $"Growing   {run.Speed}×");
-        Text(57, 57, T($"{day:N0}일째     {state}", $"Day {day:N0}     {state}"), 16, Paper, true);
+        var tint = key == hover ? Gold : active ? Mint : Paper;
+        actions.Add((new Rect2(x - 5, y - 27, width + 8, 39), key));
+        Text(x, y, label, 17, tint, true);
+        var keyWidth = bold.GetStringSize(binding, fontSize: 15).X;
+        Text(x + width - keyWidth, y, binding, 15, hover == key ? Paper : Gold, true);
+        if (hover == key)
+            DrawLine(new Vector2(x, y + 8), new Vector2(x + width, y + 8), Gold, 1);
     }
 
     private void ToolPanel()
     {
-        var x = Size.X - 408;
-        Panel(new Rect2(x, 22, 386, 703), new Color("091a29f6"), 22, Border);
-        x += 23;
-        Text(x, 70, T("창조 도구", "Creator tools"), 25, Paper, true);
-        Hit(Key.Tab, x + 233, 40, 107, 38, T("닫기", "Close"), "Tab", size: 14);
-        Text(x, 111, T("시간", "Time"), 16, Quiet, true);
-        Hit(Key.Space, x, 124, 124, 42, run.Paused ? T("재생", "Play") : T("정지", "Pause"), "Space", size: 15);
-        var speeds = new[] { 1, 4, 16 };
-        for (var i = 0; i < 3; i++)
-            Hit(Key.Key1 + i, x + 133 + i * 71, 124, 65, 42, speeds[i] + "×", active: run.Speed == speeds[i]);
-        Text(x, 191, T("스페이스바로 멈춤  ·  숫자 1, 2, 3으로 배속 변경", "Space to pause. Use 1, 2 or 3 for speed."), 14, Quiet);
-        Section(x, 213, T("개입", "Intervene"));
-        Hit(Key.R, x, 264, 108, 46, T("비", "Rain"), "R");
-        Hit(Key.F, x + 116, 264, 108, 46, T("숲", "Forest"), "F");
-        Hit(Key.V, x + 232, 264, 108, 46, T("마을", "Village"), "V");
-        Text(x, 337, ground ? T("도구를 고르고 현재 풍경을 누르면 적용됩니다.", "Select a power, then click the landscape.") :
-            T("도구를 고른 뒤 지구에서 땅을 한 번 누르세요.", "Choose a power, then click land on Earth."), 15, Quiet);
-        Section(x, 360, T("시점과 화면", "Camera & display"));
-        Hit(Key.O, x, 410, 165, 43, run.Orbit ? T("자동 회전 켬", "Orbit on") : T("자동 회전 끔", "Orbit off"), "O", run.Orbit, 15);
-        Hit(Key.C, x + 175, 410, 165, 43, clouds ? T("구름 켬", "Clouds on") : T("구름 끔", "Clouds off"), "C", clouds, 15);
-        Hit(Key.G, x, 463, 165, 43, ground ? T("지구 보기", "Orbit view") : T("지상 보기", "Land"), "G");
-        Hit(Key.F11, x + 175, 463, 165, 43, T("전체 화면", "Full screen"), "F11", size: 15);
-        Text(x, 535, T("드래그로 회전  ·  휠로 확대  ·  I로 화면 정보 숨김", "Drag to rotate, scroll to zoom, I hides the HUD."), 14, Quiet);
-        Section(x, 559, T("기록과 언어", "History & language"));
-        Hit(Key.H, x, 608, 219, 45, T("역사 비교와 연구", "History & research"), "H", size: 15);
-        Hit(Key.L, x + 229, 608, 111, 45, T("English", "한국어"), "L", size: 14);
-        if (run.Storage is PlanetStorage.Ready or PlanetStorage.Recovered)
-            Text(x, 688, T("지구는 자동 저장됩니다.", "Your Earth saves automatically."), 15, Mint, true);
+        DrawTextureRect(veil, new Rect2(Edge - 300, 0, Size.X - Edge + 300, Size.Y), false);
+        var x = Edge;
+        var y = Mathf.Max(0, (Size.Y - 810) * .5f);
+        Text(x, y + 68, T("창조 도구", "Creator tools"), 27, Paper, true);
+        Command(Key.Tab, x + 248, y + 65, 102, T("닫기", "Close"), "Tab");
+        var w = run.World;
+        Text(x, y + 108, T($"인구 {w.Population:N0}명     마을 {w.Villages:N0}곳     숲 {w.Trees:N0}곳",
+            $"{w.Population:N0} people     {w.Villages:N0} towns     {w.Trees:N0} woods"), 16, Mint, true);
+        Section(y + 138, T("자연과 정착", "Land & life"));
+        Command(Key.R, x, y + 209, 350, T("이틀 동안 비 내리기", "Bring two days of rain"), "R");
+        Command(Key.F, x, y + 251, 350, T("주변까지 숲 가꾸기", "Grow a forest"), "F");
+        Command(Key.V, x, y + 293, 350, T("첫 주민 18명 정착시키기", "Settle 18 people"), "V");
+        Section(y + 320, T("시간", "Time"));
+        Command(Key.Space, x, y + 391, 350, run.Paused ? T("계속하기", "Resume") : T("일시 정지", "Pause"), "Space");
+        Command(Key.Key1, x, y + 435, 89, "1×", "1", run.Speed == 1);
+        Command(Key.Key2, x + 130, y + 435, 89, "4×", "2", run.Speed == 4);
+        Command(Key.Key3, x + 260, y + 435, 90, "16×", "3", run.Speed == 16);
+        Section(y + 463, T("관찰과 기록", "View & history"));
+        Command(Key.G, x, y + 532, 350, ground ? T("지구로 돌아가기", "Return to orbit") : T("지상 내려가기", "Descend to land"), "G");
+        Command(Key.O, x, y + 573, 350, run.Orbit ? T("자동 회전 끄기", "Stop orbiting") : T("자동 회전 켜기", "Start orbiting"), "O");
+        Command(Key.C, x, y + 614, 350, clouds ? T("구름 숨기기", "Hide clouds") : T("구름 보이기", "Show clouds"), "C");
+        Command(Key.N, x, y + 655, 169, T("다음 생태계", "Next biome"), "N");
+        Command(Key.H, x + 202, y + 655, 148, T("역사와 연구", "History"), "H");
+        Command(Key.F11, x, y + 696, 191, T("전체 화면", "Fullscreen"), "F11");
+        Command(Key.L, x + 238, y + 696, 112, T("English", "한국어"), "L");
+        Command(Key.M, x, y + 737, 169, muted ? T("환경음 켜기", "Unmute") : T("환경음 끄기", "Mute"), "M");
+        if (ground && selected >= 0 && w.Town[selected] > 0)
+            Command(Key.P, x + 202, y + 737, 148, following ? T("따라가기 해제", "Stop tracking") : T("개 따라가기", "Follow dog"), "P");
+        Text(x, y + 782, T("I  화면 숨기기       Esc  취소 또는 돌아가기", "I   Hide the HUD      Esc   Cancel or return"), 15, Quiet);
     }
 
-    private void Section(float x, float y, string title)
+    private void Section(float y, string title)
     {
-        DrawLine(new Vector2(x, y), new Vector2(x + 340, y), Border);
-        Text(x, y + 34, title, 16, Quiet, true);
+        DrawLine(new Vector2(Edge, y), new Vector2(Edge + 350, y), Border);
+        Text(Edge, y + 30, title, 15, Quiet);
     }
 
-    private void Bottom(float h)
+    private void Location()
     {
         var w = run.World;
-        var displayCell = selected >= 0 && run.Power == null;
-        if (displayCell)
+        var h = Size.Y;
+        if (selected < 0 || run.Power.HasValue) return;
+        var location = Orbit.Coordinates(Orbit.CellNormal(selected));
+        var lat = $"{Math.Abs(location.Y):0.0}°{(location.Y >= 0 ? "N" : "S")}";
+        var lon = $"{Math.Abs(location.X):0.0}°{(location.X >= 0 ? "E" : "W")}";
+        var place = selected == Earth.Home ? T("한반도", "Korea") : w.Terrain.HeightAt(selected) <= 0 ? T("바다", "Ocean") :
+            Ecoregions.Name(Ecoregions.At(w, selected), english);
+        var rain = w.RainUntil[selected] > w.Tick ? Ecoregions.At(w, selected) == Biome.Alpine
+            ? T("     눈", "     Snow") : T("     비", "     Rain") : "";
+        Text(38, h - 65, place + rain, 21, Paper, true);
+        var status = ground && !run.Tools
+            ? following ? T("개 따라가는 중       Esc 해제", "Following dog       Esc to leave") : w.Residents[selected] > 0 ? T($"주민 {w.Residents[selected]:N0}명", $"Population {w.Residents[selected]:N0}")
+                : T($"수분 {w.Moisture[selected]}%    숲 {w.Forest[selected]}%", $"Moisture {w.Moisture[selected]}%    Forest {w.Forest[selected]}%")
+            : $"{lat}   {lon}     {PlanetTerrain.Elevation(location.X, location.Y):N0} m";
+        Text(38, h - 37, status, 16, Paper, true);
+        if (run.Tools && w.Terrain.Habitable(selected))
+            Text(38, h - 108, T($"주민 {w.Residents[selected]:N0}명    수분 {w.Moisture[selected]}%    수목 {w.Forest[selected]}%",
+                $"People {w.Residents[selected]:N0}    Moisture {w.Moisture[selected]}%    Trees {w.Forest[selected]}%"), 16, Mint, true);
+    }
+
+    private string PowerHint(Blessing power)
+    {
+        if (target < 0) return T("지구에서 육지를 가리키세요", "Point at land on Earth");
+        if (!run.World.Terrain.Habitable(target)) return T("바다와 극지, 높은 산을 피해 주세요", "Choose lower land away from the sea and polar ice");
+        if (!run.World.CanApply(power, target))
+            return run.World.Town[target] > 0 ? T("마을이 있습니다. 다른 땅을 고르세요", "A town already stands here") :
+                run.World.Farms[target] ? T("농경지는 그대로 둡니다", "This land is cultivated") : T("숲이 무성합니다", "This forest is fully grown");
+        return power switch
         {
-            var location = Orbit.Coordinates(Orbit.CellNormal(selected));
-            var lat = $"{Math.Abs(location.Y):0.0}°{(location.Y >= 0 ? "N" : "S")}";
-            var lon = $"{Math.Abs(location.X):0.0}°{(location.X >= 0 ? "E" : "W")}";
-            var place = selected == Earth.Home ? T("한반도", "Korea") : w.Terrain.HeightAt(selected) <= 0 ? T("바다", "Ocean") :
-                w.Town[selected] > 0 ? T("정착지", "Settlement") : w.Forest[selected] >= 35 ? T("숲", "Forest") : T("육지", "Land");
-            Text(40, h - 84, place, 24, Paper, true);
-            Text(40, h - 56, $"{lat}   {lon}     {PlanetTerrain.Elevation(location.X, location.Y):N0} m", 16, Paper, true);
-            if (w.Terrain.Habitable(selected))
-                Text(40, h - 30, T($"주민 {w.Residents[selected]:N0}명     수분 {w.Moisture[selected]}%     수목 {w.Forest[selected]}%",
-                    $"People {w.Residents[selected]:N0}     Moisture {w.Moisture[selected]}%     Trees {w.Forest[selected]}%"), 16, Mint, true);
-            return;
-        }
-        Text(40, h - 80, T("지구 인구", "Population"), 16, Quiet, true);
-        Text(40, h - 35, w.Population.ToString("N0"), 34, Paper, true);
-        Text(178, h - 80, T("정착지", "Towns"), 16, Quiet, true);
-        Text(178, h - 35, w.Villages.ToString("N0"), 32, Paper, true);
-        Text(282, h - 80, T("숲 구역", "Woodland"), 16, Quiet, true);
-        Text(282, h - 35, w.Trees.ToString("N0"), 32, Paper, true);
+            Blessing.Rain => T("클릭해 이틀 동안 비 내리기", "Click for two days of rain"),
+            Blessing.Forest => T("클릭해 주변까지 숲 가꾸기", "Click to grow a forest"),
+            _ => T("클릭해 18명이 살 마을 세우기", "Click to settle 18 people")
+        };
     }
 
     public override void _Draw()
@@ -164,43 +177,34 @@ internal partial class PlanetHud : Control
         var h = Size.Y;
         if (ground)
         {
-            for (var i = 0; i < 76; i++)
+            for (var i = 0; i < 44; i++)
             {
-                var opacity = .57f * Mathf.Pow(1 - i / 76f, 2);
-                DrawRect(new Rect2(0, i * 2, w, 2), new Color(.01f, .04f, .068f, opacity));
-                DrawRect(new Rect2(0, h - 2 - i * 2, w, 2), new Color(.01f, .042f, .068f, opacity * 1.3f));
+                var opacity = .62f * Mathf.Pow(1 - i / 44f, 2);
+                DrawRect(new Rect2(0, i * 3, w, 3), new Color(.01f, .04f, .068f, opacity));
+                DrawRect(new Rect2(0, h - 3 - i * 3, w, 3), new Color(.01f, .042f, .068f, opacity));
             }
         }
-        Clock();
-        Bottom(h);
+        var day = run.World.Tick / Biosphere.TicksPerDay + 1;
+        var state = run.Paused ? T("일시 정지", "Paused") : run.Speed == 1 ? "" : $"{run.Speed}×";
+        Text(38, 53, T($"{day:N0}일째     {state}", $"Day {day:N0}     {state}"), 17, run.Paused ? Gold : Paper, true);
+        Location();
         if (run.Tools) ToolPanel();
         else
         {
-            Hit(Key.Tab, w - 178, 32, 144, 46, T("창조 도구", "Tools"), "Tab");
-            if (run.Power == null)
-                Hit(Key.G, w - 218, h - 85, 184, 49, ground ? T("지구로 돌아가기", "Back to Earth") :
-                    selected < 0 ? T("한반도 내려가기", "Visit Korea") : T("지상 내려가기", "Descend"), "G", size: 16);
-            else Hit(Key.Escape, w - 165, h - 85, 131, 49, T("취소", "Cancel"), "Esc");
+            Command(Key.Tab, w - 159, 53, 119, T("창조 도구", "Tools"), "Tab");
+            if (run.Power.HasValue) Command(Key.Escape, w - 144, h - 41, 104, T("취소", "Cancel"), "Esc");
+            else if (selected < 0 || ground || run.World.Terrain.Habitable(selected))
+                Command(Key.G, w - 203, h - 41, 163, ground ? T("지구로 돌아가기", "Back to Earth") :
+                    selected < 0 ? T("한반도 내려가기", "Visit Korea") : T("지상 내려가기", "Descend"), "G");
         }
         var hint = notice;
-        if (run.Power is { } power)
-        {
-            var name = power == Blessing.Forest ? T("숲 가꾸기", "Grow a forest") : power == Blessing.Rain ? T("비 내리기", "Bring rain") : T("마을 세우기", "Found a village");
-            if (hint == "") hint = name + "    ·    " + (ground ? T("풍경을 클릭하세요", "Click the landscape") : T("육지를 선택하세요", "Select land"));
-        }
+        if (run.Power is { } power && hint.Length == 0) hint = PowerHint(power);
         if (run.Storage is PlanetStorage.Unavailable or PlanetStorage.Conflict or PlanetStorage.Retry)
             hint = run.Storage == PlanetStorage.Retry ? T("저장 재시도 대기 중", "Save pending") : T("저장이 중단되었습니다. 기존 파일을 보존합니다.", "Saving stopped. The existing file is safe.");
         if (hint.Length > 0)
-        {
-            var size = Math.Max(200, bold.GetStringSize(hint, fontSize: 17).X + 50);
-            Panel(new Rect2((w - size) * .5f, h - 83, size, 45), Glass, 22, Border);
-            Text((w - size) * .5f, h - 54, hint, 17, Gold, true, size);
-        }
+            Text(0, h - 40, hint, 17, Gold, true, run.Tools ? w - 410 : w);
         else if (instructions && !run.Tools)
-        {
-            var guide = ground ? T("WASD 이동     드래그 회전     휠 확대", "WASD move     Drag to orbit     Scroll to zoom") :
-                T("드래그 회전     휠 확대     더블클릭 지상 보기", "Drag to rotate     Scroll to zoom     Double-click to descend");
-            Text(0, h - 28, guide, 15, Paper, true, w);
-        }
+            Text(0, h - 40, ground ? T("WASD 이동    Shift 가속    더블클릭으로 다가가기    N 다음 생태계", "WASD move    Shift to sprint    Double-click to approach    N next biome") :
+                T("드래그 회전     휠 확대     더블클릭 지상 보기", "Drag to orbit     Scroll to zoom     Double-click to descend"), 15, Paper, true, w);
     }
 }
