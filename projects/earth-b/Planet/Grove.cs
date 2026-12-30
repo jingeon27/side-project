@@ -10,7 +10,9 @@ internal sealed class Grove(Node3D root, Landscape surface)
     private readonly ShaderMaterial needles = Shader("needles"), grass = Shader("meadow");
     private readonly List<MultiMesh> thickets = new();
     private readonly List<Transform3D> pines = new();
-    private int permanent;
+    private int permanent, previous = -1;
+    private MultiMesh? laneGrass;
+    private ShaderMaterial? wild;
     private float R(float min, float max) => min + (max - min) * dice.NextSingle();
     private static Vector3 Radial(float angle) => new(Mathf.Cos(angle), 0, Mathf.Sin(angle));
 
@@ -26,8 +28,16 @@ internal sealed class Grove(Node3D root, Landscape surface)
         return batch;
     }
 
+    public void Settle(bool present)
+    {
+        if (laneGrass != null) laneGrass.VisibleInstanceCount = present ? 0 : -1;
+    }
+
     public void Grow(int forest)
     {
+        if (forest == previous) return;
+        previous = forest;
+        wild?.SetShaderParameter("growth", forest * .01f);
         foreach (var batch in thickets)
             batch.VisibleInstanceCount = permanent + (pines.Count - permanent) * Math.Clamp(forest, 0, 100) / 100;
     }
@@ -35,6 +45,7 @@ internal sealed class Grove(Node3D root, Landscape surface)
     public void Animate(float elapsed)
     {
         grass.SetShaderParameter("wind", elapsed);
+        wild?.SetShaderParameter("wind", elapsed);
         needles.SetShaderParameter("wind", elapsed);
     }
 
@@ -42,7 +53,12 @@ internal sealed class Grove(Node3D root, Landscape surface)
     {
         needles.SetShaderParameter("twig", Atlas("fir_tree_01_twig_diff"));
         needles.SetShaderParameter("mask_tex", Atlas("fir_tree_01_twig_alpha"));
+        var habitat = surface.Habitat;
+        var evergreen = habitat is Biome.Meadow or Biome.Alpine or Biome.Boreal;
+        var winter = habitat == Biome.Alpine;
         grass.SetShaderParameter("drought", surface.Dryness);
+        grass.SetShaderParameter("biome", (int)habitat);
+        needles.SetShaderParameter("snow", winter ? .91f : habitat == Biome.Boreal ? .12f : 0f);
         var trunks = new CylinderMesh
         {
             BottomRadius = .19f,
@@ -54,21 +70,38 @@ internal sealed class Grove(Node3D root, Landscape surface)
         };
         var rocks = new List<Transform3D>();
         var tufts = new List<Transform3D>();
+        var clearing = new List<Transform3D>();
         var blooms = new List<Transform3D>[] { new(), new(), new() };
-        for (var i = 0; i < 65000; i++)
+        var density = habitat switch { Biome.Desert => 4500, Biome.Alpine => 9000, Biome.Boreal => 30000, _ => 65000 };
+        for (var i = 0; i < density; i++)
         {
             var x = R(-30, 30);
             var z = R(-29, 30);
             var height = surface.Height(x, z);
-            if (height < 1.07f || RoadDistance(x, z) < R(.9f, 1.44f) || Clearing(x, z) < 10f) continue;
+            if (height < 1.07f) continue;
+            var lane = RoadDistance(x, z) < R(.9f, 1.44f) || Clearing(x, z) < 10f;
+            if (lane && surface.Settled && i % 3 != 0) continue;
             var at = new Vector3(x, height - .05f, z);
             var scale = R(.38f, 1.22f);
-            tufts.Add(new Transform3D(new Basis(Vector3.Up, R(0, 6.28f)).Scaled(new Vector3(scale, R(.51f, 1.28f), scale)), at));
-            if (i % 8 == 0 && Mathf.Sin(.9f * x + .36f * z) + Mathf.Sin(z * 1.86f) > .49f)
+            var lowGrass = surface.Settled
+                ? Mathf.SmoothStep(.75f, 3.09f, new Vector2(x + 1.1f, z - 7.1f).Length() + .25f * Mathf.Sin(z * 4 + x * 1.9f))
+                : 1;
+            var blade = R(.51f, 1.22f) * Mathf.Lerp(.22f, 1, lowGrass);
+            if (habitat == Biome.Alpine)
+            {
+                if (Mathf.Sin(.33f * x + .5f * z) + Mathf.Sin(.26f * x + .31f * z) < 1.29f) continue;
+                blade *= .62f;
+            }
+            if (habitat == Biome.Savanna) blade *= 1.24f;
+            if (habitat == Biome.Desert && height > 1.95f && i % 7 != 0) continue;
+            (lane ? clearing : tufts).Add(new Transform3D(new Basis(Vector3.Up, R(0, 6.28f)).Scaled(new Vector3(scale, blade, scale)), at));
+            if (!lane && habitat is not (Biome.Desert or Biome.Alpine or Biome.Savanna) && lowGrass > .55f && i % 8 == 0 && Mathf.Sin(.9f * x + .36f * z) + Mathf.Sin(z * 1.86f) > .49f)
                 blooms[dice.Next(3)].Add(new Transform3D(new Basis(Vector3.Up, x).Scaled(Vector3.One * R(.53f, 1.28f)), at));
         }
-        Batch(GrassMesh(), tufts, false);
-        for (var i = 0; i < 3; i++) Batch(Flowers(i), blooms[i], false);
+        var tuft = GrassMesh();
+        Batch(tuft, tufts, false);
+        if (clearing.Count > 0) laneGrass = Batch(tuft, clearing, false);
+        for (var i = 0; i < 3; i++) if (blooms[i].Count > 0) Batch(Flowers(i), blooms[i], false);
 
         void Tree(float x, float z, float size)
         {
@@ -80,26 +113,40 @@ internal sealed class Grove(Node3D root, Landscape surface)
             var x = R(-103, 103);
             var z = R(-95, 90);
             var y = surface.Height(x, z);
-            if (x * x + z * z < 18 * 18 || y < .6f || y > surface.Snowline - 2 || Clearing(x, z) < 15) continue;
+            if (x * x + z * z < 18 * 18 || y < .6f || y > (winter ? 17 : surface.Snowline - 2) || Clearing(x, z) < 15) continue;
             if ((i % 4 == 0 && y < 8f) || y < 1.6f)
             {
                 var scale = R(.28f, 1.8f);
                 rocks.Add(new Transform3D(new Basis(Vector3.Up, R(0, 6.28f)).Scaled(new Vector3(scale, scale * R(.65f, 1.8f), scale * R(.57f, .95f))), new Vector3(x, y - .35f, z)));
             }
-            if (y > 1.15f && Mathf.Sin(x * .13f) + Mathf.Sin(.18f * z - .17f * x) > -.1f) Tree(x, z, R(.49f, 1.36f));
+            if (evergreen && y > 1.15f && Mathf.Sin(x * .13f) + Mathf.Sin(.18f * z - .17f * x) > (habitat == Biome.Boreal ? -.94f : winter ? .55f : -.1f))
+                Tree(x, z, R(.49f, 1.36f));
         }
-        Tree(10.5f, 5, 1.23f); Tree(12, 10, 1.6f); Tree(-8, 5, 1.42f); Tree(-8.4f, -3, .87f);
-        permanent = pines.Count;
-        for (var i = 0; i < 175; i++)
+        if (evergreen)
         {
-            var a = R(0, Mathf.Tau);
-            var d = R(11, 40);
-            var x = d * Mathf.Cos(a); var z = d * Mathf.Sin(a);
-            if (surface.Height(x, z) > .74f && Clearing(x, z) > 13 && (z < 0 || MathF.Abs(x) > 9) && RoadDistance(x, z) > 2) Tree(x, z, R(.46f, 1.14f));
+            if (habitat == Biome.Boreal)
+            {
+                for (var n = 0; n < 65; n++)
+                {
+                    var x = R(-22, 26);
+                    var z = R(-36, -6);
+                    if (Clearing(x, z) > 11 && surface.Height(x, z) > 1 && RoadDistance(x, z) > 1.8f) Tree(x, z, R(.78f, 1.56f));
+                }
+            }
+            Tree(10.5f, 5, 1.23f); Tree(12, 10, 1.6f); Tree(-8, 5, 1.42f); Tree(-8.4f, -3, .87f);
+            permanent = pines.Count;
+            for (var i = 0; i < 175; i++)
+            {
+                var a = R(0, Mathf.Tau);
+                var d = R(11, 40);
+                var x = d * Mathf.Cos(a); var z = d * Mathf.Sin(a);
+                if (surface.Height(x, z) > .74f && Clearing(x, z) > 13 && (z < 0 || MathF.Abs(x) > 9) && RoadDistance(x, z) > 2) Tree(x, z, R(.46f, 1.14f));
+            }
+            var trunkTransforms = pines.Select(p => p.TranslatedLocal(Vector3.Up * 3.35f)).ToList();
+            thickets.Add(Batch(trunks, trunkTransforms));
+            thickets.Add(Batch(Canopy(), pines));
         }
-        var trunkTransforms = pines.Select(p => p.TranslatedLocal(Vector3.Up * 3.35f)).ToList();
-        thickets.Add(Batch(trunks, trunkTransforms));
-        thickets.Add(Batch(Canopy(), pines));
+        else wild = WildFlora.Plant(root, surface, habitat);
         var stone = new SphereMesh
         {
             RadialSegments = 9,
@@ -108,7 +155,7 @@ internal sealed class Grove(Node3D root, Landscape surface)
             Height = 1.28f,
             Material = new StandardMaterial3D { AlbedoTexture = Atlas("rock_face_03_diff"), AlbedoColor = new Color("aebec4"), Roughness = 1 }
         };
-        Batch(stone, rocks);
+        if (rocks.Count > 0) Batch(stone, rocks);
     }
 
     private ArrayMesh GrassMesh()
@@ -120,7 +167,7 @@ internal sealed class Grove(Node3D root, Landscape surface)
         {
             var axis = Radial(n * 2.4f);
             var start = axis * R(.01f, .22f);
-            var width = axis.Cross(Vector3.Up) * R(.015f, .039f);
+            var width = axis.Cross(Vector3.Up) * R(.008f, .023f);
             var end = start + Vector3.Up * R(.22f, .55f) + axis * R(.13f, .32f);
             tool.SetColor(new Color(R(.61f, 1), R(.74f, 1), R(.48f, 1)));
             tool.SetNormal(Vector3.Up);
@@ -149,10 +196,12 @@ internal sealed class Grove(Node3D root, Landscape surface)
         for (var j = 0; j < 7; j++)
         {
             var axis = Radial(j * Mathf.Tau / 7);
-            var side = axis.Cross(Vector3.Up) * .037f;
-            var tip = top + axis * .081f + Vector3.Up * .034f;
-            tool.SetColor(new Color("ffad25")); tool.AddVertex(top);
-            tool.SetColor(tint); tool.AddVertex(tip + side); tool.AddVertex(tip - side);
+            var side = axis.Cross(Vector3.Up) * .023f;
+            var rim = top + axis * .043f + Vector3.Up * (.012f + .006f * Mathf.Sin(j));
+            var tip = top + axis * .066f + Vector3.Up * .017f;
+            tool.SetColor(new Color("ec901a")); tool.AddVertex(top);
+            tool.SetColor(tint); tool.AddVertex(rim + side); tool.AddVertex(rim - side);
+            tool.AddVertex(rim - side); tool.AddVertex(rim + side); tool.AddVertex(tip);
         }
         return tool.Commit();
     }

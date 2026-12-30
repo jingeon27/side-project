@@ -12,6 +12,8 @@ internal sealed class Landscape
     private readonly Vector2 region;
     private readonly float basin;
     private readonly int seed;
+    public Biome Habitat { get; }
+    public bool Settled { get; }
     public float Dryness { get; }
     public float Snowline { get; }
     public ShaderMaterial Material { get; }
@@ -22,19 +24,44 @@ internal sealed class Landscape
 
     public Landscape(Biosphere world, int cell)
     {
+        Habitat = Ecoregions.At(world, cell);
+        Settled = world.Town[cell] > 0;
         seed = cell * 631 + world.Seed;
         region = Orbit.Coordinates(Orbit.CellNormal(cell));
         basin = PlanetTerrain.Elevation(region.X, region.Y);
         noise = new FastNoiseLite { Seed = seed, Frequency = .021f, FractalOctaves = 5, FractalGain = .52f };
-        Dryness = Mathf.Clamp((55 - world.Terrain.Fertility(cell)) / 40f, 0, .85f);
-        Snowline = Math.Clamp(38 - Math.Abs(region.Y) * .40f - basin * .002f, 10, 60);
+        Dryness = Habitat switch
+        {
+            Biome.Desert => 1,
+            Biome.Savanna => .86f,
+            Biome.Rainforest => 0,
+            _ => Mathf.Clamp((55 - world.Terrain.Fertility(cell)) / 40f, 0, .7f)
+        };
+        Snowline = Habitat switch
+        {
+            Biome.Alpine => 2.4f,
+            Biome.Boreal => 12,
+            Biome.Meadow => Math.Clamp(42 - Math.Abs(region.Y) * .40f - basin * .002f, 10, 60),
+            _ => 250
+        };
         Material = Shader("ground");
+        var surface = Habitat switch
+        {
+            Biome.Desert => "sand_02",
+            Biome.Alpine => "snow_03",
+            Biome.Rainforest or Biome.Boreal => "forest_ground_04",
+            _ => "grass_path_2"
+        };
+        Material.SetShaderParameter("soil", Atlas(surface + "_diff"));
+        Material.SetShaderParameter("grain", Atlas(surface + "_nor_gl"));
         Material.SetShaderParameter("grass", Atlas("aerial_grass_rock_diff"));
         Material.SetShaderParameter("gravel", Atlas("rocky_terrain_02_diff"));
         Material.SetShaderParameter("crag", Atlas("rock_face_03_diff"));
         Material.SetShaderParameter("rugged", Atlas("rock_face_03_nor_gl"));
         Material.SetShaderParameter("snowline", Snowline);
         Material.SetShaderParameter("dryness", Dryness);
+        Material.SetShaderParameter("biome", (int)Habitat);
+        Material.SetShaderParameter("trail", world.Town[cell] > 0);
     }
 
     public static Texture2D Atlas(string name) => GD.Load<Texture2D>($"res://Atlas/{name}_1k.jpg");
@@ -51,12 +78,33 @@ internal sealed class Landscape
         var plateau = 1 - Mathf.SmoothStep(12, 26, Clearing(x, z));
         var rock = MathF.Pow(ridge, 2.3f);
         var relief = high == 0 ? 0 : PlanetTerrain.Elevation(region.X + x * .014, region.Y - z * .014);
-        var massif = high * (21 + Mathf.Clamp((relief - basin) * .011f, -12, 26) + 23 * raw + rock * 32);
+        // Vary the distant skyline on a larger scale than the near shore.
+        var massif = high * (16 + Mathf.Clamp((relief - basin) * .009f, -13, 21) +
+            17 * noise.GetNoise2D(x * .32f + 89, z * .32f) + 11 * raw + rock * 17);
         var bluffs = hills * (2.8f + 5.4f * raw + 6.8f * rock) + massif * .62f;
         var coast = (x + 31 + .23f * z + 5 * noise.GetNoise2D(x + 132, z - 9)) / 25f;
-        var shore = Mathf.Sqrt(coast * coast + Mathf.Pow((z + 14) / 38, 2));
+        var shore = Habitat switch
+        {
+            Biome.Rainforest => Mathf.Abs((x + 20 + 4 * Mathf.Sin(z * .13f) + raw * 3) / 12),
+            Biome.Alpine => Mathf.Sqrt(Mathf.Pow((x - 17) / 23, 2) + Mathf.Pow((z + 34) / 20, 2)),
+            Biome.Boreal => Mathf.Abs((x + 18 + z * .29f + raw * 3) / 8),
+            Biome.Desert => Mathf.Sqrt(Mathf.Pow((x + 24) / 23, 2) + Mathf.Pow((z + 16) / 22, 2)),
+            _ => Mathf.Sqrt(coast * coast + Mathf.Pow((z + 14) / 38, 2))
+        };
         var lake = (1 - Mathf.SmoothStep(.62f, 1.19f, shore));
-        var field = bench + bluffs - lake * (7 + bluffs * .9f) + noise.GetNoise2D(x * 3, z * 3) * (.29f + hills * .48f);
+        if (Habitat == Biome.Desert)
+        {
+            // Asymmetric wind-facing ridges and long sand slopes. The lake cuts a sheltered oasis.
+            var dune = Mathf.Sin(.086f * z + .039f * x + noise.GetNoise2D(x * .26f, z * .23f) * 2.3f);
+            bluffs = (1 + 8 * MathF.Pow(1 - Math.Abs(dune), 1.42f)) * hills + high * (7 + raw * 5);
+        }
+        else if (Habitat == Biome.Savanna) bluffs *= .29f;
+        else if (Habitat == Biome.Alpine) bluffs = bluffs * 1.1f + high * (17 * Mathf.Sin(x * .048f) + 8);
+        else if (Habitat == Biome.Boreal) bluffs *= .53f;
+        else if (Habitat == Biome.Rainforest) bluffs *= .72f;
+        if (Habitat == Biome.Savanna) lake *= .18f;
+        var field = bench + bluffs - lake * (7 + bluffs * .9f) + noise.GetNoise2D(x * 3, z * 3) *
+            (Habitat == Biome.Desert ? .045f : .29f + hills * .48f);
         return Mathf.Lerp(field, 3.25f + .049f * (TownZ - z) + .021f * x + .34f * raw, plateau);
     }
 
@@ -67,6 +115,7 @@ internal sealed class Landscape
         static float Width(float k) => k * .385f + Mathf.Sign(k) * Mathf.Pow(Mathf.Abs(k) / half, 5) * 345;
         var v = new Vector3[side * side];
         var normals = new Vector3[v.Length];
+        var tangent = new float[v.Length * 4];
         var colors = new Color[v.Length];
         var uv = new Vector2[v.Length];
         var triangles = new int[(side - 1) * (side - 1) * 6];
@@ -92,11 +141,17 @@ internal sealed class Landscape
                 var a = v[Math.Min(side - 1, i + 1) + j * side] - v[Math.Max(0, i - 1) + j * side];
                 var b = v[i + Math.Min(side - 1, j + 1) * side] - v[i + Math.Max(0, j - 1) * side];
                 normals[k] = b.Cross(a).Normalized();
+                var east = a.Normalized();
+                tangent[k * 4] = east.X;
+                tangent[k * 4 + 1] = east.Y;
+                tangent[k * 4 + 2] = east.Z;
+                tangent[k * 4 + 3] = -1;
             }
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = v;
         arrays[(int)Mesh.ArrayType.Normal] = normals;
+        arrays[(int)Mesh.ArrayType.Tangent] = tangent;
         arrays[(int)Mesh.ArrayType.Color] = colors;
         arrays[(int)Mesh.ArrayType.TexUV] = uv;
         arrays[(int)Mesh.ArrayType.Index] = triangles;
