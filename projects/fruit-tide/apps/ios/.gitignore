@@ -1,0 +1,11 @@
+.data/
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+*.ipa
+*.xcarchive
+*.mobileprovision
+*.p12
+*.p8
+Popo/popo-island.html
