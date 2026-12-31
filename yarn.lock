@@ -5401,6 +5401,29 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@midnight/web@workspace:projects/midnight/apps/web":
+  version: 0.0.0-use.local
+  resolution: "@midnight/web@workspace:projects/midnight/apps/web"
+  dependencies:
+    "@amplitude/analytics-browser": "catalog:"
+    "@playwright/test": "catalog:"
+    "@side/config": "workspace:*"
+    "@types/node": "catalog:"
+    "@types/react": "catalog:"
+    "@types/react-dom": "catalog:"
+    "@types/three": "catalog:"
+    "@vitejs/plugin-react": "catalog:"
+    dayjs: "catalog:"
+    eslint: "catalog:"
+    jiti: "catalog:"
+    react: "catalog:"
+    react-dom: "catalog:"
+    three: "catalog:"
+    vite: "catalog:"
+    vitest: "catalog:"
+  languageName: unknown
+  linkType: soft
+
 "@napi-rs/lzma-linux-x64-gnu@npm:1.5.1":
   version: 1.5.1
   resolution: "@napi-rs/lzma-linux-x64-gnu@npm:1.5.1"
@@ -9083,6 +9106,12 @@ __metadata:
     ts-pattern: "catalog:"
     typescript: "catalog:"
     zod: "catalog:"
+  languageName: unknown
+  linkType: soft
+
+"@side/midnight@workspace:projects/midnight":
+  version: 0.0.0-use.local
+  resolution: "@side/midnight@workspace:projects/midnight"
   languageName: unknown
   linkType: soft
 
