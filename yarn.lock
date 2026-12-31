@@ -1936,7 +1936,7 @@ __metadata:
     "@tailwindcss/postcss": "catalog:"
     "@types/react": "catalog:"
     "@types/react-dom": "catalog:"
-    "@types/three": "npm:0.180.0"
+    "@types/three": "catalog:"
     "@use-funnel/core": "npm:0.1.0"
     "@vitejs/plugin-react": "catalog:"
     eslint: "catalog:"
@@ -1945,7 +1945,7 @@ __metadata:
     react: "catalog:"
     react-dom: "catalog:"
     tailwindcss: "catalog:"
-    three: "npm:0.180.0"
+    three: "catalog:"
     vite: "catalog:"
     wrangler: "npm:4.163.0"
   languageName: unknown
@@ -5400,6 +5400,29 @@ __metadata:
   checksum: 10c0/38c69e9b9990e6cee715c7bbfa2752f943b42575acadb36facf19bb831f1520c469f854277439154258e0e1dc8650cc85038230d1f451e3f6b62e8faeaa1126c
   languageName: node
   linkType: hard
+
+"@midnight/web@workspace:projects/midnight/apps/web":
+  version: 0.0.0-use.local
+  resolution: "@midnight/web@workspace:projects/midnight/apps/web"
+  dependencies:
+    "@amplitude/analytics-browser": "catalog:"
+    "@playwright/test": "catalog:"
+    "@side/config": "workspace:*"
+    "@types/node": "catalog:"
+    "@types/react": "catalog:"
+    "@types/react-dom": "catalog:"
+    "@types/three": "catalog:"
+    "@vitejs/plugin-react": "catalog:"
+    dayjs: "catalog:"
+    eslint: "catalog:"
+    jiti: "catalog:"
+    react: "catalog:"
+    react-dom: "catalog:"
+    three: "catalog:"
+    vite: "catalog:"
+    vitest: "catalog:"
+  languageName: unknown
+  linkType: soft
 
 "@napi-rs/lzma-linux-x64-gnu@npm:1.5.1":
   version: 1.5.1
@@ -9083,6 +9106,12 @@ __metadata:
     ts-pattern: "catalog:"
     typescript: "catalog:"
     zod: "catalog:"
+  languageName: unknown
+  linkType: soft
+
+"@side/midnight@workspace:projects/midnight":
+  version: 0.0.0-use.local
+  resolution: "@side/midnight@workspace:projects/midnight"
   languageName: unknown
   linkType: soft
 

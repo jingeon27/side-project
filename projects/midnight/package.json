@@ -1,0 +1,13 @@
+{
+  "name": "@side/midnight",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "yarn workspace @midnight/web dev",
+    "build": "yarn workspace @midnight/web build",
+    "typecheck": "yarn workspace @midnight/web typecheck",
+    "test": "yarn workspace @midnight/web test",
+    "test:e2e": "yarn workspace @midnight/web test:e2e",
+    "check": "yarn workspace @midnight/web check"
+  }
+}
