@@ -113,7 +113,7 @@ public sealed class AtmosphereTests
         var earth = new Biosphere();
         AdvanceTo(earth, 554);
         var bytes = Save(earth);
-        Assert.Equal(3, BitConverter.ToInt32(bytes));
+        Assert.Equal(4, BitConverter.ToInt32(bytes));
         var copy = Read(bytes);
         Assert.Equal(bytes, Save(copy));
         for (var i = 0; i < Cells; ++i) Assert.Equal(earth.WeatherAt(i), copy.WeatherAt(i));
@@ -131,6 +131,14 @@ public sealed class AtmosphereTests
         Assert.Equal(settled.Town, earlier.Town);
         Assert.Equal(settled.WeatherAt(Korea).Temperature, earlier.WeatherAt(Korea).Temperature);
         Assert.Equal(Save(earlier), Save(Read(Save(earlier))));
+        var v3 = bytes[..(v2.Length + Enumerable.Range(0, Cells).Count(i => settled.Terrain.HeightAt(i) > 0))];
+        v3[0] = 3;
+        var withSnow = Read(v3);
+        Assert.Equal(settled.Population, withSnow.Population);
+        Assert.Equal(settled.WeatherAt(Korea), withSnow.WeatherAt(Korea));
+        Assert.True(withSnow.EcologyAt(Korea).Oxygen > 0);
+        v3[^1] = 101;
+        Assert.Throws<InvalidDataException>(() => Read(v3));
         bytes[^1] = 101;
         Assert.Throws<InvalidDataException>(() => Read(bytes));
     }

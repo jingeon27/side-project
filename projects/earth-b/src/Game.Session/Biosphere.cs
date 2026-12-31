@@ -13,7 +13,7 @@ public sealed partial class Biosphere
     public const int Width = 128, Height = 64;
     public const int TicksPerDay = 8;
     public const int Migrants = 15;
-    private const int Count = Width * Height, Version = 3, RainLength = 16;
+    private const int Count = Width * Height, Version = 4, RainLength = 16;
     private readonly int[] land;
     private readonly bool[] coast = new bool[Count];
     private readonly bool[] woodland = new bool[Count];
@@ -51,7 +51,11 @@ public sealed partial class Biosphere
             Moisture[i] = (byte)(12 + Terrain.Fertility(i) * 3 / 5 + (coast[i] ? 12 : 0));
             if (Roll(i, 700, 1000) < Terrain.Fertility(i) - 30) Grove(i, planted: false);
         }
-        if (initialize) InitializeSnow();
+        if (initialize)
+        {
+            InitializeSnow();
+            InitializeEcology();
+        }
     }
 
     private int Roll(int cell, int stream, int limit, int index = 0) =>
@@ -175,7 +179,16 @@ public sealed partial class Biosphere
             if (Terrain.HeightAt(i) > 0 && !Terrain.Habitable(i)) MeltOrAccumulate(i, WeatherAt(i));
         // Stagger the soil updates over one second and the settlement updates over one day.
         for (var n = Tick % 4; n < land.Length; n += 4) GrowSoil(land[n]);
-        if (Tick % TicksPerDay == 0 && Villages == 0) Dawn();
+        for (var i = Tick % TicksPerDay; i < Count; i += TicksPerDay)
+        {
+            var marine = Terrain.HeightAt(i) <= 0;
+            if (marine || Terrain.Habitable(i)) CycleLife(i, marine);
+        }
+        if (Tick % TicksPerDay == 0)
+        {
+            CarryRunoff();
+            if (Villages == 0) Dawn();
+        }
         for (var n = Tick % TicksPerDay; n < land.Length; n += TicksPerDay)
             if (Town[land[n]] > 0) GrowTown(land[n]);
     }
@@ -230,7 +243,10 @@ public sealed partial class Biosphere
             {
                 fields++;
                 // Overwintering fields feed fewer people until the thaw.
-                supply += Terrain.Fertility(j) * Moisture[j] / (140 + snow[j]);
+                // Mixed fields benefit from pollination. Wind-pollinated crops still
+                // produce a reduced harvest when the local insects have died back.
+                var harvest = Terrain.Fertility(j) * Moisture[j] / (140 + snow[j]);
+                supply += harvest * (90 + ecology[j].Pollinators / 4) / 100;
                 continue;
             }
             if (Town[j] > 0 || !Terrain.Habitable(j)) continue;
@@ -245,7 +261,8 @@ public sealed partial class Biosphere
             SetForest(best, 0);
             Farms[best] = true;
         }
-        var capacity = Moisture[i] / 2 + (coast[i] ? 20 : 0) + supply;
+        var fishing = (int)(ecology[i].Fish * Hydrography.Freshwater(i) * .13f);
+        var capacity = Moisture[i] / 2 + (coast[i] ? 20 : 0) + supply + fishing;
         var people = Residents[i] + Math.Clamp((capacity - Residents[i]) / 6, -6, 9);
         SetPopulation(i, people < 6 ? 0 : people);
 
@@ -283,6 +300,11 @@ public sealed partial class Biosphere
         WriteOrigins(writer);
         for (var i = 0; i < Count; ++i)
             if (Terrain.HeightAt(i) > 0) writer.Write(snow[i]);
+        for (var i = 0; i < Count; ++i)
+        {
+            var marine = Terrain.HeightAt(i) <= 0;
+            if (marine || Terrain.Habitable(i)) ecology[i].Write(writer, marine);
+        }
     }
 
     // Live observers share the last migration while disk saves keep announcements session-local.
@@ -336,16 +358,18 @@ public sealed partial class Biosphere
             world.Farms[i] = farm == 1;
         }
         world.ReadOrigins(reader, version);
-        if (version < 3)
-        {
-            world.InitializeSnow();
-            return world;
-        }
-        for (var i = 0; i < Count; ++i)
+        if (version < 3) world.InitializeSnow();
+        else for (var i = 0; i < Count; ++i)
         {
             if (world.Terrain.HeightAt(i) <= 0) continue;
             world.snow[i] = reader.ReadByte();
             if (world.snow[i] > 100) throw new InvalidDataException("Invalid snow cover.");
+        }
+        if (version < 4) world.InitializeEcology();
+        else for (var i = 0; i < Count; ++i)
+        {
+            var marine = world.Terrain.HeightAt(i) <= 0;
+            if (marine || world.Terrain.Habitable(i)) world.ecology[i] = FoodWeb.Read(reader, marine);
         }
         return world;
     }
