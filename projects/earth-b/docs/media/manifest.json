@@ -1,5 +1,5 @@
 {
-  "commit": "5c1933c28f4bf48b17d73104e49cbe83d6eb0d8f",
+  "commit": "a4128c1727c2073fb56419687b3c203959a76589",
   "capture": "macOS arm64 / Release / ko",
   "planetSeed": 7,
   "scenarioSeed": 7,
@@ -9,16 +9,16 @@
       "file": "africa.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1895973,
-      "sha256": "276774eabc2ea51cec346628ccb3899d523ffe15e8b142176f6bbc211f2f74f7",
+      "bytes": 1883034,
+      "sha256": "41acb04b18d3d2b0ae5999e15c640a46cb3bd91998b5f61b4a20fec762528a6a",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "alpine.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1747739,
-      "sha256": "59dfff1f80b0e6d180abb80eeb5971df7c33e62d902438cd1ed6e368258e44ee",
+      "bytes": 1736247,
+      "sha256": "d18002b97a8d9e745316ad4cf5ede2b6bf44650b01ffd422d4b12aa973fefd43",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
@@ -38,27 +38,59 @@
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
+      "file": "autumn.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 2106402,
+      "sha256": "10f6ca687a3de572aec94510c15403fb53f6b4d16f20a52f7d0482a7c8995af4",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
       "file": "boreal.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1363796,
-      "sha256": "2e5bdc2e2464696c6464d455c4582641e9408250dc613ea1c646c26d290da9f4",
+      "bytes": 1376693,
+      "sha256": "79daf9c986ccf1f0320917d01ce3cb4dd0ddac1cb444d9f6ceb8b46bdac340e2",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "branches.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1779918,
+      "sha256": "8ec03eda8a6d3d156fa44ea6d255d6d081fbaf19b301cbc7d1fdff4c58ed1dd2",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "budding.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1670796,
+      "sha256": "438d14120c6c643a219f0c91e3f53396a805b725c96eb9bf000a2c869508c4e4",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "camp-watch.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1913958,
+      "sha256": "e08c7b692c8d8b330ffcb4603cb43366224fd8b662c746393f119a165f6f843f",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "camp.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1912142,
-      "sha256": "9cf843b46bdf06a74eb8909416f7b00c9ab3e65ecd1a876943e5842b93ea0b8e",
+      "bytes": 1934296,
+      "sha256": "73c8bfb02bdbbaf625f19a6c8b58d3ec730711509310c7122332c2ceec257868",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "community.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1701428,
-      "sha256": "a17a43a877b259aee06347309f7a27f8db229294575e3004f16a059c636cc9fe",
+      "bytes": 1683890,
+      "sha256": "1f1451f8d1c2006e836567b514883402ac9c37ce9ea5c511272ab03f021d16cb",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
@@ -73,56 +105,80 @@
       "file": "crops.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1687913,
-      "sha256": "804dda8366cf69f08d9242e1cd957c53f920448e68a5423b44416ebdef242a58",
+      "bytes": 1670951,
+      "sha256": "adf355037b074a3468060c92755679cacac100434e943b4b909b150903ff9279",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "decomposition.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1455447,
+      "sha256": "8c8e7ae829801b34c4d22512c0449864e14bd93bae4a22cdb45ef5425719751f",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "deer.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1695664,
-      "sha256": "59dc6ea910a183fbfc4b3754fcb41e075ef03521575dc32522362531b9dfa57d",
+      "bytes": 1701758,
+      "sha256": "4580502857dbe41af60e564f3adc7375e1bd7b3b6ab327bb435425a74d64139c",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "desert.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1428140,
-      "sha256": "4387eed61e2c93fe9d6adbf65758feeb95b48047fca45cd916dc63554230c7ba",
+      "bytes": 1287565,
+      "sha256": "9f3179f95703f2f4d24134d523f125cc74dff3485869c25c3483e5543c6fee22",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "discovery.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1031862,
-      "sha256": "6a4e330a5d6e8d7a81d38fc84d1be054ce7867bb10ba52ab334a31e871b549ed",
+      "bytes": 1033544,
+      "sha256": "b2fe5f1dcd7191371f0c5f1eeb7902b8602cc9eaf72eac4119f16efd74e604e9",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "dog.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1711210,
-      "sha256": "63d274e52142f677a5cda34d38096fe3a5ded76c668360485e9217c4aad375ab",
+      "bytes": 1714684,
+      "sha256": "5da78d897ba1b2f106e63650d97c4e6a1fb63b3e6aff47ea98546eaabe0a74d4",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "dormancy.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1691762,
+      "sha256": "cd0864c0b412afcf5c47dd45f1bd7b6f759cf5fbd6dc6dceb6127da099e45096",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "dusk.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1502717,
-      "sha256": "f3845cbc1fbdb2d1451a95bb2382dc894fc89b74a469ab0fb5924f5e70248036",
+      "bytes": 1588222,
+      "sha256": "238f83e7c63cfdaa0e03f3a7701d2f9a72385fb454ff6ebb356085e8d71fe913",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "elephants.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1739971,
+      "sha256": "f16a8a27c292fa6f38f213f3cbe4d74f852382d24a50322431a7c971a6c76ae3",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "farming.png",
       "width": 1440,
       "height": 810,
-      "bytes": 2069255,
-      "sha256": "6c9b83f21fcabf9ce3ef1e7223b5f92ee3c7cc7781c85d7772388ba42f22ef75",
+      "bytes": 2087747,
+      "sha256": "cff134906604fbcd5e5351b4e3c904ee1ab09ad17bed119d10b6908823da8397",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
@@ -142,6 +198,30 @@
       "renderer": "Avalonia.Headless"
     },
     {
+      "file": "forest-floor.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1991775,
+      "sha256": "ce2c919b05b01764bc42178a298f36cae80e4f8f063a18ad110a6a2f2861360f",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "freshwater.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 848381,
+      "sha256": "904ce6925e66852f4a7fd4e2eadcd4e044cbf6cfb059a0faa9d970b59376bb4e",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "gatherer.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1841271,
+      "sha256": "008b20eeb9b1b5069567a0ffa6587bcc6a1886da9d89aacf742678aa7ad3c5e2",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
       "file": "glaciers.png",
       "width": 1440,
       "height": 810,
@@ -153,8 +233,8 @@
       "file": "hamlet.png",
       "width": 1440,
       "height": 810,
-      "bytes": 2072616,
-      "sha256": "a66c2b48ebbcc122d1dac393813dd39c273fbf859f653f6f4252f1a96333cc31",
+      "bytes": 2094769,
+      "sha256": "c7d130984a82c85987a63ea828795ab6c608038afb4eb796469014d2d5678e90",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
@@ -166,35 +246,67 @@
       "renderer": "Avalonia.Headless"
     },
     {
+      "file": "herd.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1361618,
+      "sha256": "c577837c2c1cbd13707790daacc804dc2adbe6bdf572d4ff6af18b2e75c9f3a0",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
       "file": "hoofprints.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1741245,
-      "sha256": "42875c32664522f6125d8be9bbba7113f10094cae0dc3d509f410d38abaaf274",
+      "bytes": 1535911,
+      "sha256": "8cb8d64cb04d31df93be39adda42605cce5a124468cd0d478ad0e62c8ae52ceb",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "host.png",
       "width": 1440,
       "height": 810,
-      "bytes": 581246,
-      "sha256": "a6885429a0301448778decb395d06866827ce61f55847624fac6be0681ec4f40",
+      "bytes": 582932,
+      "sha256": "946a9885b974f73e66b9689b54afbb30f3ed41e90be7ac9fd53db3e8deee521a",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "kelp.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1433411,
+      "sha256": "177303a891aebba17ebce213eae8e3e2d9b91291332fc2fba86778e7d18a9dea",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "maple.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1852537,
+      "sha256": "602d9c7f076e37f2a139228d3056e7a4d333918294b37d07984522bc63efbcb2",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "marine.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 842784,
+      "sha256": "fa0e9ce7e0757f902c9201bc04237eef8ac3809989bade8e653cebaddae99da3",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "meadow.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1945988,
-      "sha256": "50e4981430faf47ddd96c34d52d51120c22cb0967f7b481731244d2f04cdecc3",
+      "bytes": 2002240,
+      "sha256": "c3819d39a2697f8c247a21065a2fc83ea41100a898f834339c8ed5b999f899eb",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "midnight.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1394599,
-      "sha256": "5f9053cd3be7f6ac9de02fa552a778d64b18dec0e23fdac6c668da0fca0a4961",
+      "bytes": 1398005,
+      "sha256": "0b1167a12df362f665acd8385ac571b97dc6f35dde84616084b4d544d6b3e7ea",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
@@ -209,104 +321,168 @@
       "file": "morning-mist.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1377308,
-      "sha256": "c0cc182382a21d43a496c3aca560534ef309ac1461c233c93788aa6cef985bdf",
+      "bytes": 1498444,
+      "sha256": "fbdda6efdf4b9e215afad84c0b216fb28de1b5c814eb9b6e4c187aa91f6d4864",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "multiplayer.png",
       "width": 1440,
       "height": 810,
-      "bytes": 578267,
-      "sha256": "19607b6ff3397e9ad6b990b2b93649acd4e8876f7b4e4badc528ef5c1d450414",
+      "bytes": 579707,
+      "sha256": "4a8e02d5edd8144bece2115954b1b837f571844c8b55c3da99f012f359d879a1",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "nectar.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1916451,
+      "sha256": "2b8cc955222f0939205764a2e546f77488b0abbc410964797c6fe9f037e42fff",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "observing.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1948052,
+      "sha256": "ea6e1a8f2187d741c191cbb049ffd2857203967ec898a3e0a6a40c42a9f141fc",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "orbit.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1062462,
-      "sha256": "b8ef914f30ec3ab0c871570f37b471080bff61819d883afc8286f57488a1a91a",
+      "bytes": 1064347,
+      "sha256": "65fa5282d7f10430dfd6895fb24ac673df1b7cbd04f9e7725ba159212e70950b",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "plankton.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 881071,
+      "sha256": "bc4e1911ad2b8ca45fcb839f3c5df3466bcb24254148bbb1287bd2dd2dd50d05",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "polar-night.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1391250,
-      "sha256": "ca75f98ee54f8c8d60e224e55845c76d414586862bf14974f6d6ca4fbe502973",
+      "bytes": 1378229,
+      "sha256": "9831f1b739693eb83311207676598d579656249882b3eab6b0a262775e9578af",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "rain.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1685346,
-      "sha256": "59a7558b4916c3b339bdd06f5a020e69d6462194a024a75d6f0170aca6460f1b",
+      "bytes": 1767383,
+      "sha256": "baa23a61a81408f05cd64876acf53030bdc96ec0d1dcd67d006d4c4c67f707b8",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "rainforest.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1659507,
-      "sha256": "49f26f6bc4db3cb7ac66a71065a3980869548e4e4f3b97146e5b2f4084e3478b",
+      "bytes": 1300280,
+      "sha256": "1101b14d147f832fa54b8222174a46b8f34eadbf3a1ceeea0bdaf40e1f670b03",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "reef.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1538672,
+      "sha256": "a113cf8d68753a1c83b63de14090c9cad699be4e569ac4cda1313c67862b14b6",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "research.png",
       "width": 1073,
       "height": 736,
-      "bytes": 96423,
-      "sha256": "09b055e005098d56f1b19d774ce36ba5aec90caa234678855f055d32723a4985",
+      "bytes": 96455,
+      "sha256": "6667991ac2ea1f64a42392032f093f48d47c5b6305b85b84b5a21a6b98480952",
       "renderer": "Avalonia.Headless"
+    },
+    {
+      "file": "resident.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1841675,
+      "sha256": "480c710fb9411295dbac8ec5365f9057148aea5872ae3fe6bc86fe1a2b019d1f",
+      "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "restart.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1186196,
-      "sha256": "c1eeaed6d55eb9507bad46f6ab78b6e9f1d7b8acd9fc8c6f40bf2b6387896ba0",
+      "bytes": 1146635,
+      "sha256": "9f37c64e76c5215e303b5c70668c533b2e5dd2b4994e48e7c3c1ba93ccf4ea90",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "river.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1375126,
+      "sha256": "da2242a98c59cfa26f3da037b519da38b354fee115f6aa51e078b582dfb7d263",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "room.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1146992,
-      "sha256": "60439158e5ece064b0f8a4ecbc3b517ff016996ebd23359c8cd8f884689d74ea",
+      "bytes": 1143678,
+      "sha256": "e695002383ea0311b22ba9e908ef0148352ce5e1b648da84949742fbf6b2f019",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "sandstorm.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1218046,
-      "sha256": "d2434ba927c710eb0811d86a2f31b15128d418d358db2b4e6d2af7aa28d198d2",
+      "bytes": 1211507,
+      "sha256": "844eae27765fd0e4bae4284424955db0ca8daf915ff45a24bbb51b7e9d61583f",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "savanna.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1705008,
-      "sha256": "7d4c7c80025eea83205bd09f813bb5d9b437bff8c0f80fd2ea2d780e7a2706fc",
+      "bytes": 1581120,
+      "sha256": "d9a9547cf6c085ba5ab9ecedc3b15379a30d8b12d6ab7d9b6ca38bfd34280ee3",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "shelter.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1832885,
-      "sha256": "d167cd212cbafc680eea9a30b2379d3e3d8f2a7adc645aa50cf82e532660ca1d",
+      "bytes": 1811408,
+      "sha256": "69f7c95184a154afb6f29f8401ab06bb69b9df1be9b65e4fda3a658095490aa6",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "shoal.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 980888,
+      "sha256": "12fac7564098067f6ba74637cce7ecd04235bdb76fbeef6dd0f5e1806fd58df7",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "shore.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1102999,
+      "sha256": "c2cf5c3bc33737668486dd231869dd0accd70d323303a57addd6255f8c3c9f41",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "snowfall.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1597910,
-      "sha256": "1bbf6e71d1c26b0809d83a8c823e42b7b4ada39e5452bdaa4bd26949171c860e",
+      "bytes": 1456783,
+      "sha256": "fa96570ae35bff616b6d8198791b2c8c45ea62423e172b0931d9f88e9a9f859a",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
@@ -318,19 +494,27 @@
       "renderer": "Avalonia.Headless"
     },
     {
+      "file": "summer.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 2003968,
+      "sha256": "56f31f66fefd551b5d368090a7ab28d5985938c22db67a5e0762fc12a7c99c06",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
       "file": "thaw.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1724066,
-      "sha256": "ea1c2e863bf7c327076615103e7c6fab91bce655eeef5a2a25305a776a2b81b4",
+      "bytes": 1795820,
+      "sha256": "4e742ef4dd6fedec03af9744e1cb17b395b393b8f61b60b5a9a5f3ee8e20ced8",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "thunderstorm.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1553581,
-      "sha256": "0fc60b385cf7c149bbb72bc5f1e1a42be5fb779f673f858f0dd800f44c438571",
+      "bytes": 1653582,
+      "sha256": "de9c1972998f7a4d4db15968cca773318f7119ff342aadd33724d4827e150617",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
@@ -345,56 +529,72 @@
       "file": "tools.png",
       "width": 1440,
       "height": 810,
-      "bytes": 992611,
-      "sha256": "d0b964f504c349bf7bab91a52cae4f6ee0fe2b286430dc02d5dc9117af40595d",
+      "bytes": 1013743,
+      "sha256": "cc5124c0bb3e54a8e5e986fb2beb47bf02803f3643d4b4f3b9df9bad1330f5cb",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "village.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1894625,
-      "sha256": "216d4a75df9786dbf596dac8621066bc505dac47b068ec1965efe3b0184b4cdf",
+      "bytes": 1950256,
+      "sha256": "5dc18e6e184b7b6ce7239475492e2218172e9aafe65023ef1a76b89602cefdfe",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "voice.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1741707,
-      "sha256": "656ccb19dbd2e7307b5868a613f6df4176adece2ae0740ba4b09639d7483ac75",
+      "bytes": 1743064,
+      "sha256": "1b7fcb1aed4b5ae5efe08e2571e8110657760219092e0fa457d8676d47ff0641",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "weather-storm.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1591301,
-      "sha256": "addbbc5cc4f6f85e568c9c82bed12364d10a83a736f5eeadf86a6e10427d6d9b",
+      "bytes": 1582751,
+      "sha256": "9760a57faf5c314ebc9af0d9fbdaf67384e44c33fcc199a64296a93b77877d1c",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "weather-tools.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1554570,
-      "sha256": "0cd3483e04e61830556f330c3d96d475e98f8497bfab39f8d8a0edfa6c315f5c",
+      "bytes": 1579959,
+      "sha256": "d97f614c28553c4d2d7f97f8f8449c653c7f7b44515645e5a0c3992d8a7ec3dd",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "web.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1680326,
+      "sha256": "b9c5ae05b2c101abcdfd6a06a7e498e6b55f5e8343cfb2e43bb9d9f49a11832e",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "whiteout.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1529477,
-      "sha256": "455486476a0329d65cec0ad127fbe335b7258a805fdbbaa849fa59b83a3aad50",
+      "bytes": 1543536,
+      "sha256": "dc281e6b34f21a2511b0d814e37510dcd7ec1922a46195a52a55d7e17da8ee0a",
       "renderer": "Godot 4.5.1 .NET / Metal"
     },
     {
       "file": "winter.png",
       "width": 1440,
       "height": 810,
-      "bytes": 1284408,
-      "sha256": "67303545bfd1cc65159ea93ebc0e2b6bb1b7bbb89e19e0cb23c9375dc8a796f6",
+      "bytes": 1323169,
+      "sha256": "ea94adc3eeff5354a18cae1bb24b36ef882d499836b4bf6ad62f8b712a67ba60",
+      "renderer": "Godot 4.5.1 .NET / Metal"
+    },
+    {
+      "file": "wolf.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 2097630,
+      "sha256": "4c7e9ba8be6508dea668a9204b06602fe72a80e6442de7d9bef3e666ec1beee1",
       "renderer": "Godot 4.5.1 .NET / Metal"
     }
   ]
