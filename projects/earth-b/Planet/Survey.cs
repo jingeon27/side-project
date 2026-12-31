@@ -88,7 +88,50 @@ public partial class Earth
             meadow!.FrameLandscape();
         }
         if (Crossed(63)) elapsed = 151;
-        if (meadow != null && !meadow.Following)
+        // The second pass observes the same living world, from the forest floor
+        // through the food web. No species, sky or ecological indices are forced.
+        if (Crossed(66))
+        {
+            elapsed = 12;
+            AdvanceTo(1304);
+            meadow!.FrameCanopy();
+        }
+        if (Crossed(69))
+        {
+            meadow!.NextHabitat();
+            meadow.NextHabitat();
+        }
+        if (Crossed(72)) meadow!.FrameShore();
+        if (Crossed(75)) ToggleSample();
+        if (Crossed(78)) ExploreWater(false);
+        if (Crossed(82)) ToggleSample();
+        if (Crossed(84)) microscope!.Pick(microscope.CenterOfGrazer);
+        if (Crossed(87))
+        {
+            ToggleSample(true);
+            ExploreWater(false);
+        }
+        if (Crossed(90))
+        {
+            CloseSample();
+            Travel(Ecoregions.Locate(game.World, Biome.Savanna));
+            if (meadow!.HasElephants) meadow.Follow();
+        }
+        if (Crossed(93))
+        {
+            Travel();
+            orbit.CenterOn(Orbit.PositionAt(34, -6));
+            orbit.Select(Vector3.Zero);
+            orbit.Reset();
+            elapsed = 42;
+        }
+        if (now >= 93) orbit.Drag(new Vector2((float)dt * -65, 0));
+        if (dive != null && microscope == null)
+        {
+            dive.Drag(new Vector2((float)dt * 13, 0));
+            dive.Zoom((float)dt * .46f);
+        }
+        if (meadow != null && !meadow.Following && dive == null)
         {
             var rate = now is >= 13.8 and < 25 ? -5f : meadow.Habitat switch
             {
@@ -99,10 +142,10 @@ public partial class Earth
                 _ => 12f
             };
             meadow.Drag(new Vector2(rate * (float)dt, 0));
-            if (now > 31) meadow.Zoom((float)dt * (now > 63 ? -.37f : .67f));
+            if (now > 31 && now < 66) meadow.Zoom((float)dt * (now > 63 ? -.37f : .67f));
         }
-        if (Crossed(65.8)) sounds.Muted = true;
-        if (Crossed(66)) CloseGame();
+        if (Crossed(95.8)) sounds.Muted = true;
+        if (Crossed(96)) CloseGame();
         previousTime = now;
     }
 }
