@@ -20,8 +20,8 @@ public static partial class Wire
 {
     public const int RequestLimit = 512, PacketLimit = 262144;
     public const string Path = "/earth";
-    // Version 2 requires the snowpack-aware live snapshot on both peers.
-    private const byte Version = 2;
+    // Version 3 requires the persistent food web on both peers.
+    private const byte Version = 3;
     private const int CellCount = Biosphere.Width * Biosphere.Height;
     private static readonly JsonSerializerOptions Format = new()
     {
@@ -74,7 +74,7 @@ public static partial class Wire
 
     public static byte[] Snapshot(Biosphere world)
     {
-        using var raw = new MemoryStream(140_000);
+        using var raw = new MemoryStream(212_000);
         using var writer = new BinaryWriter(raw);
         world.WriteLive(writer);
         writer.Flush();

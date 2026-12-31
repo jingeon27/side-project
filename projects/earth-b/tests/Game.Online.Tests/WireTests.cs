@@ -26,7 +26,10 @@ public sealed class WireTests
         Assert.True(world.WeatherAt(2413).SnowPack > .15f);
         var copy = Wire.Restore(Wire.Snapshot(world));
         for (var i = 0; i < Biosphere.Width * Biosphere.Height; ++i)
+        {
             Assert.Equal(world.WeatherAt(i), copy.WeatherAt(i));
+            Assert.Equal(world.EcologyAt(i), copy.EcologyAt(i));
+        }
         for (var i = 0; i < 52; i++)
         {
             world.Step();
@@ -36,13 +39,15 @@ public sealed class WireTests
         Assert.Equal(Wire.Snapshot(world), Wire.Snapshot(copy));
     }
 
-    [Fact]
-    public void RejectPreWeatherPeersBeforeAcceptingInputsOrSharedState()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void RejectPreEcologyPeersBeforeAcceptingInputsOrSharedState(byte version)
     {
         var request = Wire.Encode(new Request(1, RoomAction.Rain, 123));
         var packet = Wire.Encode(new ServerPacket(1, 1, 1, false, 1, true,
             [new Peer(1, -1)], [], Wire.Snapshot(new Biosphere())));
-        request[0] = packet[0] = 1;
+        request[0] = packet[0] = version;
         Assert.Throws<InvalidDataException>(() => Wire.ReadRequest(request));
         Assert.Throws<InvalidDataException>(() => Wire.ReadPacket(packet));
     }
