@@ -1,0 +1,7 @@
+probe,treatment,control,worldSeeds,repeatDeltaPp,repeatLowPp,repeatHighPp,hungerDeltaPp,hungerLowPp,hungerHighPp,repeatGate
+P2,learned,random,30,-0.043333,-0.086667,-0.003333,4.108815,4.067240,4.151549,hold
+P2,learned,reactive,30,0.040000,0.013333,0.066667,5.006055,4.969974,5.042904,hold
+P3,A,B,30,-0.066667,-0.133333,-0.016667,0.052799,-0.014779,0.123372,hold
+P3,A,C,30,0.000000,0.000000,0.000000,0.002279,-0.075391,0.078516,hold
+P3-late,A-late,B-late,30,0.016667,-0.033333,0.066667,-0.007422,-0.064128,0.052669,follow-up
+P3-late,A-late,C-late,30,-0.050000,-0.116667,0.016667,0.021875,-0.058268,0.098372,follow-up

@@ -1,0 +1,7 @@
+{
+  "stage": "discovery",
+  "population": 100,
+  "trainingEpisodes": 200,
+  "evaluationMaps": 10,
+  "growth": false
+}

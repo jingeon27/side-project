@@ -1,0 +1,6 @@
+{
+  "name": "EarthB.Game",
+  "references": ["EarthB.Viewer"],
+  "overrideReferences": true,
+  "precompiledReferences": ["World.Core.dll", "Learning.dll", "Game.Session.dll", "Game.Presentation.dll"]
+}
