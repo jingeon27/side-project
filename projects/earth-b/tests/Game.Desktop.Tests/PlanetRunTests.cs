@@ -115,6 +115,8 @@ public sealed class PlanetRunTests : IDisposable
     [InlineData(Intent.Observe, "observe")]
     [InlineData(Intent.Resident, "resident")]
     [InlineData(Intent.Habitat, "habitat")]
+    [InlineData(Intent.Downstream, "downstream")]
+    [InlineData(Intent.Waters, "waters")]
     [InlineData(Intent.Dive, "dive")]
     [InlineData(Intent.Surface, "surface")]
     [InlineData(Intent.Microscope, "microscope")]

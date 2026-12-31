@@ -19,6 +19,50 @@ internal partial class Settlers : Node3D
     private HabitatConditions conditions;
     private Random dice = null!;
 
+    internal int Count => people.Count;
+    internal Vector3 PositionAt(int index) => people[index].Rig.Position;
+
+    // Pick the closest visible body along the screen ray, including crouching workers.
+    internal int Pick(Camera3D camera, Vector2 screen)
+    {
+        var result = -1;
+        var nearest = float.PositiveInfinity;
+        for (var i = 0; i < people.Count; ++i)
+        {
+            var resident = people[i];
+            var feet = resident.Rig.Position;
+            var distance = feet.DistanceSquaredTo(camera.Position);
+            if (distance > nearest || camera.IsPositionBehind(feet)) continue;
+            var size = resident.Size * (1.65f - .34f * resident.Working - .37f * resident.Crouch);
+            var a = camera.UnprojectPosition(feet);
+            var b = camera.UnprojectPosition(feet + Vector3.Up * size);
+            var radius = Clamp(.18f * a.DistanceTo(b), 7, 52);
+            var closest = Geometry2D.GetClosestPointToSegment(screen, a, b);
+            if (screen.DistanceTo(closest) > radius) continue;
+            result = i;
+            nearest = distance;
+        }
+        return result;
+    }
+
+    internal string Activity(int index, bool en)
+    {
+        var person = people[index];
+        string T(string ko, string english) => en ? english : ko;
+        return person.Task switch
+        {
+            Errand.Shelter => person.Crouch > .2f ? T("대피 중", "Sheltering") : T("비바람을 피해 이동 중", "Seeking shelter"),
+            Errand.ReturnFromCover => T("일터로 복귀 중", "Leaving shelter"),
+            Errand.Forage when person.Working < .25f => T("일터로 이동 중", "Heading to work"),
+            Errand.Forage when stage == 3 && person.Id == 3 => T("밭을 돌보는 중", "Tending crops"),
+            Errand.Forage => T("먹을거리 채집 중", "Gathering food"),
+            _ when person.WarmHands > .3f => T("불을 쬐는 중", "Warming up"),
+            _ when person.Load > .25f => T("식량 운반 중", "Carrying food"),
+            _ when person.Speed > .08f => T("거처로 이동 중", "Returning home"),
+            _ => T("휴식 중", "Resting")
+        };
+    }
+
     internal Vector2 DogRest => stage >= 4 ? new Vector2(5.1f, -4.61f) : new Vector2(2.86f, -4.23f);
     internal Vector2? Carrier(Vector2 dog)
     {

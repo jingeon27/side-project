@@ -23,7 +23,7 @@ internal sealed class FieldAudio(Node owner)
 
     private float ambience = 1;
 
-    public void Mix(Meadow? meadow, Biosphere world, float time, float dt, bool talking)
+    public void Mix(Meadow? meadow, Biosphere world, float time, float dt, bool talking, bool submerged)
     {
         var climate = meadow?.Habitat;
         ambience = Mathf.MoveToward(ambience, talking ? .31f : 1, (talking ? 5 : 1.5f) * dt);
@@ -49,7 +49,9 @@ internal sealed class FieldAudio(Node owner)
         Blend("rain", volume * rain);
         Blend("thunder", weather.Kind == SkyKind.Storm ? volume * .87f : 0);
         Blend("snow", volume * snow * (.48f + wind * .5f));
-        Blend("shore", dry * (meadow?.ShoreProximity ?? 0) * (.25f + .29f * warm));
+        Blend("shore", submerged && !Muted ? ambience * .39f : dry * (meadow?.ShoreProximity ?? 0) * (.25f + .29f * warm));
+        if (channels.TryGetValue("shore", out var water))
+            water.PitchScale = Mathf.MoveToward(water.PitchScale, submerged ? .47f : 1, dt * 1.28f);
         Blend("fire", dry * (meadow?.CampProximity ?? 0) * (.61f + .28f * evening));
         Blend("evening", dry * evening * warm * .57f * (1 - wind * .54f));
 

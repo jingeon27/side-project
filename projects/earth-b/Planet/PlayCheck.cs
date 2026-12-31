@@ -8,7 +8,7 @@ public partial class Earth
 {
     private string? capture;
     private int frames;
-    private bool profile, observeOrigins, observeWeather;
+    private bool profile, observeOrigins, observeWeather, checkEcology, checkCamera;
     private readonly List<double> intervals = new();
     private ulong lastFrame;
     private Meadow? firstVisit;
@@ -36,6 +36,8 @@ public partial class Earth
         profile = args.Contains("--profile");
         observeOrigins = args.Contains("--origins");
         observeWeather = args.Contains("--weather");
+        checkEcology = args.Contains("--ecology");
+        checkCamera = args.Contains("--camera");
         if (profile)
         {
             frames = -440;
@@ -51,6 +53,8 @@ public partial class Earth
         {
             if (checkRoom) { VerifyMultiplayer(++frames); return; }
             if (frames < 0) { SampleFrame(); return; }
+            if (checkEcology) { VerifyEcology(++frames); return; }
+            if (checkCamera) { VerifyCamera(++frames); return; }
             if (observeWeather) { VerifyWeather(++frames); return; }
             if (observeOrigins) { VerifyOrigins(++frames); return; }
             switch (++frames)

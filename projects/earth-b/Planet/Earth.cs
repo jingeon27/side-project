@@ -15,6 +15,8 @@ public partial class Earth : Node3D
     private readonly ConfigFile preferences = new();
     private string settingsFile = "";
     private Meadow? meadow, previousTerrain;
+    private Microscope? microscope;
+    private Underwater? dive;
     private ImageTexture? localNoise;
     private (int Cell, Intent Intent, ulong ReadyFrame)? arrival;
     private bool moving, closing;
@@ -110,7 +112,7 @@ public partial class Earth : Node3D
         hud.Arriving(Ecoregions.Name(Ecoregions.At(game.World, chosen), english));
     }
 
-    private void EnterTerrain(int chosen, Intent intent)
+    private void EnterTerrain(int chosen, Intent? intent)
     {
         orbit.Select(Orbit.CellNormal(chosen));
         orbit.CenterOn(orbit.Focus);
@@ -131,7 +133,8 @@ public partial class Earth : Node3D
             AddChild(meadow);
             meadow.Build(game.World, chosen, localNoise ??= Meadow.NoiseTexture());
         }
-        FinishTravel(intent);
+        if (intent.HasValue) FinishTravel(intent.Value);
+        else { guideUntil = 0; cameraUntil = clock + 8; }
     }
 
     private void FinishTravel(Intent intent)
@@ -250,15 +253,145 @@ public partial class Earth : Node3D
         metrics.Click(Intent.Companion);
         if (meadow == null || !meadow.Follow())
         {
-            Say(T("초원의 노루나 마을의 개를 가까이서 볼 수 있습니다.", "Look for deer in a meadow or a dog in a village."));
+            Say(T("초원의 노루, 사바나의 코끼리, 마을의 개를 찾아보세요.", "Look for deer, elephants or a village dog."));
             metrics.Complete(Intent.Companion, Failure.Invalid);
             return;
         }
         game.Cancel();
         cameraUntil = clock + 12;
-        if (meadow.Following) Say(meadow.HasDeer ? T("노루를 따라갑니다. 이동하거나 Esc로 놓아주세요.", "Following the deer. Move or press Esc to leave.") :
+        if (meadow.Following) Say(meadow.HasElephants ? T("코끼리 가족을 따라갑니다. Esc로 해제합니다.", "Following elephants. Esc to leave.") :
+            meadow.HasDeer ? T("노루를 따라갑니다. 이동하거나 Esc로 놓아주세요.", "Following the deer. Move or press Esc to leave.") :
             T("개를 따라갑니다. 이동하거나 Esc로 놓아주세요.", "Following the dog. Move or press Esc to leave."), 2.4);
         metrics.Complete(Intent.Companion);
+    }
+
+    private void TrackResident(int? index = null, bool release = false)
+    {
+        metrics.Click(Intent.Resident);
+        if (release) meadow?.Release();
+        else if (meadow == null || !meadow.TrackResident(index))
+        {
+            Say(T("사람이 사는 곳에서 주민을 선택하세요.", "Select a resident at an inhabited site."));
+            metrics.Complete(Intent.Resident, Failure.Invalid);
+            return;
+        }
+        game.Cancel();
+        cameraUntil = clock + 12;
+        guideUntil = 0;
+        metrics.Complete(Intent.Resident);
+    }
+
+    private void HabitatView()
+    {
+        metrics.Click(Intent.Habitat);
+        if (meadow == null)
+        {
+            Say(T("먼저 G로 지상에 내려가세요.", "Descend with G first."));
+            metrics.Complete(Intent.Habitat, Failure.Invalid);
+            return;
+        }
+        game.Cancel();
+        cameraUntil = clock + 8;
+        guideUntil = 0;
+        Say(meadow.NextHabitat() switch
+        {
+            1 => T("물가    F2 다음 서식지", "Shore    F2 Next habitat"),
+            2 => T("쓰러진 나무    F2 다음 서식지", "Fallen log    F2 Next habitat"),
+            3 => T("나뭇가지    F2 다음 서식지", "Canopy    F2 Next habitat"),
+            4 => T("꽃밭    F2 다음 서식지", "Wildflowers    F2 Next habitat"),
+            5 => T("회색늑대    F2 주변 풍경", "Grey wolf    F2 Landscape"),
+            _ => T("주변 풍경", "Landscape")
+        }, 2);
+        metrics.Complete(Intent.Habitat);
+    }
+
+    private void CloseSample()
+    {
+        if (dive == null) return;
+        if (microscope != null)
+        {
+            microscope.Visible = false;
+            microscope.QueueFree();
+            microscope = null;
+        }
+        dive.Visible = false;
+        dive.QueueFree();
+        dive = null;
+        if (meadow == null) { orbit.Visible = true; orbit.Activate(); }
+        else { meadow.Visible = true; meadow.Activate(); }
+        cameraUntil = clock + 6;
+    }
+
+    private void OpenWater(int cell)
+    {
+        if (dive != null)
+        {
+            dive.Visible = false;
+            dive.QueueFree();
+        }
+        dive = new Underwater();
+        AddChild(dive);
+        dive.Build(game.World, cell, localNoise ??= Meadow.NoiseTexture());
+    }
+
+    private void ExploreWater(bool downstream)
+    {
+        if (dive == null) return;
+        var action = downstream ? Intent.Downstream : Intent.Waters;
+        metrics.Click(action);
+        // The tour cycles through the Amazon, Okinawa and the East Sea. Following
+        // runoff instead stays in this basin and uses the simulation's own outlet.
+        var cell = downstream ? Biosphere.Downstream(dive.Cell) : dive.Reef ? 2415 : dive.Marine ? 4013 : 2925;
+        if (cell < 0)
+        {
+            Say(dive.Marine ? T("바다에 도착했습니다.", "The water has reached the ocean.") :
+                T("물이 모이는 분지입니다.", "Water collects in this basin."));
+            metrics.Complete(action, Failure.Invalid);
+            return;
+        }
+        OpenWater(cell);
+        metrics.Complete(action);
+    }
+
+    private void ToggleSample(bool back = false)
+    {
+        var intent = back && microscope != null ? Intent.Microscope :
+            back || microscope != null ? Intent.Surface : dive != null ? Intent.Microscope : Intent.Dive;
+        metrics.Click(intent);
+        if (intent == Intent.Surface) CloseSample();
+        else if (microscope != null)
+        {
+            microscope.Visible = false;
+            microscope.QueueFree();
+            microscope = null;
+            dive!.Visible = true;
+            dive.Activate();
+        }
+        else if (dive != null)
+        {
+            dive.Visible = false;
+            microscope = new Microscope();
+            AddChild(microscope);
+            microscope.Build(game.World, dive.Cell, localNoise!);
+        }
+        else
+        {
+            var cell = meadow?.Cell ?? (orbit.Selected >= 0 ? orbit.Selected : Orbit.CellAt(orbit.Center));
+            if (game.World.Terrain.HeightAt(cell) > 0 && !game.World.Terrain.Habitable(cell))
+            {
+                Say(T("바다나 생물이 사는 육지를 선택하세요.", "Choose ocean or habitable land."));
+                metrics.Complete(intent, Failure.Invalid);
+                return;
+            }
+            game.Cancel();
+            pressed = null;
+            if (dragged) metrics.Complete(Intent.Rotate);
+            dragged = false;
+            if (meadow != null) meadow.Visible = false;
+            orbit.Visible = false;
+            OpenWater(cell);
+        }
+        metrics.Complete(intent);
     }
 
     private void DecideRestart(Key key)
@@ -278,6 +411,25 @@ public partial class Earth : Node3D
     {
         if (game.ConfirmingRestart) { DecideRestart(key); return; }
         notice = "";
+        if (key is Key.K or Key.T or Key.Escape or Key.Tab or Key.R or Key.F or Key.V
+            or Key.B or Key.G or Key.X or Key.N or Key.H or Key.J or Key.P or Key.Z or Key.F2 or Key.E or Key.O
+            or Key.W or Key.A or Key.S or Key.D or Key.Left or Key.Right or Key.Up or Key.Down)
+        {
+            var cancel = observing && key == Key.Escape;
+            StopObservation();
+            if (cancel) return;
+        }
+        if (dive != null)
+        {
+            if (key is Key.E or Key.Escape) { ToggleSample(key == Key.Escape); return; }
+            if (key is Key.N or Key.F2)
+            {
+                if (microscope == null) ExploreWater(key == Key.F2);
+                return;
+            }
+            if (key is Key.K or Key.Tab or Key.T or Key.G or Key.X or Key.N or Key.R or Key.F or Key.V or Key.B or Key.J or Key.H or Key.U or Key.P or Key.Z or Key.F2)
+                CloseSample();
+        }
         if (key == Key.K) { OpenRoom(); return; }
         if (game.Shared && RoomCommand(key)) return;
         if (key is Key.Tab or Key.R or Key.F or Key.V or Key.Escape or Key.J) hud.Visible = true;
@@ -285,6 +437,7 @@ public partial class Earth : Node3D
         {
             case Key.Escape:
                 if (game.Tools || game.Power != null) game.Cancel();
+                else if (meadow?.FollowingResident == true) TrackResident(release: true);
                 else if (meadow?.Following == true) Follow();
                 else if (meadow != null) Travel();
                 else if (orbit.Selected >= 0) Inspect(Vector3.Zero);
@@ -313,6 +466,10 @@ public partial class Earth : Node3D
             case Key.H: History(); break;
             case Key.J: VisitMigration(); break;
             case Key.P: Follow(); break;
+            case Key.U: game.Cancel(); ToggleObservation(); break;
+            case Key.Z: TrackResident(); break;
+            case Key.E: ToggleSample(); break;
+            case Key.F2: HabitatView(); break;
             case Key.M:
                 metrics.Click(Intent.Sound);
                 sounds.Muted = !sounds.Muted;
@@ -382,8 +539,11 @@ public partial class Earth : Node3D
 
     private void Zoom(float amount)
     {
+        StopObservation();
         metrics.Click(Intent.Zoom);
-        if (meadow == null)
+        if (microscope != null) microscope.Zoom(amount);
+        else if (dive != null) dive.Zoom(amount);
+        else if (meadow == null)
         {
             if (orbit.Close && amount > 0)
             {
@@ -456,7 +616,10 @@ public partial class Earth : Node3D
             if (!dragged && from.DistanceTo(motion.Position) < 4) return;
             if (!dragged) metrics.Click(Intent.Rotate);
             dragged = true;
-            if (meadow != null) meadow.Drag(motion.Relative); else orbit.Drag(motion.Relative);
+            StopObservation();
+            if (microscope != null) microscope.Drag(motion.Relative);
+            else if (dive != null) dive.Drag(motion.Relative);
+            else if (meadow != null) meadow.Drag(motion.Relative); else orbit.Drag(motion.Relative);
             cameraUntil = clock + 8;
             return;
         }
@@ -476,7 +639,9 @@ public partial class Earth : Node3D
                 return;
             }
             if (mouse.ButtonIndex != MouseButton.Left) return;
+            StopObservation();
             if (game.Tools) { game.Cancel(); return; }
+            if (dive != null) { pressed = mouse.Position; dragged = false; return; }
             if (mouse.DoubleClick && meadow != null && game.Power == null)
             {
                 metrics.Click(Intent.Approach);
@@ -499,10 +664,23 @@ public partial class Earth : Node3D
         {
             pressed = null;
             if (dragged) { dragged = false; metrics.Complete(Intent.Rotate); return; }
+            if (microscope != null)
+            {
+                metrics.Click(Intent.Specimen);
+                microscope.Pick(mouse.Position);
+                metrics.Complete(Intent.Specimen);
+                return;
+            }
+            if (dive != null) return;
             var point = meadow != null ? Orbit.CellNormal(meadow.Cell) : orbit.Hit(mouse.Position);
             if (game.Power.HasValue) UsePower(point == Vector3.Zero ? -1 : Orbit.CellAt(point));
             else if (meadow == null) Inspect(point);
             else if (meadow.HitAnimal(mouse.Position)) Follow();
+            else
+            {
+                var index = meadow.PickResident(mouse.Position);
+                if (index >= 0) TrackResident(index);
+            }
         }
     }
 
@@ -516,7 +694,7 @@ public partial class Earth : Node3D
                 GetTree().Quit(exitCode);
             return;
         }
-        var dt = capture == null ? delta : 1.0 / 60;
+        var dt = capture == null ? delta : checkCamera ? .1 : 1.0 / 60;
         clock += dt;
         PollRoom();
         PollVoice();
@@ -538,8 +716,19 @@ public partial class Earth : Node3D
         game.Advance(dt);
         ObserveDawn();
         dt = Math.Min(.15, dt);
-        var rotate = !roomPanel.Visible && !reconnecting && game.Orbiting && pressed == null && clock > cameraUntil;
-        if (meadow == null)
+        if (observing) Direct((float)dt);
+        var rotate = !observing && !roomPanel.Visible && !reconnecting && game.Orbiting && pressed == null && clock > cameraUntil;
+        if (microscope != null)
+        {
+            microscope.Update(game.World, (float)dt, game.Paused || reconnecting);
+            hovered = microscope.Cell;
+        }
+        else if (dive != null)
+        {
+            dive.Update(game.World, (float)dt, game.Paused || reconnecting);
+            hovered = dive.Cell;
+        }
+        else if (meadow == null)
         {
             var p = game.Power.HasValue ? orbit.Hit(GetViewport().GetMousePosition()) : Vector3.Zero;
             hovered = p == Vector3.Zero ? -1 : Orbit.CellAt(p);
@@ -559,13 +748,15 @@ public partial class Earth : Node3D
             moving = walking;
             if (walking)
             {
+                StopObservation();
                 meadow.Move(move.Normalized(), (float)dt * (Input.IsKeyPressed(Key.Shift) ? 2.4f : 1));
                 cameraUntil = clock + 9;
             }
             meadow.Update(game.World, dt, elapsed, game.Paused || reconnecting, rotate, orbit.ShowClouds);
         }
-        sounds.Mix(meadow, game.World, (float)elapsed, (float)dt, ConversationActive());
-        hud.ObserveMigration(clock, meadow == null && !pressed.HasValue);
+        sounds.Mix(dive == null ? meadow : null, game.World, (float)elapsed, (float)dt, ConversationActive(), dive != null);
+        hud.ObserveMigration(clock, meadow == null && dive == null && !observing && !pressed.HasValue);
+        hud.ObserveLife(dive, microscope, observing, meadow?.Activity(english) ?? "");
         hud.ShowState(english, meadow != null, orbit.ShowClouds, sounds.Muted, meadow?.Following == true,
             meadow?.Cell ?? (game.Tools && orbit.Selected < 0 ? Orbit.CellAt(orbit.Center) : orbit.Selected), hovered,
             clock < messageUntil ? notice : "", clock < guideUntil);
@@ -594,6 +785,8 @@ public partial class Earth : Node3D
         voice?.Clear();
         client?.Dispose();
         solo?.Flush();
+        StopObservation();
+        CloseSample();
         CancelArrival();
         if (game?.ConfirmingRestart == true) game.FinishRestart(false);
         game?.Flush();

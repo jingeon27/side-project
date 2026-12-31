@@ -17,6 +17,8 @@ public partial class Earth
 
     private void BindEarth(PlanetRun next, double time)
     {
+        StopObservation();
+        CloseSample();
         CancelArrival();
         if (moving) { metrics.Complete(Intent.Move); moving = false; }
         if (meadow != null) ReturnToOrbit();

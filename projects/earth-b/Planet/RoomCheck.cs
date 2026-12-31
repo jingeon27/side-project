@@ -122,7 +122,20 @@ public partial class Earth
                 Check(game.Paused && orbit.Selected >= 0 && metrics.Results(Intent.Weather, Failure.None) == 1 &&
                     before.SequenceEqual(Wire.Snapshot(game.World)), "private weather tour in a shared world");
                 for (var cell = 0; cell < Biosphere.Width * Biosphere.Height; ++cell)
+                {
                     Check(other.World.WeatherAt(cell).Equals(game.World.WeatherAt(cell)), "identical weather on both peers");
+                    Check(other.World.EcologyAt(cell).Equals(game.World.EcologyAt(cell)), "identical food webs");
+                }
+                Tap(Key.T);
+                Tap(Key.E);
+                Tap(Key.F2);
+                Check(dive?.Cell == Biosphere.Downstream(Home), "guest location and river are distinct");
+                Tap(Key.E);
+                Check(microscope?.Cell == dive?.Cell && game.Paused, "private sample on paused server");
+                Tap(Key.E);
+                Tap(Key.U);
+                Check(observing && before.SequenceEqual(Wire.Snapshot(game.World)), "local camera leaves shared state unchanged");
+                Tap(Key.Escape);
                 Tap(Key.T);
                 forestSite = Enumerable.Range(0, 8192).First(i =>
                     other.World.Forest[i] == 0 && other.World.CanApply(Blessing.Forest, i));

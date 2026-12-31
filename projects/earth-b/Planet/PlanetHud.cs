@@ -17,6 +17,24 @@ internal partial class PlanetHud : Control
     private (int Count, bool IsHost, bool Connected) room;
     private bool english, ground, clouds, instructions, muted, following;
     private int selected, target;
+    private int sampleCell = -1;
+    private bool magnified, reef;
+    private Microscope.Species? subject;
+    private string activity = "";
+    private bool observing;
+
+    internal void ObserveLife(Underwater? dive, Microscope? scope, bool automatic, string task)
+    {
+        if (sampleCell == (dive?.Cell ?? -1) && magnified == (scope != null) && subject == scope?.Selected &&
+            activity == task && observing == automatic) return;
+        sampleCell = dive?.Cell ?? -1;
+        reef = dive?.Reef ?? false;
+        magnified = scope != null;
+        subject = scope?.Selected;
+        activity = task;
+        observing = automatic;
+        QueueRedraw();
+    }
     private string notice = "";
     private string? arriving;
 
@@ -213,8 +231,10 @@ internal partial class PlanetHud : Control
             Command(Key.Key3, x + 260, y + 435, 90, "16×", "3", run.Speed == 16);
         }
         Section(y + 463, T("관찰과 기록", "View & history"));
-        Command(Key.G, x, y + 532, 350, ground ? T("지구로 돌아가기", "Return to orbit") : T("지상 내려가기", "Descend to land"), "G");
-        Command(Key.O, x, y + 573, 350, run.Orbit ? T("자동 회전 끄기", "Stop orbiting") : T("자동 회전 켜기", "Start orbiting"), "O");
+        Command(Key.G, x, y + 532, 169, ground ? T("지구로 돌아가기", "Return to orbit") : T("지상 내려가기", "Descend"), "G");
+        Command(Key.E, x + 202, y + 532, 148, T("물속 생태계", "Aquatic life"), "E");
+        Command(Key.U, x + 202, y + 573, 148, T("자동 관찰", "Auto camera"), "U");
+        Command(Key.O, x, y + 573, 169, run.Orbit ? T("자동 회전 끄기", "Stop orbiting") : T("자동 회전 켜기", "Start orbiting"), "O");
         Command(Key.C, x, y + 614, 169, clouds ? T("구름 숨기기", "Hide clouds") : T("구름 보이기", "Show clouds"), "C");
         Command(Key.X, x + 202, y + 614, 148, T("날씨 탐방", "Weather tour"), "X");
         Command(Key.N, x, y + 655, 169, T("다음 생태계", "Next biome"), "N");
@@ -226,9 +246,10 @@ internal partial class PlanetHud : Control
         {
             var level = w.CultureAt(selected);
             var deer = level == Settlement.Wilderness && Ecoregions.At(w, selected) is Biome.Meadow or Biome.Boreal;
-            if (deer || level >= Settlement.Farming)
-                Command(Key.P, x + 202, y + 737, 148, following ? T("추적 해제", "Stop tracking") :
-                    deer ? T("노루 따라가기", "Follow deer") : T("개 따라가기", "Follow dog"), "P");
+            var elephant = level == Settlement.Wilderness && Ecoregions.AfricanSavanna(w, selected);
+            if (elephant || deer || level >= Settlement.Farming)
+                Command(Key.P, x + 202, y + 737, 148, following && activity.Length == 0 ? T("추적 해제", "Stop tracking") :
+                    elephant ? T("코끼리 따라가기", "Elephants") : deer ? T("노루 따라가기", "Follow deer") : T("개 따라가기", "Follow dog"), "P");
         }
         Text(x, y + 782, T("I  화면 숨김    Esc  뒤로", "I  Hide HUD    Esc  Back"), 15, Quiet);
         Command(Key.K, x + 185, y + 782, 165, RoomLabel(), "K", run.Shared && room.Connected);
@@ -286,7 +307,7 @@ internal partial class PlanetHud : Control
         Text(56 + bold.GetStringSize(place, fontSize: 21).X, h - 65,
             $"{SkyName(sky.Kind)}    {sky.Temperature:0.0} °C", 18, Mint, true);
         var status = ground && !run.Tools
-            ? following ? T("따라가는 중       Esc 해제", "Tracking       Esc to leave") : w.PeopleAt(selected) > 0 ? T($"주민 {w.PeopleAt(selected):N0}명", $"Population {w.PeopleAt(selected):N0}")
+            ? activity.Length > 0 ? activity + (observing ? "" : T("    Z 다음 주민", "    Z Next resident")) : following ? T("따라가는 중       Esc 해제", "Tracking       Esc to leave") : w.PeopleAt(selected) > 0 ? T($"주민 {w.PeopleAt(selected):N0}명", $"Population {w.PeopleAt(selected):N0}")
                 : T($"수분 {w.Moisture[selected]}%    숲 {w.Forest[selected]}%", $"Moisture {w.Moisture[selected]}%    Forest {w.Forest[selected]}%")
             : $"{lat}   {lon}     {PlanetTerrain.Elevation(location.X, location.Y):N0} m";
         Text(38, h - 37, status, 16, Paper, true);
@@ -327,11 +348,71 @@ internal partial class PlanetHud : Control
         };
     }
 
+    private void SamplePanel()
+    {
+        var w = Size.X;
+        var h = Size.Y;
+        // Keep pale specimens and shafts of sunlight clear of the labels.
+        for (var i = 0; i < 36; i++)
+        {
+            var a = .76f * Mathf.Pow(1 - i / 36f, 1.42f);
+            DrawRect(new Rect2(0, i * 4, w, 4), new Color(.003f, .04f, .066f, a));
+            DrawRect(new Rect2(0, h - (i + 1) * 7, w, 7), new Color(.003f, .039f, .062f, a));
+        }
+        var web = run.World.EcologyAt(sampleCell);
+        var sea = run.World.Terrain.HeightAt(sampleCell) <= 0;
+        var title = sea ? T("바닷물", "Seawater") : Hydrography.Freshwater(sampleCell) > 0
+            ? T("강과 호수", "Rivers and lakes") : T("물웅덩이", "Pool");
+        var state = run.Paused ? T("일시 정지", "Paused") : $"{run.Speed}×";
+        var habitat = magnified ? T("현미경", "Microscope") : reef ? T("산호초", "Coral reef") :
+            sea ? T("해조 숲", "Kelp forest") : T("수중 관찰", "Underwater");
+        Text(38, 54, $"{title}     {habitat}     {state}", 20, Paper, true);
+        Command(Key.E, w - 178, 54, 138, magnified ? T("관찰 마치기", "Leave view") : T("현미경", "Microscope"), "E");
+        Command(Key.Escape, w - 178, 96, 138, magnified ? T("물속으로", "Underwater") : T("수면 위로", "Surface"), "Esc");
+        if (!magnified)
+        {
+            Command(Key.N, w - 178, 138, 138, T("다음 수역", "Next waters"), "N");
+            var outlet = Biosphere.Downstream(sampleCell);
+            if (outlet >= 0) Command(Key.F2, w - 178, 180, 138, T("하류 따라가기", "Downstream"), "F2");
+            var position = Orbit.Coordinates(Orbit.CellNormal(sampleCell));
+            var latitude = $"{Math.Abs(position.Y):0.0}°{(position.Y >= 0 ? "N" : "S")}";
+            var longitude = $"{Math.Abs(position.X):0.0}°{(position.X >= 0 ? "E" : "W")}";
+            Text(38, 87, $"{latitude}    {longitude}", 16, Quiet, true);
+            var process = notice.Length > 0 ? notice :
+                web.Oxygen < 34 ? T("산소 부족으로 물고기가 줄어듭니다.", "Low oxygen limits the fish population.") :
+                web.Bacteria > 56 ? T("미생물이 유기물을 분해하며 산소를 소비합니다.", "Decomposers use oxygen as they recycle organic matter.") :
+                sea ? T("플랑크톤은 어류의 먹이가 됩니다.", "Fish feed on plankton.") :
+                outlet >= 0 ? T("비가 오면 유기물과 양분이 하류로 흘러갑니다.", "Rain carries organic matter and nutrients downstream.") :
+                T("이곳에 모인 유기물이 분해되며 양분으로 돌아갑니다.", "Decaying matter releases nutrients in this basin.");
+            Text(38, h - 73, process, 18, Paper, true);
+            Text(38, h - 40, T($"생태 지수    어류 {web.Fish}    산소 {web.Oxygen}    유기물 {web.Litter}    세균 {web.Bacteria}",
+                $"Index    Fish {web.Fish}    Oxygen {web.Oxygen}    Organic matter {web.Litter}    Bacteria {web.Bacteria}"), 16, Mint, true);
+            return;
+        }
+        var focus = subject switch
+        {
+            Microscope.Species.Bacteria => T("세균이 유기물을 분해하면 양분이 돌아오고 산소가 줄어듭니다.",
+                "Bacteria break down organic matter, releasing nutrients and using oxygen."),
+            Microscope.Species.Alga => T("식물성 플랑크톤은 빛과 양분으로 자라며 산소를 만듭니다.",
+                "Phytoplankton use light and nutrients to grow and release oxygen."),
+            Microscope.Species.Grazer => T("동물성 플랑크톤이 미세조류를 먹고 물고기의 먹이가 됩니다.",
+                "Zooplankton graze on algae and feed the fish."),
+            Microscope.Species.Detritus => T("생물의 잔해에 분해자가 모입니다.", "Decomposers gather on dead matter."),
+            _ => T("생물 클릭해 추적    드래그 회전    휠 확대", "Click to follow    Drag to rotate    Scroll to zoom")
+        };
+        Text(0, h - 121, focus, 18, Paper, true, w);
+        Text(0, h - 75, T($"유기물  {web.Litter}      세균  {web.Bacteria}      양분  {web.Nutrients}      산소  {web.Oxygen}",
+            $"Organic matter  {web.Litter}      Bacteria  {web.Bacteria}      Nutrients  {web.Nutrients}      Oxygen  {web.Oxygen}"), 16, Quiet, true, w);
+        Text(0, h - 42, T($"식물성 플랑크톤  {web.Algae}      동물성 플랑크톤  {web.Plankton}      어류  {web.Fish}       생태 지수 0~100",
+            $"Phytoplankton  {web.Algae}      Zooplankton  {web.Plankton}      Fish  {web.Fish}       Index 0–100"), 16, Mint, true, w);
+    }
+
     public override void _Draw()
     {
         actions.Clear();
         var w = Size.X;
         var h = Size.Y;
+        if (sampleCell >= 0) { SamplePanel(); return; }
         if (run.ConfirmingRestart)
         {
             DrawRect(new Rect2(0, 0, w, h), new Color("03111cd2"));
@@ -397,6 +478,33 @@ internal partial class PlanetHud : Control
                 : T($"첫 무리  {Biosphere.Pioneers}명    식량 비축  {world.CampProgress}%", $"First band    {Biosphere.Pioneers} people    Food stores    {world.CampProgress}%");
             Text(38, 132, description, 16, Quiet, true);
         }
+        if (run.Tools && selected >= 0 && (world.Terrain.Habitable(selected) || world.Terrain.HeightAt(selected) <= 0))
+        {
+            var web = world.EcologyAt(selected);
+            var land = world.Terrain.Habitable(selected);
+            var north = selected / Biosphere.Width < Biosphere.Height / 2;
+            var season = (world.Tick / Biosphere.TicksPerDay + (north ? 9 : 45)) % 72 / 18;
+            var label = season switch
+            {
+                0 => T("여름", "Summer"), 1 => T("가을", "Autumn"), 2 => T("겨울", "Winter"), _ => T("봄", "Spring")
+            };
+            Text(38, 189, T($"생태 지수 0~100    {label}", $"Ecosystem index 0–100    {label}"), 17, Gold, true);
+            if (land)
+            {
+                Text(38, 225, T($"풀  {web.Grass}     꽃  {web.Flowers}     수분 곤충  {web.Pollinators}     초식동물  {web.Grazers}     포식자  {web.Predators}",
+                    $"Grass  {web.Grass}     Flowers  {web.Flowers}     Pollinators  {web.Pollinators}     Grazers  {web.Grazers}     Predators  {web.Predators}"), 16, Paper, true);
+            }
+            var y = land ? 258 : 225;
+            Text(38, y, T($"유기물  {web.Litter}     세균  {web.Bacteria}     양분  {web.Nutrients}     산소  {web.Oxygen}",
+                $"Organic matter  {web.Litter}     Bacteria  {web.Bacteria}     Nutrients  {web.Nutrients}     Oxygen  {web.Oxygen}"), 16, Paper, true);
+            Text(38, y + 33, T($"식물성 플랑크톤  {web.Algae}     동물성 플랑크톤  {web.Plankton}     어류  {web.Fish}",
+                $"Phytoplankton  {web.Algae}     Zooplankton  {web.Plankton}     Fish  {web.Fish}"), 16, Mint, true);
+            if (ground)
+            {
+                Command(Key.F2, 38, y + 82, 173, T("서식지 둘러보기", "Visit habitats"), "F2");
+                if (world.PeopleAt(selected) > 0) Command(Key.Z, 260, y + 82, 169, T("주민 따라가기", "Follow resident"), "Z");
+            }
+        }
         Location();
         if (run.Tools) ToolPanel();
         else
@@ -408,7 +516,8 @@ internal partial class PlanetHud : Control
                 var width = Mathf.Max(119, bold.GetStringSize(label, fontSize: 17).X + 34);
                 Command(Key.K, w - 40 - width, 95, width, label, "K", run.Shared && room.Connected);
             }
-            if (run.Power.HasValue) Command(Key.Escape, w - 144, h - 41, 104, T("취소", "Cancel"), "Esc");
+            if (observing) Command(Key.U, w - 207, h - 41, 167, T("자동 관찰 마치기", "Stop camera"), "U", true);
+            else if (run.Power.HasValue) Command(Key.Escape, w - 144, h - 41, 104, T("취소", "Cancel"), "Esc");
             else if (selected < 0 || ground || run.World.Terrain.Habitable(selected))
                 Command(Key.G, w - 203, h - 41, 163, ground ? T("지구로 돌아가기", "Back to Earth") :
                     selected < 0 ? T("한반도 내려가기", "Visit Korea") : T("지상 내려가기", "Descend"), "G");
@@ -424,8 +533,8 @@ internal partial class PlanetHud : Control
             var separate = selected >= 0 && !run.Power.HasValue && left < 355;
             Text(0, h - (separate ? run.Tools ? 210 : 108 : 40), hint, 17, Gold, true, available);
         }
-        else if (instructions && !run.Tools)
-            Text(0, h - 40, ground ? T("WASD 이동    Shift 가속    더블클릭으로 다가가기    N 다음 생태계", "WASD move    Shift to sprint    Double-click to approach    N next biome") :
-                T("드래그 회전     휠 확대     더블클릭 지상 보기", "Drag to orbit     Scroll to zoom     Double-click to descend"), 15, Paper, true, w);
+        else if (instructions && !run.Tools && !observing)
+            Text(0, h - 40, ground ? T("WASD 이동    F2 서식지    E 물속 생태계    N 다음 생태계", "WASD move    F2 Habitats    E Aquatic life    N Next biome") :
+                T("드래그 회전     휠 확대     더블클릭 지상 보기     U 자동 관찰", "Drag to orbit     Scroll to zoom     Double-click to descend     U Auto camera"), 15, Paper, true, w);
     }
 }
