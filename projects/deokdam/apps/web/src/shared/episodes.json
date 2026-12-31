@@ -743,5 +743,17 @@
     "image": "/images/i-jong-wae-an-ullyeo.webp",
     "postcardImage": "/images/postcards/i-jong-wae-an-ullyeo.webp",
     "youtubeVideoId": "WSh4yF4Yu2A"
+  },
+  {
+    "slug": "oppa-haega-eopseo",
+    "title": "오빠, 해가 없어!",
+    "topic": "job",
+    "hook": "여행사에 지원할 사진을 찍으러 바닷가에 왔는데, 다인이 휴대폰에는 해가 없었어요.",
+    "description": "새해 아침, 남매 앞에 뜬 해가 사진에선 하얀 하늘에 묻혔어요. 다인이는 오빠 얼굴 대신 하늘을 톡 누르고 옆에 뜬 해 모양을 살짝 내렸어요. 해가 보이자 이번엔 오빠가 까만 그림자가 됐어요. “그럼 나 비켜 줄까?” 다인이는 오빠를 그대로 세워 두고 손을 펴 달라고 했어요. 화면 속 오빠 손바닥에 새해 첫 해가 내려앉았어요. 사진을 지원할 때 써도 되는지 물었더니 오빠도 한 장 보내 달래요. “우리 둘이 여행 온 거, 처음이잖아.”",
+    "action": "사진에서 하늘이 하얗게 나오면 하늘을 누르고 밝기를 조금씩 낮춰 보기",
+    "message": "오빠, 둘이 처음 떠난 여행에서 해까지 하나 주워 왔네. 다음엔 어디로 갈까?",
+    "alternative": "함께 떠난 날을 기억하고 싶은 사람에게 사진 한 장 보내기",
+    "image": "/images/oppa-haega-eopseo.webp",
+    "postcardImage": "/images/postcards/oppa-haega-eopseo.webp"
   }
 ]

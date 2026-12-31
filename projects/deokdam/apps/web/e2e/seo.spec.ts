@@ -1026,6 +1026,20 @@ const recentStoryCards = [
     ],
     shareMessage: /아빠, 종이 울리면 그 뒤에 꼭 들리던 말 있잖아\. 나 그게 참 좋았어\./,
   },
+  {
+    slug: 'oppa-haega-eopseo',
+    title: '오빠, 해가 없어!',
+    action: '사진에서 하늘이 하얗게 나오면 하늘을 누르고 밝기를 조금씩 낮춰 보기',
+    clues: [
+      '여행사에 지원할 사진을 찍으러',
+      '하얀 하늘에 묻혔어요',
+      '해 모양을 살짝 내렸어요',
+      '오빠가 까만 그림자가 됐어요',
+      '손바닥에 새해 첫 해가 내려앉았어요',
+      '우리 둘이 여행 온 거, 처음이잖아',
+    ],
+    shareMessage: /오빠, 둘이 처음 떠난 여행에서 해까지 하나 주워 왔네. 다음엔 어디로 갈까?/,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
