@@ -27,6 +27,15 @@ interface IKakao {
 // Only use a client initialized here, never a key supplied by another script on the page.
 const clients = new WeakMap<Window, Promise<boolean> | IKakao>();
 
+type TStatus = 'preparing' | 'ready' | 'unavailable';
+let status: TStatus = 'unavailable';
+const listeners = new Set<() => void>();
+
+function updateStatus(next: TStatus) {
+  status = next;
+  listeners.forEach((notify) => notify());
+}
+
 async function load(key: string): Promise<boolean> {
   const script = document.createElement('script');
   try {
@@ -82,6 +91,22 @@ export async function initializeKakao(): Promise<boolean> {
   return initialized;
 }
 
+async function prepare() {
+  updateStatus('preparing');
+  updateStatus((await initializeKakao()) ? 'ready' : 'unavailable');
+}
+
+// Showing the share options loads the SDK, and showing them again retries after a failure.
+export function subscribeKakao(notify: () => void) {
+  listeners.add(notify);
+  void prepare();
+  return () => {
+    listeners.delete(notify);
+  };
+}
+
+export const kakaoStatus = () => status;
+
 // sendDefault must run in the click handler. It does not report delivery or cancellation.
 export function shareKakao(design: TDesign, url: string): boolean {
   if (typeof window === 'undefined') return false;
@@ -107,6 +132,7 @@ export function shareKakao(design: TDesign, url: string): boolean {
     });
     return true;
   } catch {
+    updateStatus('unavailable');
     return false;
   }
 }

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { cardLink } from './card';
-import { initializeKakao, shareKakao } from './kakao';
+import { initializeKakao, kakaoStatus, shareKakao, subscribeKakao } from './kakao';
 
 const origin = 'https://cards.example';
 const url = cardLink({ design: 'pouch', recipient: '다솜', sender: '누리', message: '함께 웃자!' }, origin);
@@ -125,5 +125,33 @@ describe('Kakao share', () => {
       throw new Error('Unavailable');
     });
     expect(shareKakao('pouch', url)).toBe(false);
+  });
+
+  it('reports SDK progress and a refused share to subscribers, then recovers on the next visit', async () => {
+    const { script, sdk } = browser();
+    const seen: string[] = [];
+    const leave = subscribeKakao(() => seen.push(kakaoStatus()));
+    expect(seen).toEqual(['preparing']);
+    script.onload?.();
+    await vi.waitFor(() => expect(seen).toEqual(['preparing', 'ready']));
+    sdk.Share.sendDefault.mockImplementationOnce(() => {
+      throw new Error('Blocked popup');
+    });
+    expect(shareKakao('pouch', url)).toBe(false);
+    expect(seen).toEqual(['preparing', 'ready', 'unavailable']);
+    leave();
+
+    const leaveAgain = subscribeKakao(vi.fn());
+    await vi.waitFor(() => expect(kakaoStatus()).toBe('ready'));
+    expect(shareKakao('pouch', url)).toBe(true);
+    expect(seen).toHaveLength(3);
+    leaveAgain();
+  });
+
+  it('reports sharing as unavailable without a configured key', async () => {
+    browser('');
+    const leave = subscribeKakao(vi.fn());
+    await vi.waitFor(() => expect(kakaoStatus()).toBe('unavailable'));
+    leave();
   });
 });
