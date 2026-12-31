@@ -1,0 +1,37 @@
+{
+  "name": "@new-year/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 43972 --strictPort",
+    "build": "vite build",
+    "lint": "eslint --max-warnings 0 .",
+    "typecheck": "tsc7 -p tsconfig.json",
+    "test": "vitest run src",
+    "test:e2e": "VITE_KAKAO_JAVASCRIPT_KEY= VITE_AMPLITUDE_API_KEY= yarn build --outDir .e2e-build && playwright test",
+    "check": "yarn lint && yarn typecheck && yarn test"
+  },
+  "dependencies": {
+    "@amplitude/analytics-browser": "catalog:",
+    "@base-ui/react": "catalog:",
+    "@hookform/resolvers": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
+    "sonner": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@side/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "jiti": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-svgr": "5.2.0",
+    "vitest": "catalog:"
+  }
+}

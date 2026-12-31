@@ -21,10 +21,10 @@ export function journalQuery(account: string) {
     queryKey: [...journalKey, account],
     queryFn: async ({ signal }) => {
       const sync = await syncDeviceHistory(account).then(
-        (count) => ({ count, needsRetry: false }),
-        () => ({ count: 0, needsRetry: true }),
+        ({ added, rejected }) => ({ added, needsRetry: rejected > 0 }),
+        () => ({ added: 0, needsRetry: true }),
       );
-      if (sync.count) track(event.JournalImported, { count: sync.count });
+      if (sync.added) track(event.JournalImported, { count: sync.added });
       const response = await fetch('/api/journal', {
         signal,
         cache: 'no-store',

@@ -1,0 +1,6 @@
+{
+  "stage": "explore",
+  "population": 1,
+  "trainingEpisodes": 3,
+  "evaluationMaps": 1
+}

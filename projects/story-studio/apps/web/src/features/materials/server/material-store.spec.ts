@@ -139,6 +139,24 @@ it('색인 중에 자료가 더 들어오면 끝난 뒤 한 번 더 색인하고
   expect(worker.run).toHaveBeenCalledTimes(3);
 });
 
+it('색인 중에 자료를 지우면 끝난 뒤 한 번 더 색인해 지운 자료를 정리한다', async () => {
+  const store = load();
+  const first = Promise.withResolvers<unknown>();
+  worker.run.mockImplementationOnce(() => first.promise);
+  await store.addMaterials(upload);
+  const deleted = (await store.listCollection('무협 설정')).materials[0]!;
+  await store.deleteMaterial(deleted.id);
+  first.resolve({});
+  await vi.waitFor(() =>
+    expect(worker.run.mock.calls.map(([request]) => (request as TRequest).action)).toEqual([
+      'sync-material',
+      'delete-material',
+      'sync-material',
+    ]),
+  );
+  expect((await settled(store)).sync.error).toBeUndefined();
+});
+
 it('검색 모델이 없어도 자료는 등록해 두고 설치를 안내한다', async () => {
   worker.ready = false;
   const store = load();

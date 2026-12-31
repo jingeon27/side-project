@@ -24,13 +24,20 @@ import {
 } from './state.ts';
 import { tick } from './supervisor.ts';
 
+// 루프가 시작했고 아직 도는 자가대국의 번호다. 번호만 남고 다른 실행이 잠금을 쥐었으면 루프의 것이 아니다.
+async function runningOwnArena(dataDir: string, state: LoopState | null) {
+  const pid = state?.arena.startedPid;
+  if (!pid || !processAlive(pid)) return null;
+  return (await readLockOwner(arenaControl(dataDir)))?.pid === pid ? pid : null;
+}
+
 // 루프가 시작한 자가대국만 멈춘다. 사용자가 따로 띄운 자가대국은 건드리지 않는다.
 async function stopOwnArena(dataDir: string, state: LoopState | null) {
-  const pid = state?.arena.startedPid;
-  if (!pid || !processAlive(pid)) return;
-  if ((await readLockOwner(arenaControl(dataDir)))?.pid !== pid) return;
-  await requestLearningStop(arenaControl(dataDir));
+  if (await runningOwnArena(dataDir, state)) await requestLearningStop(arenaControl(dataDir));
 }
+
+// 터미널을 닫으면 SIGHUP이 온다. 처리하지 않으면 자가대국을 남긴 채 감독만 끝난다.
+const STOP_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
 
 // 맥이 잠들면 자가대국과 실전이 함께 멈춘다. 요청하면 이 프로세스가 끝날 때까지 시스템 잠자기를 막는다.
 function keepAwake() {
@@ -44,8 +51,7 @@ export async function superviseUntilStopped(dataDir: string, options: { keepAwak
   const lock = await acquireLearningLock(control);
   const abort = new AbortController();
   const interrupt = () => abort.abort();
-  process.once('SIGINT', interrupt);
-  process.once('SIGTERM', interrupt);
+  for (const signal of STOP_SIGNALS) process.once(signal, interrupt);
   const startedAt = dayjs().toISOString();
   const writeStatus = (phase: string, extra: Record<string, unknown> = {}) =>
     atomicWrite(
@@ -58,7 +64,8 @@ export async function superviseUntilStopped(dataDir: string, options: { keepAwak
     );
   try {
     if (options.keepAwake) keepAwake();
-    await saveLoopState(dataDir, startedState(await readLoopState(dataDir), startedAt));
+    const stored = await readLoopState(dataDir);
+    await saveLoopState(dataDir, startedState(stored, startedAt, await runningOwnArena(dataDir, stored)));
     await recordEvent(dataDir, {
       at: startedAt,
       type: 'loop_started',
@@ -84,8 +91,7 @@ export async function superviseUntilStopped(dataDir: string, options: { keepAwak
     await writeStatus('failed', { error: error instanceof Error ? error.message : String(error) });
     throw error;
   } finally {
-    process.off('SIGINT', interrupt);
-    process.off('SIGTERM', interrupt);
+    for (const signal of STOP_SIGNALS) process.off(signal, interrupt);
     await lock.release();
   }
 }

@@ -1,6 +1,6 @@
 <Summary>
 
-I looked at how libraries test their components, then used those tests to fill gaps in Photo Contest's infinite scroll and dropdown tests. I also reconsidered which interactions to test separately.
+I looked at how libraries test their components, then used those tests to fill gaps in Photo Contest's infinite scroll and dropdown tests. I also reconsidered which interactions to test separately and checked that clicks inside the menu do not close it when they reach the page behind it.
 
 </Summary>
 
@@ -255,10 +255,56 @@ Each test scrolls to the same card before opening its menu. The trigger and menu
 | Click target | What the test checks |
 | --- | --- |
 | Background outside the menu | The popup closes and `aria-expanded` becomes `false`. No confirmation appears, and the list-query log stays unchanged |
+| Padding and separator inside the menu | The menu stays open |
 | Delete item | The menu closes and a confirmation dialog opens. Cancelling closes the dialog and leaves that post present |
 | The trigger that opened the menu | A second click closes it. A third click opens it again |
 
 The offset log covers list queries only. Checking that cancellation sends no deletion request would require watching the delete mutation before clicking. A confirmation test could also check that the correct post id is sent exactly once. A card that remains on screen does not prove that no deletion request was sent.
+
+### Check whether clicks inside the menu reach the page behind it
+
+A hand-built menu that closes on an outside click usually listens for clicks on `document`, the page behind it. Clicks inside the menu bubble up to `document` too. Unless the listener checks where the click started, clicking inside the menu also closes it.
+
+The Delete test can miss this because choosing an item closes the menu anyway. I added [a test that clicks the popup's padding and separator](https://github.com/jingeon27/side-project/commit/8ac93f48d8af4224092d3447913a1fa16ca7ea7d), where a click should do nothing.
+
+```typescript
+test('keeps the menu open when a click on its padding or separator reaches the page', async ({ page }) => {
+  const { trigger, menu } = await scrollToCardMenu(page);
+  await trigger.click();
+  await menu.click({ position: { x: 3, y: 3 } });
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await menu.getByRole('separator').click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu).not.toHaveAttribute('data-ending-style');
+});
+```
+
+Base UI [does not close the menu for events that start inside it](https://github.com/mui/base-ui/blob/ad7ecda5296b0295b41a51ecb01fce6204acd099/packages/react/src/floating-ui-react/hooks/useDismiss.ts#L387-L402). To see whether the test fails without that check, I temporarily added code to Photo Contest's menu that closes it from `document`. All three versions ignore presses on the trigger.
+
+| When `document` closes the menu | Delete test | Padding and separator test |
+| --- | --- | --- |
+| On any `click` | Passes | Fails |
+| On any `pointerdown` | Fails | Fails |
+| On a `click` outside the menu | Passes | Passes |
+
+With `click`, the Delete item's `onClick` runs before the menu closes, so everything looks normal. With `pointerdown`, the menu closes before the pointer is released, and choosing Delete never opens the confirmation dialog.
+
+If you build the menu yourself, check whether the click landed inside it before closing.
+
+```tsx
+useEffect(() => {
+  if (!open) return;
+  const closeOnOutsideClick = ({ target }: MouseEvent) => {
+    if (!(target instanceof Node)) return;
+    if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+    setOpen(false);
+  };
+  document.addEventListener('click', closeOnOutsideClick);
+  return () => document.removeEventListener('click', closeOnOutsideClick);
+}, [open]);
+```
+
+The trigger needs to be excluded as well. When I removed that condition, a menu opened with Enter closed immediately because the click that opened it also reached `document`.
 
 ### Keyboard interaction and focus
 

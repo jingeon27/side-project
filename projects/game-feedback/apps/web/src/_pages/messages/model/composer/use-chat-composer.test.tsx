@@ -91,6 +91,22 @@ describe('unsent chat attachment cleanup', () => {
     expect(api.remove).toHaveBeenCalledExactlyOnceWith('conversation-1', attachment.id);
   });
 
+  it('discards an upload that finishes after the user has left the conversation', async () => {
+    const pending = Promise.withResolvers<typeof attachment>();
+    api.upload.mockReturnValueOnce(pending.promise);
+    const { result, unmount, client } = renderComposer();
+    act(() => {
+      void result.current.handleFile(new File(['png'], 'clip.png', { type: 'image/png' }));
+    });
+    await waitFor(() => expect(api.upload).toHaveBeenCalledOnce());
+    unmount();
+    expect(api.remove).not.toHaveBeenCalled();
+
+    await act(async () => pending.resolve(attachment));
+    await waitFor(() => expect(client.isMutating()).toBe(0));
+    expect(api.remove).toHaveBeenCalledExactlyOnceWith('conversation-1', attachment.id);
+  });
+
   it('keeps an in-flight message attachment when the user leaves and the send succeeds', async () => {
     const pending = Promise.withResolvers<{ id: string }>();
     api.send.mockReturnValueOnce(pending.promise);

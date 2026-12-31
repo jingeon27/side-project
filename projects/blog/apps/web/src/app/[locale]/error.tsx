@@ -25,7 +25,7 @@ export default function ErrorPage({
     void reportError();
   }, [error]);
   return (
-    <main id="main-content" className="page-container" style={{ paddingBlock: '6rem' }}>
+    <main id="main-content" className="error-state">
       <h1>{t('title')}</h1>
       <button type="button" onClick={reset}>
         {t('retry')}

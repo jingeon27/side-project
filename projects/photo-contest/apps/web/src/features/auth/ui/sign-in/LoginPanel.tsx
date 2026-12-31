@@ -87,6 +87,7 @@ export function LoginPanel({
       <PasswordAuthForms
         nextPath={next}
         defaultTab={searchParams.get('mode') === 'register' ? 'register' : 'login'}
+        leavesAnonymous={continuingAnonymously}
       />
       <div className="border-t border-line pt-3">
         <p className="text-caption text-muted">서비스 이용에 관한 안내를 확인해 주세요.</p>

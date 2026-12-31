@@ -78,7 +78,7 @@ export class ChatHistoryService {
       });
       if (!message) throw new ApiError(404, 'MESSAGE_NOT_FOUND', '표시된 메시지를 찾을 수 없습니다.');
       const current = readBoundary(conversation, user.id);
-      await tx.chatNotification.updateMany({
+      const notifications = await tx.chatNotification.updateMany({
         where: {
           userId: user.id,
           readAt: null,
@@ -105,10 +105,12 @@ export class ChatHistoryService {
               : { secondReadAt: message.createdAt, secondReadId: message.id },
         });
       return {
+        changed: advances || notifications.count > 0,
         peerId: conversation.firstUserId === user.id ? conversation.secondUserId : conversation.firstUserId,
       };
     });
-    void this.events.publish([user.id, result.peerId], id);
+    // 이미 읽은 메시지의 요청까지 알리면 두 사용자의 화면이 바뀐 것 없이 대화를 모두 다시 조회한다.
+    if (result.changed) void this.events.publish([user.id, result.peerId], id);
     return { ok: true };
   }
 }

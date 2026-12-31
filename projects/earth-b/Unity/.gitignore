@@ -1,0 +1,15 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/Builds/
+/MemoryCaptures/
+/.vs/
+/.idea/
+/*.sln
+/*.slnx
+/*.csproj
+/Assets/Plugins/
+/Assets/Plugins.meta
+/Assets/StreamingAssets/
+/Assets/StreamingAssets.meta

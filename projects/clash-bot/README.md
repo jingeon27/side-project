@@ -97,12 +97,12 @@ yarn workspace @side/clash-bot loop stop
 감독은 60초마다 점검합니다. 주기와 인자, 재시작 한도는 `contracts/self-improvement.json`이 정합니다.
 
 - 자가대국이 돌고 있지 않으면 `arena start --hours 0 --games 4 --pool-games 4 --practice-games 8 --workers 4 --simulations 14 --depth 4 --pairs 32 --evaluate-every 4`를 nice 10으로 시작합니다.
-- 자신이 시작한 실행이 실패하면 60·300·1800초 뒤 다시 시작하고, 6시간 안에 3번 실패하면 마지막 오류(`lastError`)를 남기고 멈춥니다. 그 실행이 `stopped`로 정상 종료하면 사용자의 정지로 보고 다음 `loop start`까지 다시 시작하지 않습니다. 감독이 시작하지 않은 자가대국은 멈추지 않습니다.
+- 자신이 시작한 실행이 실패하면 60·300·1800초 뒤 다시 시작하고, 6시간 안에 3번 실패하면 마지막 오류(`lastError`)를 남기고 멈춥니다. 그 실행이 `stopped`로 정상 종료하면 사용자의 정지로 보고 다음 `loop start`까지 다시 시작하지 않습니다. 감독이 시작하지 않은 자가대국은 멈추지 않습니다. 감독만 끝나고 자가대국이 남았으면 다음 `loop start`가 그 실행을 이어받아 함께 멈춥니다.
 - 리그 챔피언의 버전이 0보다 크고 바뀌면 `champion-policy.json`을 `.data/loop/simulation-champions/<가중치 SHA-256>.json`으로 복사하고 트로피 인계 파일을 씁니다.
 - 24시간마다 `arena rules`로 엔진·밸런스 변경을 확인해 사건으로 남깁니다. 새 표는 자동으로 활성화하지 않습니다.
 - 24시간마다 `.data/loop/reports/YYYY-MM-DD-HHmm.json`에 자가대국·트로피 상태, 감독 상태, 지난 보고 뒤의 사건, 아직 자동화하지 않은 작업 목록(`notYetAutomated`)을 남깁니다. 보고서는 성적 향상을 판정하지 않습니다.
 
-`--keep-awake`는 macOS `caffeinate -i -w <pid>`로 감독이 끝날 때까지 시스템 잠자기를 막습니다. `loop stop`은 정지 요청을 쓰고 SIGTERM을 보내며, 감독은 자신이 시작한 자가대국만 멈춘 뒤 종료합니다. 감독은 실전 트로피 경기를 시작하지 않습니다. 실전은 저장소 밖 ADB 화면 어댑터가 `trophy serve`로 둡니다.
+`--keep-awake`는 macOS `caffeinate -i -w <pid>`로 감독이 끝날 때까지 시스템 잠자기를 막습니다. `loop stop`은 정지 요청을 쓰고 SIGTERM을 보내며, 감독은 자신이 시작한 자가대국만 멈춘 뒤 종료합니다. 터미널을 닫을 때(SIGHUP)도 같은 순서로 끝냅니다. 감독은 실전 트로피 경기를 시작하지 않습니다. 실전은 저장소 밖 ADB 화면 어댑터가 `trophy serve`로 둡니다.
 
 ## 기록 위치
 

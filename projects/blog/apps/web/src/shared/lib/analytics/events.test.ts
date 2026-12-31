@@ -13,6 +13,10 @@ beforeEach(() => {
   delete window.__blogAnalyticsOptedOut;
 });
 
+function queuedCommands() {
+  return (window.dataLayer ?? []).map((entry) => Array.from(entry as IArguments));
+}
+
 afterEach(() => {
   delete window.__blogAnalyticsOptedOut;
   vi.unstubAllEnvs();
@@ -30,7 +34,7 @@ describe('opt-out visit statistics', () => {
       'src',
       'https://www.googletagmanager.com/gtag/js?id=G-7ZET0K4PSC',
     );
-    expect(window.dataLayer).toContainEqual([
+    expect(queuedCommands()).toContainEqual([
       'config',
       'G-7ZET0K4PSC',
       expect.objectContaining({ send_page_view: false }),
@@ -80,13 +84,27 @@ describe('opt-out visit statistics', () => {
     expect(document.querySelectorAll('#blog-google-analytics')).toHaveLength(gaId ? 1 : 0);
     expect(JSON.stringify(window.dataLayer ?? [])).not.toContain('private');
     if (gaId) {
-      expect(window.dataLayer).toContainEqual(['event', 'search_performed', { has_query: true }]);
-      expect(window.dataLayer).toContainEqual([
+      expect(queuedCommands()).toContainEqual(['event', 'search_performed', { has_query: true }]);
+      expect(queuedCommands()).toContainEqual([
         'event',
         'page_view',
         expect.objectContaining({ page_location: `${window.location.origin}/ko/blog` }),
       ]);
     }
+  });
+  it('queues commands as Arguments objects because gtag.js ignores arrays', async () => {
+    const analytics = await import('@/shared/lib/analytics/events');
+    analytics.trackPageView('/ko');
+    analytics.trackEvent('search_performed', { has_query: true });
+    expect(queuedCommands().map(([command]) => command)).toEqual([
+      'consent',
+      'js',
+      'config',
+      'event',
+      'event',
+    ]);
+    for (const entry of window.dataLayer ?? [])
+      expect(Object.prototype.toString.call(entry)).toBe('[object Arguments]');
   });
   it('sends one sanitized pageview per route without asking first', async () => {
     const analytics = await import('@/shared/lib/analytics/events');

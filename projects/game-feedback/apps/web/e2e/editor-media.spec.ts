@@ -10,6 +10,7 @@ import {
   richTextToPlainText,
 } from '@game-feedback/contracts';
 
+import { focusEditor } from './support/focus-editor';
 import { expect, test } from './support/test';
 
 const origin = 'http://127.0.0.1:3301';
@@ -102,7 +103,7 @@ test('uploaded JPEG and MP4 remain playable when a legacy Delta post is edited a
   await expect(editor.locator('strong')).toHaveText(' 동영상 뒤');
   await expect(editor.locator('img[data-post-media]')).toHaveAttribute('src', imageUrl ?? '');
   await expect(editor.locator('video')).toHaveAttribute('src', videoUrl ?? '');
-  await editor.focus();
+  await focusEditor(editor);
   await editor.evaluate((node) => {
     const range = document.createRange();
     range.selectNodeContents(node);

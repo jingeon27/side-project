@@ -52,18 +52,20 @@ async function queue(owner: string, entry: TActivity) {
   }
 }
 
-async function send(account: string, entry: TActivity) {
+async function send(account: string, entry: TActivity): Promise<'created' | 'existing' | 'rejected'> {
   const response = await fetch('/api/journal/activity', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-deokdam-account': account },
     body: JSON.stringify(entry),
     signal: AbortSignal.timeout(10000),
   });
+  if (response.status === 400) return 'rejected';
   if (!response.ok)
     throw new Error(
       response.status === 401 || response.status === 409 ? 'account_changed' : 'history_unavailable',
     );
-  return z.object({ created: z.boolean() }).parse(await response.json()).created;
+  const { created } = z.object({ created: z.boolean() }).parse(await response.json());
+  return created ? 'created' : 'existing';
 }
 
 async function sessionOwner() {
@@ -81,11 +83,12 @@ export async function saveActivity(page: TActivityPage, signedInOwner?: string) 
   const account = signedInOwner ?? (await sessionOwner());
   if (!account) return { location: 'device', created: await queue('guest', entry) } as const;
   try {
-    return { location: 'account', created: await send(account, entry) } as const;
+    const outcome = await send(account, entry);
+    if (outcome !== 'rejected') return { location: 'account', created: outcome === 'created' } as const;
   } catch (error) {
     if (error instanceof Error && error.message === 'account_changed') throw error;
-    return { location: 'device', created: await queue(account, entry) } as const;
   }
+  return { location: 'device', created: await queue(account, entry) } as const;
 }
 
 export async function syncDeviceHistory(expected?: string) {
@@ -95,7 +98,7 @@ export async function syncDeviceHistory(expected?: string) {
     const hasPending = expected
       ? (await Promise.all([index.count('guest'), index.count(expected)])).some(Boolean)
       : (await index.count()) > 0;
-    if (!hasPending) return 0;
+    if (!hasPending) return { added: 0, rejected: 0 };
     const account = await sessionOwner();
     if (!account || (expected && account !== expected)) throw new Error('account_changed');
     // One write transaction assigns each guest entry before any network I/O, including across tabs.
@@ -107,12 +110,17 @@ export async function syncDeviceHistory(expected?: string) {
     }
     const pending = await tx.store.index('owner').getAll(account);
     await tx.done;
-    const added: string[] = [];
+    const outcomes: Awaited<ReturnType<typeof send>>[] = [];
     for (const { entry } of pending) {
-      if (await send(account, entry)) added.push(entry.id);
-      await db.delete('pending', [account, entry.id]);
+      const outcome = await send(account, entry);
+      outcomes.push(outcome);
+      // A rejected entry, such as one dated by a fast device clock, stays here without blocking the rest.
+      if (outcome !== 'rejected') await db.delete('pending', [account, entry.id]);
     }
-    return added.length;
+    return {
+      added: outcomes.filter((outcome) => outcome === 'created').length,
+      rejected: outcomes.filter((outcome) => outcome === 'rejected').length,
+    };
   } finally {
     db.close();
   }

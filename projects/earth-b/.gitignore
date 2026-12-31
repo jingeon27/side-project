@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/.vs/
+*.user
+/results/
+/artifacts/
+
+/Planet/.godot/
+/Planet/*.csproj.user
+/Planet/*.uid.tmp

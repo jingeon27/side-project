@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import dayjs from 'dayjs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { SIMULATION_CANDIDATE_FILE, type TrophySnapshot } from './protocol.ts';
 import { FakeLearner, loss, models, options, seal, useTrophyModels, win } from './session.fixture.ts';
@@ -106,6 +106,29 @@ it('ignores a handed-over policy with the champion weights', async () => {
     expect((await session.nextMatch()).role).toBe('training');
     expect(learner.imports).toEqual([]);
   } finally {
+    await session.close();
+    await rm(dataDir, { recursive: true, force: true });
+  }
+});
+
+it('keeps playing when the learner cannot read a handed-over policy, and asks for it only once', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'trophy-simulation-unreadable-'));
+  const learner = new FakeLearner();
+  const session = await TrophySession.open(options(dataDir), learner);
+  const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  try {
+    const outdated = { ...models().candidate, checkpoint: join(dataDir, 'outdated.json') };
+    await offer(dataDir, outdated);
+    const first = await session.nextMatch();
+    expect(first.role).toBe('training');
+    await seal(first, win);
+    await session.complete(first);
+    expect((await session.nextMatch()).role).toBe('training');
+    expect(learner.imports).toEqual([outdated.checkpoint]);
+    expect(session.status().simulation).toEqual({ tried: [], current: null, parked: null });
+    expect(log).toHaveBeenCalledOnce();
+  } finally {
+    log.mockRestore();
     await session.close();
     await rm(dataDir, { recursive: true, force: true });
   }

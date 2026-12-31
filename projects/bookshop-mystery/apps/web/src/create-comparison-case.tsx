@@ -42,7 +42,7 @@ export function createComparisonCase(config: IComparisonCase) {
   });
   const { readProgress, saveProgress, nextStep } = evidenceProgress(config.id, clueIds);
 
-  return function ComparisonCase() {
+  function ComparisonCase() {
     const [progress, setProgress] = useState(readProgress);
     const [initialStep] = useState(() => nextStep(progress));
     const [animatedClue, setAnimatedClue] = useState<TClue>();
@@ -209,5 +209,7 @@ export function createComparisonCase(config: IComparisonCase) {
         </div>
       </>
     );
-  };
+  }
+
+  return ComparisonCase;
 }

@@ -2,7 +2,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { isLocale, locales, type Locale } from '@/i18n/routing';
-import { getArticles, getCategoryLocales, getPublishedCategories } from '@/shared/article/lib/get-articles';
+import {
+  getArticleSummaries,
+  getCategoryLocales,
+  getPublishedCategories,
+} from '@/shared/article/lib/get-articles';
 import type { Category } from '@/shared/article/model/types';
 import { labels } from '@/shared/config/labels';
 import { pageMetadata } from '@/shared/lib/seo/metadata';
@@ -47,7 +51,7 @@ export default async function CategoryPage({ params }: Props) {
       </header>
       <BlogFeed
         locale={locale}
-        articles={getArticles(locale).filter((article) => article.category === category)}
+        articles={getArticleSummaries(locale).filter((article) => article.category === category)}
         fixedCategory={category}
       />
     </main>

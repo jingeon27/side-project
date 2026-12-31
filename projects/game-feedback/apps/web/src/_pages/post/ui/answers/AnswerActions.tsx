@@ -47,9 +47,7 @@ export function AnswerActions({ answer }: { answer: Answer }) {
         openOverlay((control) => (
           <ContentDeleteDialog
             {...control}
-            description={t(
-              '삭제한 내용은 복구할 수 없어요. 요청을 삭제하면 연결된 피드백과 댓글도 보이지 않게 됩니다.',
-            )}
+            description={t('삭제한 내용은 복구할 수 없어요.')}
             options={deleteAnswerMutationOptions(client)}
             variables={{ id, postId }}
           />

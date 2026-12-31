@@ -10,7 +10,7 @@
 
 ```sh
 yarn workspace @side/bookshop-mystery dev --port 43719
-yarn workspace @side/bookshop-mystery typecheck
+yarn workspace @side/bookshop-mystery check
 yarn workspace @side/bookshop-mystery build
 ```
 
@@ -34,6 +34,8 @@ yarn workspace @side/bookshop-mystery build
 
 `apps/web/public/assets/last-receipt-cover.webp`는 내장 ImageGen으로 만든 서점 카운터 스틸이다. 1619×971 이미지를 약 101KB의 WebP로 저장해 사용한다.
 
+사건 목록은 커버와 이름이 같은 `-card.webp` 파일을 보여 준다. 새 사건을 추가할 때 커버를 폭 960px, WebP 품질 72로 줄여 함께 넣는다.
+
 <details>
 <summary>커버 생성 프롬프트</summary>
 
@@ -43,7 +45,7 @@ Create one original photorealistic cinematic still for a landscape hero of a Kor
 
 ## Cloudflare Pages 배포
 
-`main`에 조사 앱이나 공용 의존성 변경이 들어가면 GitHub Actions의 **Services**가 타입 검사와 브라우저 테스트를 통과한 버전의 정적 `dist`를 Cloudflare Pages의 `dawn-records` 프로젝트에 올린다. 운영 주소는 첫 배포 후 `https://dawn-records.pages.dev/`에서 열린다. [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
+`main`에 조사 앱이나 공용 의존성 변경이 들어가면 GitHub Actions의 **Services**가 lint, 타입 검사, 빌드와 브라우저 테스트를 통과한 버전의 정적 `dist`를 Cloudflare Pages의 `dawn-records` 프로젝트에 올린다. 운영 주소는 첫 배포 후 `https://dawn-records.pages.dev/`에서 열린다. [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
 
 GitHub Actions의 변수 `BOOKSHOP_MYSTERY_CLOUDFLARE_ACCOUNT_ID`에 대상 계정을 넣고, 시크릿 `BOOKSHOP_MYSTERY_CLOUDFLARE_API_TOKEN`에는 해당 계정의 **Cloudflare Pages Edit** 토큰을 등록한다. 운영 Amplitude 키는 시크릿 `BOOKSHOP_MYSTERY_AMPLITUDE_API_KEY`에서 가져온다. [Cloudflare Pages CI용 인증](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
 

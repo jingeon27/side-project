@@ -31,4 +31,11 @@ describe('article discovery', () => {
     expect(screen.getByRole('link', { name: '#nextjs' })).toHaveAttribute('href', '/ko/blog/tag/nextjs');
     expect(screen.getByText(article.description)).toBeVisible();
   });
+  it('loads only the image of a leading card without waiting for it to scroll into view', () => {
+    const { container, rerender } = render(<ArticleCard article={article} />);
+    expect(container.querySelector('img')).toHaveAttribute('loading', 'lazy');
+    rerender(<ArticleCard article={article} leading />);
+    expect(container.querySelector('img')).toHaveAttribute('loading', 'eager');
+    expect(container.querySelector('img')).toHaveAttribute('fetchpriority', 'high');
+  });
 });

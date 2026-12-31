@@ -9,6 +9,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-q
 import { appRoutes } from '@game-feedback/bridge';
 
 import { completeOnboardingMutationOptions, sessionOptions } from '@/features/auth';
+import { isTransientError } from '@/shared/api';
 import { useI18n } from '@/shared/i18n';
 import { LoadingState, useNotify } from '@/shared/ui';
 
@@ -48,7 +49,8 @@ export function OnboardingPage({ locale, returnTo }: { locale: string; returnTo:
       // mutation 오류는 폼에 표시하고 닉네임과 동의 초안을 유지한다.
     }
   };
-  if (error && !isFetching) throw error;
+  // 일시적인 재조회 실패는 입력한 닉네임과 동의를 남긴다.
+  if (error && !isFetching && !isTransientError(error)) throw error;
   return (
     <section className="onboarding-page" lang={locale} aria-labelledby="onboarding-title">
       {isFetching && <LoadingState />}

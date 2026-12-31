@@ -7,7 +7,14 @@ import type { State } from './session-state.ts';
 
 // 자가개선 감독이 넘긴 시뮬레이터 챔피언 가운데 아직 실전에서 비교하지 않은 것을 후보 자리에 둔다.
 // 학습하던 PPO 후보는 평가가 끝날 때까지 보관한다. 같은 가중치는 다시 평가하지 않는다.
-export async function adoptSimulationOffer(control: string, state: State, learner: TrophyLearnerPort) {
+// 정책 형식이 바뀌기 전에 넘긴 파일처럼 learner가 읽지 못하는 정책은 이번 실행에서 건너뛰고 실전 학습을 잇는다.
+// 평가한 것이 아니므로 tried에는 남기지 않고, 다시 시작하면 한 번 더 시도한다.
+export async function adoptSimulationOffer(
+  control: string,
+  state: State,
+  learner: TrophyLearnerPort,
+  refused: Set<string>,
+) {
   const offer = await readOptionalJsonFile(
     join(control, SIMULATION_CANDIDATE_FILE),
     simulationCandidateSchema,
@@ -15,15 +22,25 @@ export async function adoptSimulationOffer(control: string, state: State, learne
   if (
     !offer ||
     state.simulation.tried.includes(offer.weightsSHA256) ||
+    refused.has(offer.weightsSHA256) ||
     offer.weightsSHA256 === state.champion.weightsSHA256
   )
     return false;
-  const snapshot = await learner.importPolicy(
-    offer.policy,
-    Math.max(state.champion.version, state.candidate.version) + 1,
-    state.behaviorSHA256,
-    state.champion.weightsSHA256,
-  );
+  const snapshot = await learner
+    .importPolicy(
+      offer.policy,
+      Math.max(state.champion.version, state.candidate.version) + 1,
+      state.behaviorSHA256,
+      state.champion.weightsSHA256,
+    )
+    .catch((error: unknown) => {
+      console.error(`넘겨받은 시뮬레이터 정책을 읽지 못해 건너뜁니다: ${String(error)}`);
+      return null;
+    });
+  if (!snapshot) {
+    refused.add(offer.weightsSHA256);
+    return false;
+  }
   if (snapshot.weightsSHA256 !== offer.weightsSHA256)
     throw new Error('넘겨받은 시뮬레이터 정책이 바뀌었습니다.');
   state.simulation.tried.push(offer.weightsSHA256);

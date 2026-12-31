@@ -4,7 +4,7 @@ import { skipToken, useBackgroundQuery, useMutation, type QueryRef } from '@apol
 
 import { Disclosure, DisclosureTrigger } from '@side/design-system';
 
-import { POST_FEED_QUERIES } from '@/features/post';
+import { POST_VISIBILITY_QUERIES, resetGalleryPosts } from '@/features/post';
 import {
   HiddenGalleryPostsDocument,
   SetPostHiddenDocument,
@@ -13,15 +13,41 @@ import {
 import { useInfiniteQuery } from '@/shared/api/infinite-query.hook';
 import { useObservableQueryRef } from '@/shared/api/observable-query-ref.hook';
 import { useIsSSR } from '@/shared/model/is-ssr.hook';
+import { toast } from '@/shared/model/toast';
 import { AsyncBoundary } from '@/shared/ui/@core/async-boundary';
 import { Button } from '@/shared/ui/@core/button';
 import { Skeleton } from '@/shared/ui/@core/skeleton';
 
-function HiddenPosts({ queryRef }: { queryRef: QueryRef<HiddenGalleryPostsQuery> }) {
+function HiddenPostRow({ id, title }: { id: string; title: string }) {
   const [restore, { loading }] = useMutation(SetPostHiddenDocument, {
-    refetchQueries: [HiddenGalleryPostsDocument, ...POST_FEED_QUERIES],
+    update: resetGalleryPosts,
+    refetchQueries: [...POST_VISIBILITY_QUERIES, HiddenGalleryPostsDocument],
     awaitRefetchQueries: true,
   });
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="min-w-0 truncate text-body text-ink">{title}</span>
+      <Button
+        size="sm"
+        variant="secondary"
+        aria-label={`${title} 다시 공개`}
+        loading={loading}
+        onClick={async () => {
+          try {
+            await restore({ variables: { postId: id, hidden: false } });
+            toast.success('게시물을 다시 공개했어요');
+          } catch {
+            /* ErrorLink가 알린다. */
+          }
+        }}
+      >
+        다시 공개
+      </Button>
+    </div>
+  );
+}
+
+function HiddenPosts({ queryRef }: { queryRef: QueryRef<HiddenGalleryPostsQuery> }) {
   const observableQuery = useObservableQueryRef(queryRef);
   const pagination = useInfiniteQuery(observableQuery, (data) => data.hiddenGalleryPostsPage.nextOffset);
   const posts = pagination.data.hiddenGalleryPostsPage.items;
@@ -29,23 +55,7 @@ function HiddenPosts({ queryRef }: { queryRef: QueryRef<HiddenGalleryPostsQuery>
     <div className="flex flex-col gap-3">
       {!posts.length ? <p className="text-caption text-muted">숨긴 게시물이 없어요.</p> : null}
       {posts.map((post) => (
-        <div key={post.id} className="flex items-center justify-between gap-3">
-          <span className="min-w-0 truncate text-body text-ink">{post.title}</span>
-          <Button
-            size="sm"
-            variant="secondary"
-            loading={loading}
-            onClick={async () => {
-              try {
-                await restore({ variables: { postId: post.id, hidden: false } });
-              } catch {
-                /* ErrorLink가 알린다. */
-              }
-            }}
-          >
-            다시 공개
-          </Button>
-        </div>
+        <HiddenPostRow key={post.id} id={post.id} title={post.title} />
       ))}
       {pagination.hasNextPage ? (
         <Button

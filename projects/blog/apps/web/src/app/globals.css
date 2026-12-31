@@ -6,7 +6,7 @@
   --surface-blue: #f1f5fa;
   --foreground: #242a32;
   --muted: #626c79;
-  --faint: #6b7582;
+  --faint: #66707d;
   --line: #e5e8ec;
   --line-strong: #cbd1d9;
   --accent: #2859a3;
@@ -587,8 +587,7 @@ svg {
   color: var(--muted);
 }
 .category-filters button > span {
-  font-size: 10px;
-  opacity: 0.65;
+  font-size: 11px;
 }
 .category-filters button[aria-pressed='true'] {
   background: var(--accent-soft);
@@ -1346,21 +1345,6 @@ html:not([data-theme='dark']) .code-block span {
   border: 0;
   font-size: 14px;
 }
-.page-shell {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 0 32px;
-  min-height: 50vh;
-}
-.page-shell h1 {
-  font-size: 32px;
-  margin: 14px 0 18px;
-}
-.page-shell button {
-  border: 1px solid var(--line);
-  padding: 8px 16px;
-  color: var(--accent);
-}
 @media (max-width: 1050px) {
   .article-layout {
     grid-template-columns: minmax(0, 710px) 166px;
@@ -1526,7 +1510,7 @@ html:not([data-theme='dark']) .code-block span {
     padding: 6px 9px;
   }
   .category-filters button > span {
-    font-size: 8px;
+    font-size: 10px;
   }
   .feed-toolbar {
     font-size: 10px;

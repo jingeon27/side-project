@@ -168,13 +168,18 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding-block: 23px 38px;
+  padding-block: 12px 27px;
   color: var(--soft-ink);
   font-size: 14px;
   margin-top: 68px;
 }
 .site-footer > span {
   font-weight: 750;
+}
+.site-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .home + .site-footer {
   margin-top: 0;
@@ -253,6 +258,11 @@ button {
 }
 .plain-link {
   color: var(--terracotta-dark);
+}
+button.plain-link {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 .plain-link:hover,
 .hero-actions .plain-link {
@@ -452,32 +462,10 @@ button {
   letter-spacing: -0.075em;
   line-height: 1.24;
 }
-.episode-heading > p:not(.label),
-.episode-intro {
+.episode-heading > p:not(.label) {
   color: var(--soft-ink);
   line-height: 1.65;
   word-break: keep-all;
-}
-.intro-quote {
-  font-size: clamp(17px, 2.2vw, 21px);
-  font-weight: 620;
-}
-.episode-image {
-  position: relative;
-  border-radius: 17px;
-  overflow: hidden;
-  aspect-ratio: 2.45;
-  background: #e2c9b0;
-}
-.episode-image img {
-  object-fit: cover;
-  object-position: center 47%;
-}
-.episode-context {
-  margin-top: 26px;
-}
-.episode-intro {
-  margin-top: 16px;
 }
 .deok-card {
   margin-block: 26px;
@@ -501,24 +489,10 @@ button {
   margin-top: 10px;
   line-height: 1.6;
 }
-.message-editor {
-  margin-top: clamp(24px, 4.5vw, 34px);
-  padding-top: 18px;
-  border-top: 1px solid #e7cec0;
-  display: grid;
-  gap: 10px;
-}
-.message-editor label,
 .field-label,
 legend {
   font-size: 15px;
   font-weight: 710;
-}
-.message-buttons {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
 }
 .small-muted {
   color: var(--soft-ink);
@@ -540,6 +514,9 @@ textarea {
   background: var(--white);
   padding: 11px 13px;
   outline-offset: 2px;
+}
+input[aria-invalid='true'] {
+  border-color: #892f25;
 }
 textarea {
   display: block;
@@ -593,8 +570,7 @@ legend {
   font-weight: 500;
   margin-left: 4px;
 }
-.record-form,
-.field-stack {
+.record-form {
   display: grid;
   align-items: start;
   gap: 9px;
@@ -860,29 +836,6 @@ legend {
   font-size: 14px;
   line-height: 1.5;
 }
-.pillars {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 0 0 12px;
-}
-.pillars > div {
-  text-align: center;
-  min-width: 0;
-  background: #f4ebe1;
-  border-radius: 10px;
-  padding: 12px 2px;
-}
-.pillars dt {
-  color: var(--soft-ink);
-  font-size: 13px;
-  font-weight: 650;
-}
-.pillars dd {
-  margin: 4px 0 0;
-  font-size: 20px;
-  font-weight: 790;
-}
 .reading-panel,
 .week-card,
 .empty-state {
@@ -966,8 +919,12 @@ legend {
   padding-inline-start: 19px;
 }
 .bonus-panel,
-.order-panel {
+.order-panel,
+.order-support {
   margin-top: 19px;
+}
+.order-panel > .small-muted + p {
+  margin-top: 12px;
 }
 .bonus-panel button {
   margin-top: 12px;
@@ -1126,9 +1083,6 @@ legend {
   }
   .site-footer {
     margin-top: 42px;
-  }
-  .episode-image {
-    aspect-ratio: 1.85;
   }
 }
 @media (max-width: 365px) {

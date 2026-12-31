@@ -1,0 +1,180 @@
+<Summary>
+
+I cut the deployment build of our Back-Office, the app our operations team uses, from 245 seconds to 26. The bundler moved to Turbopack, Tailwind stopped reading files from external packages, type checking moved to TypeScript 7, and the build cache stopped being deleted on every deployment. This is what the logs showed at each step, and which check I lost along the way.
+
+</Summary>
+
+![Bar chart of Back-Office build times: 245 seconds with webpack, 98 with Turbopack, 54 after moving type checks to tsgo, and 26 with a reused cache.](/images/covers/nextjs-build-time.avif)
+
+_Median time spent in the build step of staging deployments._
+
+Our admin service monorepo holds three Next.js apps: the Back-Office for our operations team, a hospital admin, and a global CMS. Deploying the Back-Office to staging used to take more than four minutes for the build alone, not counting dependency installation or file transfer. The same step now finishes in 26 seconds.
+
+| What changed | Whole build | Compile | Type check |
+| --- | ---: | ---: | ---: |
+| Next.js 14 with webpack | 245s | - | - |
+| Next.js 16 with Turbopack, fewer files for Tailwind | 98s | 33s | 59s |
+| Type checking moved to TypeScript 7 | 54s | 33s | 11s |
+| Cache reused from the previous build | 26s | 10s | 10s |
+
+The webpack logs didn't print a time for each phase, so that row only has the total. The last two rows come from just 3 and 7 deployments. Builds that reused the cache took anywhere from 14 to 36 seconds.
+
+## After the move to Turbopack, CSS made a build fail
+
+I upgraded Next.js from 14 to 16 because I wanted a faster local dev server. Next.js 16 uses [Turbopack by default](https://nextjs.org/blog/next-16) for both the dev server and production builds, so the bundler behind our deployments changed too.
+
+Some code that webpack accepted failed under Turbopack. webpack happened to find packages that an app never listed in its `package.json`, and Turbopack did not. In CSS, an `@import` inside an `@layer` block raised an error. An `@import` has to come [before other rules](https://developer.mozilla.org/en-US/docs/Web/CSS/@import), and Turbopack holds you to that. Once I declared the missing dependencies and moved the `@import` lines to the top of the file, all three apps built.
+
+Not long after, the production build of the global CMS hit a time limit and failed. The time was going into PostCSS, which runs Tailwind. A single run took 241 seconds, and Tailwind read 136,922 files during it.
+
+Tailwind CSS 3 finds class names by reading the files matched by the [paths in `content`](https://v3.tailwindcss.com/docs/content-configuration). Our config pointed at the app's source and at the entire shared packages folder.
+
+```js
+module.exports = {
+  content: ['./src/**/*.{ts,tsx}', '../../packages/**/*.{ts,tsx}'],
+};
+```
+
+That looks like it only covers shared code we wrote, but not in a monorepo installed with pnpm. pnpm creates a `node_modules` folder in every package and fills it with [symbolic links](https://pnpm.io/symlinked-node-modules-structure) to the real packages. fast-glob, which Tailwind uses to find files, [follows those links](https://github.com/mrmlnc/fast-glob#followsymboliclinks) by default. So `packages/**` went through the links and picked up the `.d.ts` files of external libraries.
+
+A small pnpm monorepo does the same thing. I put a single button component in a shared package, installed antd, date-fns, TypeScript, and a few other dependencies, and compared two configs on Tailwind CSS 3.4.17.
+
+| Shared package path in `content`                         | Files found | Generated CSS |
+| -------------------------------------------------------- | ----------: | ------------: |
+| `../../packages/**/*.{ts,tsx}`                           |       3,170 |       14.0 KB |
+| The same path plus `!../../packages/**/node_modules/**` |           1 |       10.7 KB |
+
+The extra CSS contained classes the button never used, such as `.table`, `.hidden`, and `.underline`. Tailwind doesn't parse the syntax of a file. It looks for words that could be class names, so words in the libraries' type declarations counted as well.
+
+In the real repository, I added one line with the excluded path to the config all three apps share. In the global CMS, Tailwind went down to reading 471 files, and the PostCSS run dropped to 0.7 seconds.
+
+That config had been the same while we were on webpack. I can't say how much of the drop from 245 to 98 seconds belongs to Turbopack and how much to the Tailwind fix. Tailwind CSS 4, which we use now, [skips `node_modules`](https://tailwindcss.com/docs/detecting-classes-in-source-files) and anything in `.gitignore` by default.
+
+## 59 of the 98 seconds were type checking
+
+Next.js 16 prints the time each phase takes. This is what the Back-Office log looked like.
+
+```text
+▲ Next.js 16.5.1 (Turbopack)
+⚠ No build cache found. Please configure build caching for faster rebuilds.
+✓ Compiled successfully in 33.0s
+  Running TypeScript ...
+  Finished TypeScript in 59s ...
+```
+
+Compilation finished in 33 seconds, and the type check that `next build` runs next took 59. That check was running on TypeScript 6. The type check we run alongside lint was already on [TypeScript 7](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/), whose compiler was rewritten in Go. I'll call the TypeScript 7 compiler `tsgo`, its name during the preview.
+
+ESLint was the reason I couldn't simply upgrade the `typescript` package to 7. typescript-eslint analyzes code through TypeScript's JavaScript API, and 7.0 ships without one. So `typescript` stayed on 6, and 7 was installed next to it under another name.
+
+```json
+{
+  "scripts": {
+    "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit --tsBuildInfoFile node_modules/.cache/tsc/tsgo.tsbuildinfo",
+    "build": "pnpm typecheck && next build"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "typescript-native": "npm:typescript@^7.0.2"
+  }
+}
+```
+
+Then I turned off type checking inside `next build`.
+
+```ts
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  typescript: { ignoreBuildErrors: true },
+};
+
+export default nextConfig;
+```
+
+`ignoreBuildErrors` lets a build pass even when there are type errors. We check types on pull requests too, but some deployments don't go through a pull request, so this option alone could let a type error ship. That's why the `build` script only starts `next build` after `tsgo` passes. The type check went down to 11 seconds and the whole build step to 54.
+
+### Changing the order dropped the route type check
+
+While writing this article, I tried the script in a small example and found an error it misses. Next.js generates types in `.next/types` that check whether pages and route handlers have the expected shape. When `tsgo` runs first in a fresh checkout, those files don't exist yet.
+
+A route handler has to receive `params` as a Promise. I typed it as a plain object on purpose.
+
+```ts
+export async function GET(_request: Request, { params }: { params: { id: string } }) {
+  return Response.json({ id: params.id });
+}
+```
+
+| Check run in a fresh checkout  | Result          |
+| ------------------------------ | --------------- |
+| Type check inside `next build` | Found the error |
+| `tsgo`                         | Passed          |
+| `next typegen`, then `tsgo`    | Found the error |
+
+[`next typegen`](https://nextjs.org/docs/app/api-reference/cli/next#next-typegen-options) generates the route types without building the app. If you turn off the type check in `next build` and run your own, this command has to come first to keep the coverage you had.
+
+```json
+{
+  "scripts": {
+    "typecheck": "next typegen && node node_modules/typescript-native/bin/tsc --noEmit --tsBuildInfoFile node_modules/.cache/tsc/tsgo.tsbuildinfo"
+  }
+}
+```
+
+If none of your tools need the JavaScript API and you can move `typescript` itself to 7, you don't have to split the check out. Next.js now runs the [`tsc` installed in your project](https://nextjs.org/docs/app/api-reference/config/typescript#using-typescript-7) during `next build`, so it uses TypeScript 7 as is.
+
+## Checkout was deleting the build cache
+
+The log above also had a warning: `No build cache found`. Since Next.js 16.3, Turbopack saves its work in `.next/cache/turbopack` and [picks it up in the next build](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackFileSystemCache). Our deployments run on a self-hosted runner on a server we manage, so files from an earlier build could have stayed on disk. The warning still showed up on every deployment.
+
+[`actions/checkout`](https://github.com/actions/checkout) was deleting the cache. Its default, `clean: true`, runs `git clean -ffdx` before fetching the source. The `-x` flag also removes files listed in `.gitignore`, so `.next` and `node_modules` were gone every time.
+
+Setting `clean: false` would keep the cache, but it would also mix in whatever else the previous deployment left behind. Instead, I move only the cache folder out of the workspace when a build finishes, and put it back after the install step of the next deployment.
+
+```yaml
+- uses: actions/checkout@v7
+- run: pnpm install
+- run: bash scripts/build-cache.sh restore back-office staging
+- run: pnpm --filter back-office build
+- run: bash scripts/build-cache.sh save back-office staging
+```
+
+This is the real script reduced to its core.
+
+```bash
+#!/usr/bin/env bash
+set -uo pipefail
+
+command=$1 app=$2 env=$3
+cache="apps/$app/.next/cache/turbopack"
+slot="$RUNNER_TOOL_CACHE/build-cache/$app-$env"
+next_version=$(node -p "require(require.resolve('next/package.json', { paths: ['apps/$app'] })).version")
+key="$(node -v) $(uname -m) next@$next_version"
+
+if [ "$command" = restore ] && [ "$(cat "$slot.key" 2>/dev/null)" = "$key" ]; then
+  mkdir -p "$(dirname "$cache")"
+  mv "$slot" "$cache"
+fi
+
+if [ "$command" = save ] && [ -d "$cache" ]; then
+  mkdir -p "$(dirname "$slot")"
+  rm -rf "$slot.key" "$slot"
+  mv "$cache" "$slot" && echo "$key" > "$slot.key"
+fi
+```
+
+[`RUNNER_TOOL_CACHE`](https://docs.github.com/en/actions/reference/workflows-and-actions/variables) is the path of a tools folder that the runner keeps apart from the repository's workspace. When both folders are on the same file system, `mv` only changes the location without copying anything, so even a large cache takes almost no time to move. In the example app, restoring the cache after `git clean -ffdx` cut compilation from 3.3 seconds to 0.4, and to 1.2 after editing one file. If you use GitHub-hosted runners, which start on a new machine for each job, use the [`actions/cache` setup](https://nextjs.org/docs/app/guides/ci-build-caching#github-actions) from the Next.js docs.
+
+### Each app and environment gets its own cache
+
+Environment variables that start with `NEXT_PUBLIC_` are [inlined into the code](https://nextjs.org/docs/app/guides/environment-variables#bundling-environment-variables-for-the-browser) at build time. The same source builds differently in each environment, so the caches are split by environment. The split also keeps a cache from the development environment, where we try branches that haven't been reviewed, from carrying over into staging or production builds.
+
+The key contains the Node.js and Next.js versions and the CPU architecture. If any of them changes, the old cache isn't used and the build starts from scratch. The real script also throws the cache away once it grows past 1 GB, and if a move fails it leaves a warning and lets the build continue. A deployment doesn't need the cache to succeed.
+
+Separate folders don't make a cache trustworthy on their own. Whatever is in the cache goes straight into the next build. If untrusted code, such as a pull request from outside, runs on the same runner, that code can change the cache of another environment.
+
+### Most of the time came off compilation
+
+With the cache restored, compilation went from 33 seconds to 10. I moved the `tsbuildinfo` file, where `tsgo` saves its results, the same way, but the median type check barely moved, from 11 seconds to 10. Some deployments finished it in 3 seconds, and more of them took about as long as they did without a cache.
+
+Without a cache, the build still takes about 54 seconds. That's what happens on the first deployment after a Next.js or Node.js upgrade.

@@ -10,9 +10,10 @@ import { cn, iconButtonVariants } from '@side/design-system';
 
 import { chatMessageOptions } from '@/features/chat';
 import { UserBadges } from '@/features/user';
+import { isTransientError } from '@/shared/api';
 import { useI18n } from '@/shared/i18n';
 import { BackLink } from '@/shared/navigation';
-import { Avatar } from '@/shared/ui';
+import { Avatar, useNotify } from '@/shared/ui';
 import { useChatConnection } from '@/widgets/chat-realtime';
 
 import { useChatScroll } from '../../model/history/use-chat-scroll';
@@ -30,14 +31,17 @@ interface IConversationPaneProps {
 export function ConversationPane({ conversationId, userId, locale }: IConversationPaneProps) {
   const { t } = useI18n();
   const connection = useChatConnection();
+  const notify = useNotify();
   const query = useSuspenseInfiniteQuery({
     ...chatMessageOptions(userId, conversationId),
-    refetchInterval: connection === 'live' ? false : 10_000,
+    refetchInterval: ({ state }) => (connection === 'live' && !state.error ? false : 10_000),
   });
   const conversation = query.data.pages[0]?.conversation;
   const newestFirst = query.data.pages.flatMap((page) => page.items) ?? [];
   const messages = [...new Map(newestFirst.map((message) => [message.id, message])).values()].reverse();
-  const unavailable = query.isError || !conversation;
+  // 연결이 잠시 끊겨도 받은 대화와 작성 중인 메시지를 남긴다. 권한이 바뀐 오류는 아래에서 화면을 닫는다.
+  const failed = Boolean(query.error) && !isTransientError(query.error);
+  const unavailable = failed || !conversation;
   const scroll = useChatScroll({
     messageStamp: messages.map((message) => message.id).join(','),
     newestId: newestFirst[0]?.id ?? '',
@@ -52,12 +56,13 @@ export function ConversationPane({ conversationId, userId, locale }: IConversati
     unavailable,
   });
 
-  const handleLoadOlder = () => {
+  const handleLoadOlder = async () => {
     scroll.handleCaptureHistory();
-    void query.fetchNextPage();
+    const older = await query.fetchNextPage();
+    if (older.isFetchNextPageError) notify(t('이전 메시지를 불러오지 못했어요. 다시 시도해주세요.'));
   };
 
-  if (query.error && !query.isFetching) throw query.error;
+  if (failed && !query.isFetching) throw query.error;
   if (!conversation) throw new Error('Conversation is unavailable.');
   return (
     <section

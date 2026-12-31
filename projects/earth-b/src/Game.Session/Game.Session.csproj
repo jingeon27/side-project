@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Data/ne-water.rg8.gz" LogicalName="EarthB.Water" />
+    <EmbeddedResource Include="Data/etopo-2022-5m.i16.gz" LogicalName="EarthB.ETOPO2022" />
+    <ProjectReference Include="../World.Core/World.Core.csproj" />
+    <ProjectReference Include="../Learning/Learning.csproj" />
+  </ItemGroup>
+</Project>

@@ -29,6 +29,23 @@ def plan(catalog, state, current):
     return rebuild, stale, pending
 
 
+def read_text(root, document_id):
+    """The text, or None when the web app deleted the document after this run read the catalog."""
+    try:
+        return text_path(root, document_id).read_text(encoding='utf-8')
+    except FileNotFoundError:
+        return None
+
+
+def drop_unlisted(root, table, documents):
+    """Remove documents deleted during the run: their passages may have been indexed again after the deletion."""
+    listed = {document['id'] for document in read_catalog(root)}
+    unlisted = [key for key in documents if key not in listed]
+    if unlisted:
+        remove_documents(table, unlisted)
+    return {key: entry for key, entry in documents.items() if key in listed}
+
+
 def sync_materials(root, request, progress):
     catalog = read_catalog(root)
     for document in catalog:
@@ -47,12 +64,16 @@ def sync_materials(root, request, progress):
         embed = load_embedder(root)
         for number, document in enumerate(pending, start=1):
             progress(f'참고 자료를 색인하는 중 ({number}/{len(pending)})')
-            passages = split(text_path(root, document['id']).read_text(encoding='utf-8'))
+            text = read_text(root, document['id'])
+            if text is None:
+                continue
+            passages = split(text)
             vectors = embed([document_text(document['title'], passage) for passage in passages])
             replace_document(table, document, passages, vectors)
             documents[document['id']] = {'signature': signature(document), 'passages': len(passages)}
             if number % SAVE_EVERY == 0:
                 write_state(root, {**current, 'documents': documents})
+        documents = drop_unlisted(root, table, documents)
         write_state(root, {**current, 'documents': documents})
     if rebuild or stale or pending:
         progress('검색 색인을 정리하는 중')

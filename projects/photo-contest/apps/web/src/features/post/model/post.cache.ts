@@ -2,12 +2,23 @@ import type { ApolloCache, ObservableQuery } from '@apollo/client';
 
 import {
   GalleryPostsDocument,
+  GroupContestDocument,
+  GroupContestResultsDocument,
+  GroupContestsDocument,
   MyGalleryPostsDocument,
   PostSort,
   PublicGalleryPostsDocument,
 } from '@/shared/api/generated';
 
 export const POST_FEED_QUERIES = [GalleryPostsDocument, PublicGalleryPostsDocument, MyGalleryPostsDocument];
+
+/** 글이 목록에서 빠지거나 돌아오면 대회 참여작 수와 결과도 함께 바뀐다. */
+export const POST_VISIBILITY_QUERIES = [
+  ...POST_FEED_QUERIES,
+  GroupContestDocument,
+  GroupContestsDocument,
+  GroupContestResultsDocument,
+];
 
 export function resetGalleryPosts(cache: ApolloCache) {
   cache.evict({ id: 'ROOT_QUERY', fieldName: 'galleryPostsPage' });

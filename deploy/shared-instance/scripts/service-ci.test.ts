@@ -135,6 +135,7 @@ describe('숨김 경로의 검사 선택과 배포 생략', () => {
     ['projects/game-feedback/apps/web/.npmrc', 'game-feedback', true, false],
     ['projects/photo-contest/.env.example', 'photo-contest', false, true],
     ['projects/bookshop-mystery/apps/web/.env.example', 'bookshop-mystery', false, false],
+    ['projects/fruit-tide/apps/web/.env.example', 'game-feedback', false, false],
     ['packages/design-system/.storybook/main.ts', 'game-feedback', true, true],
     ['projects/game-feedback-copy/.env.example', 'game-feedback', false, false],
     ['packages-old/.storybook/main.ts', 'game-feedback', false, false],
@@ -147,7 +148,7 @@ describe('숨김 경로의 검사 선택과 배포 생략', () => {
       writeFileSync(join(state.directory, '.event.json'), JSON.stringify({ before: release }));
 
       expect(run(process.execPath, [policy, 'select'], release)).toBe(
-        `game-feedback=${gameFeedback}\nphoto-contest=${photoContest}\nstory-studio=${file.startsWith('packages/')}\nbookshop-mystery=${file.startsWith('packages/') || file.startsWith('projects/bookshop-mystery/')}\ndeokdam=${file.startsWith('packages/') || file.startsWith('projects/deokdam/')}\nproduction=true`,
+        `game-feedback=${gameFeedback}\nphoto-contest=${photoContest}\nstory-studio=${file.startsWith('packages/')}\nbookshop-mystery=${file.startsWith('packages/') || file.startsWith('projects/bookshop-mystery/')}\ndeokdam=${file.startsWith('packages/') || file.startsWith('projects/deokdam/')}\nfruit-tide=${file.startsWith('packages/') || file.startsWith('projects/fruit-tide/')}\nnew-year=${file.startsWith('packages/') || file.startsWith('projects/new-year/')}\nproduction=true`,
       );
       const selected = {
         'game-feedback': gameFeedback,
@@ -251,6 +252,8 @@ describe('필수 검사로 지정하는 집계 job', () => {
                 'story-studio': 'false',
                 'bookshop-mystery': 'false',
                 deokdam: 'false',
+                'fruit-tide': 'false',
+                'new-year': 'false',
                 production: 'false',
               },
             },

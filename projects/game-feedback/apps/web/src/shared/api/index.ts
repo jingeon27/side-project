@@ -1,4 +1,5 @@
 export { ApiError, withApiError } from './request';
+export { isTransientError } from './transient-error';
 export { uploadMediaFile } from './media-upload';
 export type {
   Answer,

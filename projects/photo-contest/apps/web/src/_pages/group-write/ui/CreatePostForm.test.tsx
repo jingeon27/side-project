@@ -4,6 +4,7 @@ import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client';
 import { ApolloProvider } from '@apollo/client/react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import dayjs from 'dayjs';
 import { EMPTY, of, Subject, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -320,5 +321,45 @@ describe('업로드 중 글쓰기 페이지 떠나기', () => {
 
     await waitFor(() => expect(info).toHaveBeenCalledWith('게시물을 올리지 않았어요', expect.anything()));
     expect(operationNames).not.toContain('CreatePost');
+  });
+});
+
+describe('올려 둔 파일로 다시 게시하기', () => {
+  it('서버가 받아 주는 동안은 올린 파일을 다시 쓰고, 기한이 지나면 새로 올린다', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: dayjs('2026-12-01T00:00:00.000Z').toDate() });
+    try {
+      stubStorage(204);
+      const { user, operationNames } = await fillUploadForm({
+        completeUpload: of({
+          data: {
+            completePostUpload: {
+              __typename: 'PostUploadResult',
+              id: TICKET.id,
+              kind: 'PHOTO',
+              contentType: 'image/png',
+              byteSize: 5,
+            },
+          },
+        }),
+      });
+      const submit = screen.getByRole('button', { name: '게시물 올리기' });
+      const retry = async (attempt: number) => {
+        await user.click(submit);
+        // 게시 응답이 없는 대역이라 매번 실패하고 입력과 올린 파일은 그대로 남는다.
+        await waitFor(() =>
+          expect(operationNames.filter((name) => name === 'CreatePost')).toHaveLength(attempt),
+        );
+        await waitFor(() => expect(submit).not.toHaveAttribute('aria-busy'));
+      };
+      await retry(1);
+      vi.setSystemTime(dayjs('2026-12-01T00:50:00.000Z').toDate());
+      await retry(2);
+      expect(operationNames.filter((name) => name === 'RequestPostUpload')).toHaveLength(1);
+      vi.setSystemTime(dayjs('2026-12-01T01:01:00.000Z').toDate());
+      await retry(3);
+      expect(operationNames.filter((name) => name === 'RequestPostUpload')).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

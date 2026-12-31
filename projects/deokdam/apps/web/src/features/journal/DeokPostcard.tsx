@@ -135,6 +135,7 @@ export function DeokPostcard({ title, message, art, source, children, onMessageE
                 src={art}
                 width={1000}
                 height={370}
+                loading={source.surface === 'episode' ? 'eager' : 'lazy'}
                 sizes="(max-width: 720px) 95vw, 650px"
                 alt=""
               />

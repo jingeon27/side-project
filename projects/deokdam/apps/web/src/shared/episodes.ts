@@ -12,6 +12,7 @@ interface IEpisode {
   message: string;
   alternative: string;
   image?: string;
+  postcardImage?: string;
   youtubeVideoId?: string;
 }
 
@@ -19,6 +20,10 @@ export const episodes = episodesData as readonly IEpisode[];
 
 export function findEpisode(slug: string) {
   return episodes.find((episode) => episode.slug === slug);
+}
+
+export function episodePostcardImage(episode: IEpisode | undefined) {
+  return episode?.postcardImage ?? episode?.image;
 }
 
 export function episodePath(slug: string) {

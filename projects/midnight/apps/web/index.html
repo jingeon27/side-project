@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#030818" />
+    <meta
+      name="description"
+      content="은하수에 폭죽을 터뜨리며 함께 새해를 맞이해요. 한국 시간 기준 실시간 새해 카운트다운."
+    />
+    <title>새해 카운트다운</title>
+    <link rel="preload" href="/cosmos-portrait.webp" as="image" media="(max-aspect-ratio: 7/10)" />
+    <link rel="preload" href="/cosmos-square.webp" as="image" media="(7/10 < aspect-ratio <= 7/5)" />
+    <link rel="preload" href="/cosmos.webp" as="image" media="(aspect-ratio > 7/5)" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>새해 카운트다운을 보려면 자바스크립트를 켜 주세요.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

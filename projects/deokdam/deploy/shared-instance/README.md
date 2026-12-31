@@ -64,6 +64,45 @@ curl -fsS -o /dev/null https://contest.bambyul.com/
 
 ## 업데이트와 복구
 
-`DEOKDAM_WEB_IMAGE`를 새 다이제스트로 바꾼 후 `pull`과 `up -d --wait`를 실행한다. 응답 확인에 실패하면 직전 다이제스트로 같은 명령을 실행한다. 자료 DB는 이미지의 벡터 스냅샷을 기준으로 초기화된다. 결제를 열면 주문 볼륨을 백업하고 복구를 점검한다.
+`DEOKDAM_WEB_IMAGE`를 새 다이제스트로 바꾼 후 `pull`과 `up -d --wait`를 실행한다. 응답 확인에 실패하면 직전 다이제스트로 같은 명령을 실행한다. 자료 DB는 이미지의 벡터 스냅샷을 기준으로 초기화된다.
+
+## 회원과 주문 백업
+
+`orders` 볼륨의 `accounts.sqlite`에는 계정과 덕담 일지가 있고, 결제를 열면 `orders.sqlite`에 주문이 쌓인다. 두 파일은 이미지로 되살릴 수 없으며 공용 PostgreSQL 백업에도 들어가지 않는다. 자동 백업이 없으므로 업데이트 전과 정기 점검 때 아래 명령을 실행한다. `VACUUM INTO`는 웹을 멈추지 않고 한 시점의 사본을 만든다.
+
+```bash
+stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+install -d -m 700 "$deokdam_dir/backups"
+for name in accounts orders; do
+  file="/var/lib/deokdam/orders/$name.sqlite"
+  deokdam_compose exec -T web test -f "$file" || continue
+  deokdam_compose exec -T web node -e '
+    const { DatabaseSync } = require("node:sqlite");
+    const [source, target] = process.argv.slice(1);
+    new DatabaseSync(source, { readOnly: true }).prepare("VACUUM INTO ?").run(target);
+  ' "$file" "$file.$stamp"
+  deokdam_compose cp "web:$file.$stamp" "$deokdam_dir/backups/$name-$stamp.sqlite"
+  deokdam_compose exec -T web rm "$file.$stamp"
+  chmod 600 "$deokdam_dir/backups/$name-$stamp.sqlite"
+done
+```
+
+이 사본은 같은 EC2에 남으므로 인스턴스를 잃으면 함께 사라진다. 계정 정보가 들어 있으므로 서버 밖으로 옮길 때는 비공개 저장소를 사용한다.
+
+복구할 때는 웹을 멈추고 이전 `-wal`·`-shm`을 지운 뒤 사본을 넣는다.
+
+```bash
+backup="$deokdam_dir/backups/accounts-YOUR_STAMP.sqlite"
+deokdam_compose stop web
+deokdam_compose run --rm --no-deps -T --entrypoint sh web -eu -c '
+  cd /var/lib/deokdam/orders
+  cat > accounts.sqlite.restore
+  rm -f accounts.sqlite-wal accounts.sqlite-shm
+  mv accounts.sqlite.restore accounts.sqlite
+' < "$backup"
+deokdam_compose up -d --wait --wait-timeout 120
+```
+
+## 주소 내리기
 
 덕담집 주소를 내릴 때는 `/config/deokdam/site.caddy`를 `/config/deokdam/site.disabled`로 옮긴 뒤 `proxy.sh reload`를 실행한다. `deokdam_compose stop`으로 웹과 모델을 정지할 수 있다.

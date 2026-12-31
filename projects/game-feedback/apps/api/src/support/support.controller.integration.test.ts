@@ -191,6 +191,21 @@ describe.skipIf(!target)('admin support, user reports and bans with isolated Pos
       .set('Origin', origin)
       .send({ status: 'REVIEWED' })
       .expect(200);
+    // 검토를 마친 대상을 다시 신고하면 접수했다고 답하고도 닫힌 신고로 남아 운영자가 보지 못했다.
+    const again = { ...report, reason: 'HARASSMENT', detail: '검토 뒤 다른 게시글에서 욕설' };
+    await peer.post('/api/reports').set('Origin', origin).send(again).expect(200);
+    const reopened = (await admin.get('/api/admin/reports').expect(200)).body.items;
+    expect(reopened.find((row: { targetId: string }) => row.targetId === id)).toMatchObject({
+      id: received.id,
+      status: 'OPEN',
+      reason: again.reason,
+      detail: again.detail,
+    });
+    await admin
+      .patch(`/api/admin/reports/${received.id}`)
+      .set('Origin', origin)
+      .send({ status: 'REVIEWED' })
+      .expect(200);
     await admin
       .patch('/api/admin/users/sample-test-admin/ban')
       .set('Origin', origin)

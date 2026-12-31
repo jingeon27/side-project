@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { isLocale } from '@/i18n/routing';
-import { getArticles } from '@/shared/article/lib/get-articles';
+import { getArticleSummaries } from '@/shared/article/lib/get-articles';
 import { labels } from '@/shared/config/labels';
 import { pageMetadata } from '@/shared/lib/seo/metadata';
 import { BlogFeed } from '@/widgets/blog-feed/ui/blog-feed';
@@ -21,7 +21,7 @@ export default async function BlogPage({ params }: Props) {
       <header className="page-heading">
         <h1>{t.blog.title}</h1>
       </header>
-      <BlogFeed locale={locale} articles={getArticles(locale)} />
+      <BlogFeed locale={locale} articles={getArticleSummaries(locale)} />
     </main>
   );
 }

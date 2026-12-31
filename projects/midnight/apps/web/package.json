@@ -1,0 +1,35 @@
+{
+  "name": "@midnight/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5179 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4179 --strictPort",
+    "typecheck": "tsc7 -p tsconfig.json",
+    "lint": "eslint --max-warnings 0 .",
+    "test": "vitest run src",
+    "test:e2e": "yarn build && playwright test",
+    "check": "yarn lint && yarn typecheck && yarn test && yarn test:e2e"
+  },
+  "dependencies": {
+    "@amplitude/analytics-browser": "catalog:",
+    "dayjs": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "three": "catalog:"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@side/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/three": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "eslint": "catalog:",
+    "jiti": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

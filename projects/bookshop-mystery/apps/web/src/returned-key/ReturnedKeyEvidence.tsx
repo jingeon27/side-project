@@ -19,7 +19,7 @@ export function DropboxEvidence() {
     <section className="key-evidence" aria-labelledby="dropboxes-title">
       <h1 id="dropboxes-title">반납함의 표식</h1>
       <p>각 반납함은 투입한 봉투에 서로 다른 표식을 남겨요.</p>
-      <ul className="key-dropboxes" role="list">
+      <ul className="key-dropboxes">
         {returnSlots.map(({ id, name, color, shape }) => {
           const Stamp = shape === 'crescent' ? Moon : Square;
           return (

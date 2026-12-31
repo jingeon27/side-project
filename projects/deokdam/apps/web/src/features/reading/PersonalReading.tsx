@@ -78,7 +78,7 @@ export function PersonalReading({
     },
   });
   const calendar = useWatch({ control: form.control, name: 'calendar' });
-  const error = form.formState.errors.root?.message;
+  const { root: requestError, date: dateError, time: timeError } = form.formState.errors;
 
   const archive = useMutation({
     mutationFn: (page: Extract<TActivityPage, { kind: 'reading' }>) => saveActivity(page),
@@ -97,9 +97,12 @@ export function PersonalReading({
     }): Promise<IResult | undefined> => {
       const birth = birthSchema.safeParse(values);
       if (!birth.success) {
-        form.setError('root', {
-          message: birth.error.issues[0]?.message ?? '입력한 생년월일과 출생 시각을 확인해 주세요.',
-        });
+        const issue = birth.error.issues[0];
+        form.setError(
+          issue?.path[0] === 'time' ? 'time' : 'date',
+          { message: issue?.message ?? '입력한 생년월일과 출생 시각을 확인해 주세요.' },
+          { shouldFocus: true },
+        );
         return;
       }
       form.clearErrors();
@@ -131,7 +134,7 @@ export function PersonalReading({
         return { birth: birth.data, chart, input, reading };
       } catch (reason) {
         if (reason instanceof BirthDateError) {
-          form.setError('root', { type: 'validation', message: reason.message });
+          form.setError('date', { message: reason.message }, { shouldFocus: true });
           return;
         }
         form.setError('root', {
@@ -383,10 +386,16 @@ export function PersonalReading({
                     inputMode="numeric"
                     placeholder="예 20010418"
                     maxLength={10}
-                    aria-describedby="birth-info"
+                    aria-invalid={Boolean(dateError)}
+                    aria-describedby={dateError ? 'birth-date-error birth-info' : 'birth-info'}
                     required
                     {...form.register('date')}
                   />
+                  {dateError && (
+                    <p className="error-text" id="birth-date-error" role="alert">
+                      {dateError.message}
+                    </p>
+                  )}
                 </div>
                 <div className="reading-field">
                   <label className="field-label" htmlFor="birth-time">
@@ -395,9 +404,15 @@ export function PersonalReading({
                   <input
                     id="birth-time"
                     type="time"
-                    aria-describedby="birth-info"
+                    aria-invalid={Boolean(timeError)}
+                    aria-describedby={timeError ? 'birth-time-error birth-info' : 'birth-info'}
                     {...form.register('time')}
                   />
+                  {timeError && (
+                    <p className="error-text" id="birth-time-error" role="alert">
+                      {timeError.message}
+                    </p>
+                  )}
                 </div>
               </div>
               <p className="birth-info small-muted" id="birth-info">
@@ -435,16 +450,16 @@ export function PersonalReading({
               풀이 자료를 살피고 있어요.
             </p>
           )}
-          {error && (
+          {requestError && (
             <p className="error-text" role="alert">
-              {error}
+              {requestError.message}
             </p>
           )}
           <div className="form-action-buttons">
             <Button type="submit" loading={form.formState.isSubmitting} fullWidth>
               내 풀이 보기
             </Button>
-            {form.formState.errors.root?.type === 'unavailable' && (
+            {requestError?.type === 'unavailable' && (
               <Button
                 variant="secondary"
                 onClick={form.handleSubmit((values) => handleReading(values, true))}

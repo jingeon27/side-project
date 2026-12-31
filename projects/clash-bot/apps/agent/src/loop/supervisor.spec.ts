@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -90,4 +90,12 @@ it('checks balance patches daily and writes a report of the events since the las
   const quiet = await tick(dataDir.path, next, now.add(1, 'hour'), SELF_IMPROVEMENT, fake);
   expect(fake.checkRules).toHaveBeenCalledOnce();
   expect(quiet.reportedAt).toBe(now.toISOString());
+});
+
+it('reads the other events when a crash left a cut-off line', async () => {
+  await tick(dataDir.path, state(), now, SELF_IMPROVEMENT, ports());
+  await appendFile(join(dataDir.path, 'loop/events.jsonl'), '{"at":"2026-11-20T12:00\n');
+  await tick(dataDir.path, { ...state(), rulesCheckedAt: null }, now, SELF_IMPROVEMENT, ports());
+  const events = await eventsSince(dataDir.path, now.subtract(1, 'day').toISOString());
+  expect(events.map((event) => event.type)).toEqual(['arena_started', 'arena_started', 'rules_checked']);
 });

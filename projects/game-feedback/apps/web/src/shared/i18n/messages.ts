@@ -597,6 +597,10 @@ const messages: Record<string, readonly [string, string]> = {
   ],
   '대화 메시지': ['Conversation messages', '会話のメッセージ'],
   '이전 메시지 불러오기': ['Load earlier messages', '以前のメッセージを読み込む'],
+  '이전 메시지를 불러오지 못했어요. 다시 시도해주세요.': [
+    "Couldn't load earlier messages. Please try again.",
+    '以前のメッセージを読み込めませんでした。もう一度お試しください。',
+  ],
   '대화의 시작이에요. 먼저 가볍게 인사해보세요.': [
     'This is the start of your conversation. Say hello!',
     '会話の始まりです。挨拶してみましょう。',
@@ -692,6 +696,10 @@ const messages: Record<string, readonly [string, string]> = {
     'ブロックしました。設定から解除できます。',
   ],
   '정말 삭제할까요?': ['Delete this content?', '削除しますか？'],
+  '삭제한 내용은 복구할 수 없어요.': [
+    'Deleted content cannot be recovered.',
+    '削除した内容は復元できません。',
+  ],
   '삭제한 내용은 복구할 수 없어요. 요청을 삭제하면 연결된 피드백과 댓글도 보이지 않게 됩니다.': [
     'This cannot be undone. Deleting a request also hides its replies and comments.',
     '削除は取り消せません。依頼を削除すると回答とコメントも表示されなくなります。',
@@ -834,13 +842,13 @@ const messages: Record<string, readonly [string, string]> = {
     'Your account, game profiles and content will be deleted. This cannot be undone.',
     'アカウント、ゲームプロフィール、投稿を削除します。取り消すことはできません。',
   ],
-  "계속하려면 '탈퇴'를 입력해 주세요": ["Type '탈퇴' to continue", '続けるには「탈퇴」と入力してください'],
+  "계속하려면 '탈퇴'를 입력해 주세요": ["Type 'Delete' to continue", '続けるには「退会」と入力してください'],
   "계속하려면 '탈퇴'를 입력해 주세요.": [
-    "Type '탈퇴' to continue.",
-    '続けるには「탈퇴」と入力してください。',
+    "Type 'Delete' to continue.",
+    '続けるには「退会」と入力してください。',
   ],
   '회원 탈퇴가 완료되었어요.': ['Your account has been deleted.', '退会が完了しました。'],
-  탈퇴: ['탈퇴', '탈퇴'],
+  탈퇴: ['Delete', '退会'],
   '계정 영구 삭제하기': ['Permanently delete account', 'アカウントを完全に削除'],
   '계속 함께하기': ['Keep my account', '利用を続ける'],
   '게임 프로필 연결': ['Connect game profile', 'ゲームプロフィールを連携'],

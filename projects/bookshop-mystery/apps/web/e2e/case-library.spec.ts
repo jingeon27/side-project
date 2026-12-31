@@ -72,3 +72,16 @@ test('같은 홈페이지에서 두 사건을 선택하고 각각의 진행을 �
   await receiptLink.click();
   await expect(page.getByRole('button', { name: '이어서 조사' })).toBeVisible();
 });
+
+test('목록의 모든 사건이 카드 크기의 그림을 보여 준다', async ({ page }) => {
+  await page.goto('/');
+  const covers = page.getByRole('navigation', { name: '사건 목록' }).locator('img');
+  await expect(covers).toHaveCount(await page.getByRole('listitem').count());
+  for (const cover of await covers.all()) {
+    await cover.scrollIntoViewIfNeeded();
+    await expect(cover).toHaveAttribute('src', /-card\.webp$/);
+    await expect
+      .poll(() => cover.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+});

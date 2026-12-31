@@ -1,0 +1,7 @@
+{
+  "stage": "transfer",
+  "population": 100,
+  "trainingEpisodes": 200,
+  "evaluationMaps": 10,
+  "transfer": true
+}

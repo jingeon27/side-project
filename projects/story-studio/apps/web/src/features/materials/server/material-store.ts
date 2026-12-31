@@ -188,10 +188,13 @@ export async function importInbox() {
 async function remove(select: (document: TMaterialEntry) => boolean) {
   const ids = (await readCatalog()).filter(select).map((document) => document.id);
   if (!ids.length) throw new StudioError('참고 자료를 찾을 수 없습니다.', 404);
+  const syncing = Boolean(state.sync);
   // Passages leave the index first: a document must not be retrievable once the catalog stops listing it.
   await runLocal({ action: 'delete-material', ids });
   await withCatalog((documents) => writeCatalog(documents.filter((document) => !ids.includes(document.id))));
   await Promise.all(ids.map((id) => rm(textPath(id), { force: true })));
+  // A sync that started from the earlier catalog may index these documents again. One more run removes them.
+  if (syncing && !state.error) startSync();
   return { deleted: ids.length };
 }
 export async function deleteMaterial(id: string) {

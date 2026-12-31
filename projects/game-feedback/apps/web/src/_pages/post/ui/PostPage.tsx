@@ -11,7 +11,7 @@ import { useSession } from '@/features/auth';
 import { boardByKind } from '@/features/board';
 import { PostArticle, postDetailOptions, useRecordPostView } from '@/features/post';
 import { AuthorLink, UserBadges } from '@/features/user';
-import type { PostDetail } from '@/shared/api';
+import { isTransientError, type PostDetail } from '@/shared/api';
 import { useI18n } from '@/shared/i18n';
 import { parseSearch } from '@/shared/lib/query-string';
 import { BackLink } from '@/shared/navigation';
@@ -54,7 +54,8 @@ function PostContent({ id, locale, initialDetail, initialViewerId }: IPostPagePr
     detail = useQuery({
       ...postDetailOptions(id),
       refetchOnMount: 'always',
-      throwOnError: true,
+      // 일시적인 재조회 실패로 작성 중인 답변과 댓글을 없애지 않는다.
+      throwOnError: (error, query) => !query.state.data || !isTransientError(error),
       initialData: session?.user?.id === initialViewerId ? initialDetail : undefined,
     });
   usePostRead(detail.data, session?.user?.id);

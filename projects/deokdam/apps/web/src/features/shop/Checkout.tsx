@@ -41,9 +41,9 @@ export function Checkout({ product, account }: { product: TProduct; account: str
         try {
           await updateOrder(account, created.order.id, 'verify');
         } catch {
-          // The order remains available for verification after a redirect or retry.
+          // The order page verifies this payment again.
         }
-        router.push('/shop/orders');
+        router.push('/shop/orders?paymentId=' + created.order.id);
       }
     } catch (error) {
       if (error instanceof Error && error.message === 'login_required') {

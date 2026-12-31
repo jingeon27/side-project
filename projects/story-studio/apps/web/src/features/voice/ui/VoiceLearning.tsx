@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type MouseEvent } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,6 +44,8 @@ const learningSchema = voiceRunInputSchema.required();
 
 export function VoiceLearning({ id }: { id: string }) {
   const [recorder] = useState(() => new MicrophoneRecorder());
+  // What a first press marked: a link that would drop unsaved recordings, or a saved recording to delete.
+  const [marked, setMarked] = useState('');
   const recording = useSyncExternalStore(recorder.subscribe, recorder.getSnapshot, recorder.getSnapshot);
   const client = useQueryClient();
   const detail = useQuery({
@@ -89,6 +91,7 @@ export function VoiceLearning({ id }: { id: string }) {
     mutationFn: (sampleId: string) =>
       voiceRequest(`/api/voices/${id}/samples/${sampleId}`, z.null(), { method: 'DELETE' }),
     onSuccess: refresh,
+    onSettled: () => setMarked(''),
   });
   const train = useMutation({
     mutationFn: (input: z.infer<typeof learningSchema>) => {
@@ -124,6 +127,19 @@ export function VoiceLearning({ id }: { id: string }) {
   const pending = upload.isPending || remove.isPending || train.isPending || control.isPending;
   const locked = Boolean(active || pending || recording.phase !== 'idle');
   const unsaved = clips.fields.length > 0;
+  // Recordings and transcripts live only in this page until they are saved.
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
+  const guardLeaving = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!unsaved || marked === href) return;
+    event.preventDefault();
+    setMarked(href);
+  };
+  const leaving = unsaved && marked.startsWith('/');
   const handleFilesChange = (files: File[]) => {
     const remaining = Math.max(0, 50 - (detail.data?.samples.length ?? 0) - clips.fields.length);
     if (files.length > remaining) {
@@ -131,19 +147,33 @@ export function VoiceLearning({ id }: { id: string }) {
       return;
     }
     uploadForm.clearErrors('root.files');
+    setMarked('');
     clips.append(files.map((file) => ({ clipId: crypto.randomUUID(), file, transcript: '' })));
   };
   return (
     <div className="voice-page learning-page">
       <header className="voice-page-header">
-        <ButtonLink variant="ghost" size="sm" href="/studio/voices">
+        <ButtonLink
+          variant="ghost"
+          size="sm"
+          href="/studio/voices"
+          onClick={(event) => guardLeaving(event, '/studio/voices')}
+        >
           목소리 목록
         </ButtonLink>
-        <ButtonLink variant="ghost" size="sm" href="/studio">
+        <ButtonLink
+          variant="ghost"
+          size="sm"
+          href="/studio"
+          onClick={(event) => guardLeaving(event, '/studio')}
+        >
           작업실로
         </ButtonLink>
       </header>
       <main className="voice-page-content">
+        {leaving && (
+          <p role="alert">저장하지 않은 녹음이 있어요. 한 번 더 누르면 녹음과 대본을 버리고 나갑니다.</p>
+        )}
         {detail.isPending && <p role="status">학습 자료를 불러오는 중</p>}
         {detail.error && (
           <p role="alert">
@@ -186,9 +216,15 @@ export function VoiceLearning({ id }: { id: string }) {
                       size="sm"
                       className="text-danger"
                       disabled={locked || unsaved}
-                      onClick={() => remove.mutate(sample.id)}
+                      onClick={() => {
+                        if (marked !== sample.id) {
+                          setMarked(sample.id);
+                          return;
+                        }
+                        remove.mutate(sample.id);
+                      }}
                     >
-                      삭제
+                      {marked === sample.id ? '한 번 더 눌러 삭제' : '삭제'}
                     </Button>
                   </div>
                   <CaptionedAudio
@@ -209,6 +245,7 @@ export function VoiceLearning({ id }: { id: string }) {
               recorder={recorder}
               disabled={Boolean(active || pending || detail.data.samples.length + clips.fields.length >= 50)}
               onRecorded={(file) => {
+                setMarked('');
                 clips.append({ clipId: crypto.randomUUID(), file, transcript: '' });
                 uploadForm.clearErrors('root.files');
               }}

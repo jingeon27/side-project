@@ -1,0 +1,13 @@
+{
+  "name": "@side/fruit-tide",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "yarn workspace @fruit-tide/web dev",
+    "build": "yarn workspace @fruit-tide/web build",
+    "typecheck": "yarn workspace @fruit-tide/web typecheck",
+    "test": "yarn workspace @fruit-tide/web test",
+    "test:e2e": "yarn workspace @fruit-tide/web test:e2e",
+    "check": "yarn workspace @fruit-tide/web check"
+  }
+}

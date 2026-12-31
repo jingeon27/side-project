@@ -22,3 +22,17 @@ export type Article = {
   toc: TocEntry[];
   translations: Partial<Record<Locale, string>>;
 };
+/** What article cards and search show. List pages send only this to the browser. */
+export type ArticleSummary = Pick<
+  Article,
+  | 'id'
+  | 'locale'
+  | 'title'
+  | 'slug'
+  | 'description'
+  | 'category'
+  | 'tags'
+  | 'publishedAt'
+  | 'coverImage'
+  | 'readingMinutes'
+>;

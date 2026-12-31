@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EarthB.Server</RootNamespace>
+    <AssemblyName>EarthB.Server</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Game.Online/Game.Online.csproj" />
+    <ProjectReference Include="../Game.Presentation/Game.Presentation.csproj" />
+  </ItemGroup>
+</Project>

@@ -43,6 +43,7 @@ export default defineConfig({
     },
     // Python 엔진은 자체 패키지와 검사로 관리하며 JavaScript 진입점이 없다.
     'projects/story-studio/apps/engine': { entry: [] },
+    'projects/fruit-tide/apps/web': { entry: [...appEntries, 'src/worker.ts'] },
     'projects/blog/apps/web': { entry: [...appEntries, 'vercel.ts'] },
     'projects/photo-contest/apps/web': { entry: [...appEntries, 'test/browser/main.tsx'] },
     // k6의 내장 모듈은 npm 의존성이 아니다.

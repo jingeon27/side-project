@@ -12,7 +12,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   FormField,
-  Input,
   NativeSelect,
   NativeSelectOption,
   Textarea,
@@ -34,6 +33,7 @@ import {
   type TScene,
 } from '../model/story';
 import { SceneCard, type TCapabilities } from './SceneCard';
+import { TitleInput } from './TitleInput';
 
 type TProps = {
   project: TProject;
@@ -85,16 +85,14 @@ export function StoryEditor({
           <p className="eyebrow">
             {format?.name} 작업실 {project.sample && <Badge tone="accent">직접 쓴 예시 원고</Badge>}
           </p>
-          <Input
+          <TitleInput
             aria-label="작품 제목"
             id="project-title"
             className="title-input"
             value={project.title}
             disabled={busy}
             maxLength={150}
-            onChange={(event) => {
-              if (event.target.value.trim()) patch({ title: event.target.value });
-            }}
+            onChange={(title) => patch({ title })}
           />
           <Textarea
             aria-label="한 줄 소개"

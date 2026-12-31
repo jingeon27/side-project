@@ -53,9 +53,14 @@ export const loopStateSchema = z.strictObject({
 export type LoopState = z.infer<typeof loopStateSchema>;
 
 // 새로 시작할 때는 사용자가 다시 돌리라고 한 것이므로 일시정지와 실패 한도를 지운다. 인계와 일정은 잇는다.
-export const startedState = (stored: LoopState | null, now: string): LoopState => ({
+// 앞선 감독이 띄운 자가대국이 아직 돌면 번호를 이어받아, 멈출 때 함께 멈춘다.
+export const startedState = (
+  stored: LoopState | null,
+  now: string,
+  runningArenaPid: number | null = null,
+): LoopState => ({
   format: 'clash-self-improvement-state-v1',
-  arena: { startedPid: null, failures: [], lastError: null, blocked: false, paused: false },
+  arena: { startedPid: runningArenaPid, failures: [], lastError: null, blocked: false, paused: false },
   handoff: stored?.handoff ?? null,
   rulesCheckedAt: stored?.rulesCheckedAt ?? null,
   reportedAt: stored?.reportedAt ?? now,
@@ -84,6 +89,16 @@ export async function recordEvent(dataDir: string, event: LoopEvent) {
   );
 }
 
+// 기록 도중 프로세스가 끝나면 잘린 줄이 남는다. 그 줄만 건너뛰어 보고서와 점검을 막지 않는다.
+function parseEvent(line: string): LoopEvent[] {
+  try {
+    const parsed = eventSchema.safeParse(JSON.parse(line));
+    return parsed.success ? [parsed.data] : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function eventsSince(dataDir: string, from: string) {
   const text = await readFile(join(loopDirectory(dataDir), 'events.jsonl'), 'utf8').catch(
     (error: NodeJS.ErrnoException) => {
@@ -93,7 +108,6 @@ export async function eventsSince(dataDir: string, from: string) {
   );
   return text
     .split('\n')
-    .filter(Boolean)
-    .map((line) => eventSchema.parse(JSON.parse(line)))
+    .flatMap(parseEvent)
     .filter((event) => dayjs(event.at).isAfter(dayjs(from)));
 }

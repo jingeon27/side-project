@@ -1,0 +1,13 @@
+{
+  "name": "@side/new-year",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "yarn workspace @new-year/web dev",
+    "build": "yarn workspace @new-year/web build",
+    "typecheck": "yarn workspace @new-year/web typecheck",
+    "test": "yarn workspace @new-year/web test",
+    "test:e2e": "yarn workspace @new-year/web test:e2e",
+    "check": "yarn workspace @new-year/web check"
+  }
+}
