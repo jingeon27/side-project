@@ -729,5 +729,17 @@
     "alternative": "다시 그리고 싶은 표정을 부탁하고 눈과 입이 어떻게 달라지는지 살펴보기",
     "image": "/images/nae-eolgureul-wae-beoryeo.webp",
     "postcardImage": "/images/postcards/nae-eolgureul-wae-beoryeo.webp"
+  },
+  {
+    "slug": "i-jong-wae-an-ullyeo",
+    "title": "이 종, 왜 안 울려?",
+    "topic": "job",
+    "hook": "세탁소의 마지막 밤, 건우는 버릴 상자에서 문에 걸던 황동 종을 꺼냈어요.",
+    "description": "흔들어도 조용한 종 안에 건우의 주황색 귀마개가 끼어 있었어요. 봄에 건우가 세탁소 안쪽 방에서 화상 면접을 보던 날, 아빠가 넣어 둔 거였어요. “손님 올 때마다 네가 자꾸 문을 보길래.” 건우는 귀마개를 빼고 종을 다시 걸었어요. 아빠에게 허락을 구한 뒤 휴대폰에 녹음을 켜 두고 가게 문을 한 번 더 열었어요. “어, 우리 아들 왔네.” 건우는 종이 울린 다음에 들린 그 목소리를 다시 틀었어요.",
+    "action": "가족에게 부탁해 매일 듣던 인사 한마디를 녹음해 두기",
+    "message": "아빠, 종이 울리면 그 뒤에 꼭 들리던 말 있잖아. 나 그게 참 좋았어.",
+    "alternative": "집에 돌아오면 제일 먼저 듣고 싶은 인사를 한 줄로 적기",
+    "image": "/images/i-jong-wae-an-ullyeo.webp",
+    "postcardImage": "/images/postcards/i-jong-wae-an-ullyeo.webp"
   }
 ]
