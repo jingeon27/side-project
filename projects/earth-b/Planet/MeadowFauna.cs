@@ -35,7 +35,7 @@ internal partial class MeadowFauna : Node3D
     private WildDeer? prey;
     private float predators, grazers, huntDelay, pursuit, gait;
     private float Size => wolf ? 1.257f : 1;
-    private float FurLength => wolf ? .024f : .015f;
+    private float FurLength => wolf ? .019f : .015f;
     internal Vector3? DogPosition => wolf ? null : dog?.GlobalPosition;
     internal Vector3? WolfPosition => wolf ? dog?.GlobalPosition : null;
     internal float WolfHeading => yaw;
@@ -365,7 +365,7 @@ internal partial class MeadowFauna : Node3D
         {
             var bearing = Mathf.AngleDifference(yaw, Mathf.Atan2(quarry.X - position.X, quarry.Y - position.Y));
             targetYaw = Mathf.Clamp(bearing, -.91f, .91f);
-            targetPitch = .054f + .035f * Mathf.Sin(3.1f * clock);
+            targetPitch = .126f + .035f * Mathf.Sin(3.1f * clock);
         }
         var damping = 1 - Mathf.Exp(-5.6f * dt);
         headYaw = Mathf.Lerp(headYaw, targetYaw, damping);
@@ -383,7 +383,7 @@ internal partial class MeadowFauna : Node3D
         var turn = Basis.FromEuler(new Vector3(tilt, look, alert * .103f * Mathf.Sin(1.75f * clock)));
         rig.SetBonePose(3, neck);
         rig.SetBonePose(4, Pivot(Poll, neck * Poll, turn));
-        var scale = wolf ? new Vector3(1.09f, 1.054f, 1.271f) : Vector3.One * HeadSize;
+        var scale = wolf ? new Vector3(1.114f, 1.08f, 1.162f) : Vector3.One * HeadSize;
         head.Transform = new Transform3D(turn.ScaledLocal(scale), neck * Poll);
         var pant = Mathf.Clamp(.86f * weather.Heat + .65f * fatigue, 0, 1) * (1 - sniff);
         if (wolf && intent == Intent.Stalk) pant = 0;

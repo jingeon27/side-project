@@ -32,13 +32,13 @@ void fragment() {
     float hair = mix(1.,mix(.9,1.11,tuft)*mix(.84,1.16,strand), .16+.84*clarity);
     if (agouti) {
         // Banded guard hairs over a lighter undercoat, combed towards the hips.
-        vec3 lay = p * vec3(.52,.32,.17);
+        vec3 lay = p * vec3(.67,.53,.29);
         lay.y += .63*lay.z + .69*sin(lay.x*.47);
         float fringe = hash(floor(lay));
         float band = smoothstep(.13,.56,layer) * (1.-smoothstep(.63,.94,layer));
         float tips = smoothstep(.48,.94,layer);
-        hair *= 1.+(.21+.48*clarity)*(fringe-.5)+.24*band-.38*tips;
-        base *= mix(vec3(.92,.96,1.04),vec3(1.09,1.03,.94),fringe);
+        hair = mix(1.,hair,.77) * (1.+(.08+.29*clarity)*(fringe-.5)+.105*band-.185*tips);
+        base *= mix(vec3(.957,.987,1.026),vec3(1.05,1.02,.967),fringe);
     }
     float sheen = pow(1.-clamp(dot(normalize(NORMAL), VIEW),0.,1.),3.);
     ALBEDO = base * hair * (.83+.17*axis.y+.13*layer);

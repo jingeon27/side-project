@@ -26,7 +26,7 @@ internal partial class DogHead : Node3D
         lastBlink = -1;
         var head = new Surface();
         head.Patch(80, 91, Skull, loop: true);
-        cheeks = DogCoat.Fur("ffffff", .0045f, wolf);
+        cheeks = DogCoat.Fur("ffffff", .0045f);
         head.Attach(this, "Cheeks and muzzle", cheeks);
 
         var eyeSurface = new Surface();
@@ -271,7 +271,7 @@ internal partial class DogHead : Node3D
             var liningFur = new Color("644e46").Lerp(new("a78373"), v);
             color = charcoal.Lerp(new("d1c4ad"), rimLight).Lerp(liningFur, inner);
             x *= .92f;
-            y *= .87f;
+            y *= .941f;
             z -= 27 * bend;
         }
         return new(new(side * x, y, z), color);
@@ -355,6 +355,7 @@ internal partial class DogHead : Node3D
     private void LipsAndWhiskers(Surface surface, int side)
     {
         Vector3 Lip(float t) => SidePoint(side,
+            wolf ? -39 + t - 1.4f * Mathf.Sin(t * Mathf.Pi) :
             -31 - 7 * Mathf.SmoothStep(0, .54f, t) - 2.8f * Mathf.Sin(t * Mathf.Pi), 142 + 127 * t);
         surface.Tube(32, Lip, t => .93f + 1.25f * Bell((t - .2f) / .32f), Liner);
         var corner = Lip(1);
