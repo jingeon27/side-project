@@ -14,8 +14,15 @@ internal sealed class Grove(Node3D root, Landscape surface)
     private readonly List<MultiMesh> flowers = new();
     private int permanent, previous = -1;
     private float flowerLife = 1;
+    private float desiredPasture = 1, pasture = 1, desiredBloom = 1, bloom = 1;
+    private float lastTime = -1, feeding;
+    private Vector3 muzzle;
+    private Vector4 patchX = Vector4.Zero, patchZ = Vector4.Zero, cropped;
+
     private MultiMesh? laneGrass, campGrass, fieldGrass;
     private ShaderMaterial? wild;
+    private SeasonalGrove? deciduous;
+    private ForestFloor? understory;
     private readonly ShaderMaterial boulders = Shader("weatherstone");
     private ShaderMaterial? bark;
     private float R(float min, float max) => min + (max - min) * dice.NextSingle();
@@ -45,20 +52,85 @@ internal sealed class Grove(Node3D root, Landscape surface)
         if (forest == previous) return;
         previous = forest;
         wild?.SetShaderParameter("growth", forest * .01f);
+        deciduous?.Grow(forest);
         foreach (var batch in thickets)
             batch.VisibleInstanceCount = permanent + (pines.Count - permanent) * Math.Clamp(forest, 0, 100) / 100;
     }
 
-    public void Animate(float elapsed, Vector2 wind, float snow, float wet, float temperature = 20)
+    public void Ecology(float pasture, float bloom, Vector3 grazed, float feeding, float litter = .4f, float microbes = .3f)
     {
+        desiredPasture = Mathf.Clamp(pasture, 0, 1);
+        desiredBloom = Mathf.Clamp(bloom, 0, 1);
+        muzzle = grazed;
+        this.feeding = Mathf.Clamp(feeding, 0, 1);
+        understory?.Nutrients(litter, microbes);
+    }
+
+    private void Graze(float elapsed)
+    {
+        var dt = elapsed - lastTime;
+        var jump = lastTime < 0 || dt < 0 || dt > 2;
+        lastTime = elapsed;
+        if (jump) cropped = Vector4.Zero;
+        var mix = jump ? 1 : 1 - Mathf.Exp(-dt * 2.6f);
+        pasture = Mathf.Lerp(pasture, desiredPasture, mix);
+        bloom = Mathf.Lerp(bloom, desiredBloom, mix);
+        // A tropical understorey and savanna stems persist through dry spells.
+        var stubble = surface.Habitat switch
+        {
+            Biome.Savanna or Biome.Rainforest => .64f,
+            Biome.Meadow => .26f,
+            _ => .47f
+        };
+        grass.SetShaderParameter("pasture", Mathf.Lerp(stubble, 1, Mathf.Sqrt(pasture)));
+        if (!jump && cropped == Vector4.Zero && feeding <= .01f) return;
+        // Keep four recent feeding sites, independent of frame rate. Nearby bites
+        // deepen the same patch. Once an animal moves on, the tufts grow back.
+        var radius = surface.Habitat == Biome.Savanna ? 1.58f : .94f;
+        var closest = radius * radius * .46f;
+        var active = -1;
+        var weakest = 0;
+        for (var i = 0; i < 4; i++)
+        {
+            if (!jump) cropped[i] = Mathf.Max(0, cropped[i] - dt * .048f);
+            if (cropped[i] < cropped[weakest]) weakest = i;
+            var dx = muzzle.X - patchX[i];
+            var dz = muzzle.Z - patchZ[i];
+            var d2 = dx * dx + dz * dz;
+            if (cropped[i] <= 0 || d2 > closest) continue;
+            closest = d2;
+            active = i;
+        }
+        if (feeding > .01f && dt > 0 && !jump)
+        {
+            if (active < 0)
+            {
+                active = weakest;
+                patchX[active] = muzzle.X;
+                patchZ[active] = muzzle.Z;
+                cropped[active] = 0;
+            }
+            cropped[active] = Mathf.Min(1, cropped[active] + dt * feeding * 1.34f);
+        }
+        grass.SetShaderParameter("patch_x", patchX);
+        grass.SetShaderParameter("patch_z", patchZ);
+        grass.SetShaderParameter("cropped", cropped);
+        grass.SetShaderParameter("radius_sq", radius * radius);
+    }
+
+    public void Animate(float elapsed, Vector2 wind, float snow, float wet, float temperature = 20, int tick = 0, int cell = Earth.Home)
+    {
+        understory?.Animate(elapsed, lastTime < 0 ? -1 : elapsed - lastTime, temperature, wet, snow, wind);
+        Graze(elapsed);
         // The list is already seeded in random order. Withdrawing the far end
         // thins blossoms gradually rather than making them all vanish on one tick.
-        var life = Mathf.SmoothStep(0, 8, temperature) * (1 - Mathf.SmoothStep(.01f, .19f, snow));
+        var life = bloom * Mathf.SmoothStep(0, 8, temperature) * (1 - Mathf.SmoothStep(.01f, .19f, snow));
         if (!Mathf.IsEqualApprox(life, flowerLife))
         {
             flowerLife = life;
             foreach (var batch in flowers) batch.VisibleInstanceCount = (int)(batch.InstanceCount * life);
         }
+        deciduous?.Animate(elapsed, wind, snow, wet, tick, cell);
         Bend(grass);
         if (bark != null)
         {
@@ -78,11 +150,15 @@ internal sealed class Grove(Node3D root, Landscape surface)
         }
     }
 
+    internal static bool Waterhole(Biome habitat, float x, float z) =>
+        habitat == Biome.Savanna && new Vector2(x + 9.4f, z - 3.4f).LengthSquared() < 25;
+
     public void Plant()
     {
         var habitat = surface.Habitat;
         var evergreen = !surface.Polar && habitat is Biome.Meadow or Biome.Alpine or Biome.Boreal;
         var winter = habitat == Biome.Alpine;
+        var woodland = ForestFloor.Suitable(surface);
         grass.SetShaderParameter("drought", surface.Dryness);
         grass.SetShaderParameter("biome", (int)habitat);
         boulders.SetShaderParameter("cliff", Atlas("rock_face_03_diff"));
@@ -103,7 +179,7 @@ internal sealed class Grove(Node3D root, Landscape surface)
             var x = R(-30, 30);
             var z = R(-29, 30);
             var height = surface.Height(x, z);
-            if (height < 1.07f) continue;
+            if (height < 1.07f || Waterhole(habitat, x, z)) continue;
             var lane = RoadDistance(x, z) < R(.9f, 1.44f) || Clearing(x, z) < 10f;
             var fire = new Vector2(x - 5.3f, z + 4.6f).LengthSquared() < 3.15f ||
                 new Vector2(x - 1.95f, z + 7.8f).LengthSquared() < 3.9f;
@@ -112,6 +188,7 @@ internal sealed class Grove(Node3D root, Landscape surface)
             var scale = R(.38f, 1.22f);
             var lowGrass = Mathf.SmoothStep(.61f, 2.82f,
                 new Vector2(x + .54f, z - 6.83f).Length() + .31f * Mathf.Sin(z * 4 + x * 1.9f));
+            if (woodland) lowGrass = Math.Min(lowGrass, ForestFloor.Clearance(x, z));
             var blade = R(.51f, 1.22f) * Mathf.Lerp(.22f, 1, lowGrass);
             if (habitat == Biome.Alpine)
             {
@@ -141,13 +218,17 @@ internal sealed class Grove(Node3D root, Landscape surface)
         if (barley.Count > 0) fieldGrass = Batch(tuft, barley, false);
         for (var i = 0; i < 3; i++) if (blooms[i].Count > 0) flowers.Add(Batch(Flowers(i), blooms[i], false));
 
-        void Tree(float x, float z, float size)
+        if (!surface.Polar && habitat is Biome.Meadow or Biome.Boreal)
+            deciduous = new SeasonalGrove(root, surface);
+
+        void Tree(float x, float z, float size, bool growing = false, bool fir = false)
         {
             var height = surface.Height(x, z);
             var shape = Mathf.Sin(1.71f * x + .253f * z);
             var spread = size * (.96f + .16f * shape);
             var scale = new Vector3(spread, size * (1 - .091f * shape), spread);
-            pines.Add(new Transform3D(new Basis(Vector3.Up, R(0, Mathf.Tau)).Scaled(scale), new Vector3(x, height - .18f, z)));
+            var tree = new Transform3D(new Basis(Vector3.Up, R(0, Mathf.Tau)).Scaled(scale), new Vector3(x, height - .18f, z));
+            if (fir || deciduous?.Mix(tree, growing) != true) pines.Add(tree);
         }
         for (var i = 0; i < 1400; i++)
         {
@@ -174,15 +255,20 @@ internal sealed class Grove(Node3D root, Landscape surface)
                     if (Clearing(x, z) > 11 && surface.Height(x, z) > 1 && RoadDistance(x, z) > 1.8f) Tree(x, z, R(.78f, 1.56f));
                 }
             }
-            Tree(10.5f, 5, 1.23f); Tree(12, 10, 1.6f); Tree(-8, 5, 1.42f); Tree(-8.4f, -3, .87f);
+            if (deciduous == null)
+            {
+                Tree(10.5f, 5, 1.23f); Tree(-8, 5, 1.42f); Tree(-8.4f, -3, .87f);
+            }
+            Tree(12, 10, 1.6f, fir: true);
             permanent = pines.Count;
             for (var i = 0; i < 175; i++)
             {
                 var a = R(0, Mathf.Tau);
                 var d = R(11, 40);
                 var x = d * Mathf.Cos(a); var z = d * Mathf.Sin(a);
-                if (surface.Height(x, z) > .74f && Clearing(x, z) > 13 && (z < 0 || MathF.Abs(x) > 9) && RoadDistance(x, z) > 2) Tree(x, z, R(.46f, 1.14f));
+                if (surface.Height(x, z) > .74f && Clearing(x, z) > 13 && (z < 0 || MathF.Abs(x) > 9) && RoadDistance(x, z) > 2) Tree(x, z, R(.46f, 1.14f), growing: true);
             }
+            deciduous?.Build();
             needles.SetShaderParameter("twig", Atlas("fir_tree_01_twig_diff"));
             needles.SetShaderParameter("mask_tex", Atlas("fir_tree_01_twig_alpha"));
             bark = Shader("weatherbark");
@@ -214,6 +300,7 @@ internal sealed class Grove(Node3D root, Landscape surface)
                 var dx = x + R(-.75f, .75f);
                 var dz = z + R(-.75f, .75f);
                 var scale = R(.036f, .28f);
+                if (Waterhole(habitat, dx, dz)) continue;
                 var basis = new Basis(Vector3.Up, R(0, Mathf.Tau)).Scaled(new Vector3(scale, scale, scale * R(.47f, .96f)));
                 rocks.Add(new Transform3D(basis, new Vector3(dx, surface.Height(dx, dz) - .03f, dz)));
             }
@@ -229,6 +316,7 @@ internal sealed class Grove(Node3D root, Landscape surface)
         };
         if (rocks.Count > 0) Batch(stone, rocks);
         if (fringe.Count > 0) Batch(GrassMesh(6), fringe, false);
+        if (woodland) understory = new ForestFloor(root, surface);
     }
 
     // Low, irregular islands allow the open mountain and dune silhouettes to read.

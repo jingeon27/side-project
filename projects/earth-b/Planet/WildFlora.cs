@@ -72,6 +72,7 @@ internal static class WildFlora
 
         private bool Place(Form form, float x, float z, float size, bool growing = false, float? angle = null)
         {
+            if (Grove.Waterhole(habitat, x, z) || Wet && ForestFloor.Clearance(x, z) < 1) return false;
             var tall = form is Form.Palm or Form.Canopy or Form.Distant;
             var radius = tall ? (form == Form.Palm ? 2.5f : 4f) * size : .8f * size;
             if (Clearing(x, z) < 12 + radius || RoadDistance(x, z) < 1.42f + .38f * radius) return false;
