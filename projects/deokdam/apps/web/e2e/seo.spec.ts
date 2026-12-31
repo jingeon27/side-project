@@ -1011,6 +1011,21 @@ const recentStoryCards = [
     ],
     shareMessage: /엄마, 그때처럼 한 번만 더 웃어 줘\. 오늘은 그 웃음부터 그릴래\./,
   },
+  {
+    slug: 'i-jong-wae-an-ullyeo',
+    title: '이 종, 왜 안 울려?',
+    action: '가족에게 부탁해 매일 듣던 인사 한마디를 녹음해 두기',
+    clues: [
+      '세탁소의 마지막 밤',
+      '주황색 귀마개가 끼어 있었어요',
+      '화상 면접을 보던 날',
+      '귀마개를 빼고 종을 다시 걸었어요',
+      '아빠에게 허락을 구한 뒤',
+      '어, 우리 아들 왔네.',
+      '그 목소리를 다시 틀었어요',
+    ],
+    shareMessage: /아빠, 종이 울리면 그 뒤에 꼭 들리던 말 있잖아\. 나 그게 참 좋았어\./,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
