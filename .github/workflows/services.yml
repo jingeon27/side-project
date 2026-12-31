@@ -30,6 +30,7 @@ jobs:
       bookshop-mystery: ${{ steps.select.outputs.bookshop-mystery }}
       deokdam: ${{ steps.select.outputs.deokdam }}
       fruit-tide: ${{ steps.select.outputs.fruit-tide }}
+      new-year: ${{ steps.select.outputs.new-year }}
       production: ${{ steps.select.outputs.production }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -99,6 +100,22 @@ jobs:
       - run: yarn workspace @side/fruit-tide check
       - run: yarn workspace @fruit-tide/web exec playwright install --with-deps chromium webkit
       - run: yarn workspace @side/fruit-tide test:e2e
+  new-year-verify:
+    name: New Year card checks
+    needs: selection
+    if: needs.selection.outputs['new-year'] == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with: { node-version: '24' }
+      - run: npm install --global @yarnpkg/cli-dist@4.17.0 --force
+      - run: yarn install --immutable
+      - run: yarn workspace @side/new-year check
+      - run: yarn workspace @new-year/web exec playwright install --with-deps chromium
+      - run: yarn workspace @side/new-year test:e2e
   deokdam-verify:
     name: Deokdam checks and Linux image
     needs: selection
@@ -706,6 +723,7 @@ jobs:
       - bookshop-verify
       - deokdam-verify
       - fruit-tide-verify
+      - new-year-verify
       - shared-contract
       - gf-verify
       - gf-integration

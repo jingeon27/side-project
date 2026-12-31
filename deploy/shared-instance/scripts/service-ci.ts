@@ -4,7 +4,13 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 type TService =
-  'game-feedback' | 'photo-contest' | 'story-studio' | 'bookshop-mystery' | 'deokdam' | 'fruit-tide';
+  | 'game-feedback'
+  | 'photo-contest'
+  | 'story-studio'
+  | 'bookshop-mystery'
+  | 'deokdam'
+  | 'fruit-tide'
+  | 'new-year';
 interface ISelection {
   gameFeedback: boolean;
   photoContest: boolean;
@@ -12,6 +18,7 @@ interface ISelection {
   bookshopMystery: boolean;
   deokdam: boolean;
   fruitTide: boolean;
+  newYear: boolean;
 }
 
 const COMMON_PATHS = [
@@ -61,6 +68,7 @@ export function selectServices({
     bookshopMystery: changed('bookshop-mystery'),
     deokdam: changed('deokdam'),
     fruitTide: changed('fruit-tide'),
+    newYear: changed('new-year'),
   };
 }
 
@@ -71,6 +79,7 @@ export function requiredChecks({
   bookshopMystery,
   deokdam,
   fruitTide,
+  newYear,
 }: ISelection) {
   return [
     'selection',
@@ -78,6 +87,7 @@ export function requiredChecks({
     ...(bookshopMystery ? ['bookshop-verify'] : []),
     ...(deokdam ? ['deokdam-verify'] : []),
     ...(fruitTide ? ['fruit-tide-verify'] : []),
+    ...(newYear ? ['new-year-verify'] : []),
     ...(gameFeedback || photoContest ? ['shared-contract'] : []),
     ...(gameFeedback ? ['gf-verify', 'gf-integration', 'gf-components'] : []),
     ...(photoContest ? ['pc-verify', 'pc-browser', 'pc-components', 'pc-containers'] : []),
@@ -117,7 +127,7 @@ function selectFromEvent() {
   });
   appendFileSync(
     process.env.GITHUB_OUTPUT ?? '',
-    `game-feedback=${selected.gameFeedback}\nphoto-contest=${selected.photoContest}\nstory-studio=${selected.storyStudio}\nbookshop-mystery=${selected.bookshopMystery}\ndeokdam=${selected.deokdam}\nfruit-tide=${selected.fruitTide}\nproduction=${production}\n`,
+    `game-feedback=${selected.gameFeedback}\nphoto-contest=${selected.photoContest}\nstory-studio=${selected.storyStudio}\nbookshop-mystery=${selected.bookshopMystery}\ndeokdam=${selected.deokdam}\nfruit-tide=${selected.fruitTide}\nnew-year=${selected.newYear}\nproduction=${production}\n`,
   );
 }
 
@@ -130,7 +140,8 @@ function verifyResults() {
     !['true', 'false'].includes(String(outputs['story-studio'])) ||
     !['true', 'false'].includes(String(outputs['bookshop-mystery'])) ||
     !['true', 'false'].includes(String(outputs.deokdam)) ||
-    !['true', 'false'].includes(String(outputs['fruit-tide']))
+    !['true', 'false'].includes(String(outputs['fruit-tide'])) ||
+    !['true', 'false'].includes(String(outputs['new-year']))
   )
     throw new Error('Service selection did not produce all decisions');
   const selection = {
@@ -140,6 +151,7 @@ function verifyResults() {
     bookshopMystery: outputs['bookshop-mystery'] === 'true',
     deokdam: outputs.deokdam === 'true',
     fruitTide: outputs['fruit-tide'] === 'true',
+    newYear: outputs['new-year'] === 'true',
   };
   const results = Object.fromEntries(
     Object.entries(needs).map(([name, value]) => [name, String(record(value).result)]),
@@ -168,6 +180,7 @@ function verifyResults() {
       'yarn workspace @side/bookshop-mystery check && yarn workspace @side/bookshop-mystery build && yarn workspace @side/bookshop-mystery test:e2e',
     'deokdam-verify': 'yarn workspace @side/deokdam check && yarn workspace @side/deokdam test:e2e',
     'fruit-tide-verify': 'yarn workspace @side/fruit-tide check && yarn workspace @side/fruit-tide test:e2e',
+    'new-year-verify': 'yarn workspace @side/new-year check && yarn workspace @side/new-year test:e2e',
     selection: 'node deploy/shared-instance/scripts/service-ci.ts select',
   };
   const commands = failed.map((name) => `- ${name}: \`${reproduce[name]}\``);
@@ -192,7 +205,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         service !== 'story-studio' &&
         service !== 'bookshop-mystery' &&
         service !== 'deokdam' &&
-        service !== 'fruit-tide'
+        service !== 'fruit-tide' &&
+        service !== 'new-year'
       )
         throw new Error('Unknown service');
       process.stdout.write(`${servicePaths(service).join('\n')}\n`);
