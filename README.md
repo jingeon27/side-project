@@ -14,7 +14,7 @@
 | [포포의 과일섬](https://popos-fruit-island.observantsun5.chatgpt.site) | 과일 잇기와 바다 캐치에 도전하고 순위 확인하기         | [게임과 랭킹](projects/fruit-tide/README.md)             |
 | [밤별 블로그](https://blog.bambyul.com/ko)                             | 서비스 개발 과정과 기술 선택을 한국어와 영어로 읽기    | [글 작성과 배포](projects/blog/README.md)                |
 
-컴퓨터에서 직접 실행하는 프로젝트는 [Earth B](#earth-b), [장면](#장면), [Crown Bot](#crown-bot)입니다. 개발 환경을 준비하려면 [빠른 시작](#빠른-시작)을 참고하세요.
+컴퓨터에서 직접 실행하는 프로젝트는 [Midnight](#midnight), [Earth B](#earth-b), [장면](#장면), [Crown Bot](#crown-bot)입니다. 개발 환경을 준비하려면 [빠른 시작](#빠른-시작)을 참고하세요.
 
 Game Mate와 피식 화면의 계정과 게시물은 예시 데이터입니다.
 
@@ -110,7 +110,13 @@ Game Mate와 피식 화면의 계정과 게시물은 예시 데이터입니다.
 
 ![한국어와 영어로 개발 기록을 읽을 수 있는 밤별 블로그 홈](docs/media/blog-home.png)
 
-## 설치형 게임과 로컬 도구
+## 로컬에서 실행하는 프로젝트
+
+### Midnight
+
+한국 시간으로 새해까지 남은 시간을 천문 시계로 보여 줍니다. 화면을 누르면 그 자리에 불꽃이 피어납니다. 자정이 지나도 미리보기로 마지막 10초와 축하 장면을 다시 볼 수 있습니다.
+
+[실행과 정적 빌드](projects/midnight/README.md#실행) | [카운트다운과 불꽃 조작법](projects/midnight/README.md#카운트다운)
 
 ### Earth B
 
@@ -156,6 +162,7 @@ yarn dev
 | 피식          | `yarn workspace @side/photo-contest dev`                 | [localhost:3200](http://localhost:3200)       | [설정 안내](projects/photo-contest/README.md#빠른-시작)     |
 | 덕담집        | `yarn workspace @side/deokdam dev`                       | [127.0.0.1:3460](http://127.0.0.1:3460)       | [설정 안내](projects/deokdam/README.md#실행)                |
 | 새해우체국    | `yarn workspace @side/new-year dev`                      | [127.0.0.1:43972](http://127.0.0.1:43972)     | [설정 안내](projects/new-year/README.md#실행)               |
+| Midnight      | `yarn workspace @side/midnight dev`                      | [127.0.0.1:5179](http://127.0.0.1:5179)       | [설정 안내](projects/midnight/README.md#실행)               |
 | 블로그        | `yarn workspace @side/blog dev`                          | [localhost:3100/ko](http://localhost:3100/ko) | [설정 안내](projects/blog/README.md#빠른-시작)              |
 | 포포의 과일섬 | `yarn workspace @side/fruit-tide dev`                    | [127.0.0.1:43862](http://127.0.0.1:43862)     | [설정 안내](projects/fruit-tide/README.md#로컬-실행과-검증) |
 | 새벽 기록실   | `yarn workspace @side/bookshop-mystery dev --port 43719` | [127.0.0.1:43719](http://127.0.0.1:43719)     | [설정 안내](projects/bookshop-mystery/README.md#로컬-실행)  |
@@ -172,6 +179,7 @@ yarn dev
 | blog             | 3100          | 3101                     | MDX 파일                                  |
 | deokdam          | 3460          | 3461                     | SQLite 파일                               |
 | new-year         | 43972         | 43973                    | 별도 DB 없음                              |
+| midnight         | 5179          | 4179                     | 별도 DB 없음                              |
 | bookshop-mystery | 43719         | 43738                    | 브라우저에 조사 진행 상태 저장            |
 | fruit-tide       | 43862         | 43864                    | 메모리 SQLite, 서버 재시작 시 순위 초기화 |
 | story-studio     | 3400          | 3411                     | 로컬 작업 파일                            |
@@ -186,6 +194,7 @@ projects/
   photo-contest/        # 피식: Next.js, NestJS GraphQL, Expo
   deokdam/              # 덕담집: Next.js, SQLite, 로컬 Qwen, 쇼츠
   new-year/             # 새해우체국: Vite, React
+  midnight/             # Midnight: Vite, Three.js, Canvas 2D
   bookshop-mystery/     # 새벽 기록실: Vite, WebGL, Unity, 쇼츠
   fruit-tide/           # 포포의 과일섬: Vite, Worker, D1
   earth-b/              # Earth B: C#, .NET, Godot, Unity
@@ -210,14 +219,15 @@ Yarn 프로젝트의 앱은 `projects/<name>/apps/*`, 해당 프로젝트 안에
 2. 기능 PR은 `develop`으로, 릴리스 PR은 `develop`에서 `main`으로 보냅니다. 둘 다 최신 커밋의 `knip`, `Service verification`, `Blog verification`이 통과한 뒤 merge commit으로 병합합니다.
 3. 운영 배포 기준은 `main`입니다. 아래 경로에서 배포 결과와 실제 서비스 응답을 확인합니다.
 
-| 대상             | 운영 반영 방법                                                                                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Game Mate · 피식 | 배포가 활성화된 서비스별로 Services가 [공용 EC2](deploy/shared-instance/README.md)에 배포합니다.                                                         |
-| 덕담집           | Services가 검증한 웹 이미지를 발행합니다. [공용 EC2에서 계정과 주문을 백업하고 이미지를 교체](projects/deokdam/deploy/shared-instance/README.md)합니다.  |
-| 새벽 기록실      | Services가 검증한 정적 파일을 [Cloudflare Pages](projects/bookshop-mystery/README.md#cloudflare-pages-배포)에 배포합니다.                                |
-| 새해우체국       | [정적 빌드 결과를 ChatGPT Sites에 게시](projects/new-year/README.md#검증과-게시)합니다.                                                                  |
-| 포포의 과일섬    | [웹 빌드와 랭킹 서버](projects/fruit-tide/README.md#로컬-실행과-검증)를 함께 준비합니다. 온라인 랭킹에는 Worker와 마이그레이션을 적용한 D1이 필요합니다. |
-| 밤별 블로그      | [Vercel Git 연동](projects/blog/docs/deployment.md)으로 배포합니다.                                                                                      |
+| 대상             | 운영 반영 방법                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Game Mate · 피식 | 배포가 활성화된 서비스별로 Services가 [공용 EC2](deploy/shared-instance/README.md)에 배포합니다.                                                             |
+| 덕담집           | Services가 검증한 웹 이미지를 발행합니다. [공용 EC2에서 계정과 주문을 백업하고 이미지를 교체](projects/deokdam/deploy/shared-instance/README.md)합니다.      |
+| 새벽 기록실      | Services가 검증한 정적 파일을 [Cloudflare Pages](projects/bookshop-mystery/README.md#cloudflare-pages-배포)에 배포합니다.                                    |
+| 새해우체국       | [정적 빌드 결과를 ChatGPT Sites에 게시](projects/new-year/README.md#검증과-게시)합니다.                                                                      |
+| Midnight         | `yarn workspace @side/midnight build`로 만든 `projects/midnight/apps/web/dist`를 [도메인 루트에서 정적 파일로 제공](projects/midnight/README.md#실행)합니다. |
+| 포포의 과일섬    | [웹 빌드와 랭킹 서버](projects/fruit-tide/README.md#로컬-실행과-검증)를 함께 준비합니다. 온라인 랭킹에는 Worker와 마이그레이션을 적용한 D1이 필요합니다.     |
+| 밤별 블로그      | [Vercel Git 연동](projects/blog/docs/deployment.md)으로 배포합니다.                                                                                          |
 
 Game Mate와 피식은 EC2의 Caddy와 PostgreSQL 18을 공유하되 DB role과 네트워크를 분리합니다. 덕담집은 같은 Caddy 뒤에서 자체 SQLite 볼륨을 사용합니다. 미디어는 비공개 S3의 서비스별 prefix에, DB 백업은 별도 버킷에 저장합니다. 배포와 복구 절차는 [EC2 운영 안내](deploy/shared-instance/README.md)를 따릅니다.
 
