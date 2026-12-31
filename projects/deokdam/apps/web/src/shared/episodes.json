@@ -728,7 +728,8 @@
     "message": "엄마, 그때처럼 한 번만 더 웃어 줘. 오늘은 그 웃음부터 그릴래.",
     "alternative": "다시 그리고 싶은 표정을 부탁하고 눈과 입이 어떻게 달라지는지 살펴보기",
     "image": "/images/nae-eolgureul-wae-beoryeo.webp",
-    "postcardImage": "/images/postcards/nae-eolgureul-wae-beoryeo.webp"
+    "postcardImage": "/images/postcards/nae-eolgureul-wae-beoryeo.webp",
+    "youtubeVideoId": "4TQPrAG1grs"
   },
   {
     "slug": "i-jong-wae-an-ullyeo",
@@ -740,6 +741,7 @@
     "message": "아빠, 종이 울리면 그 뒤에 꼭 들리던 말 있잖아. 나 그게 참 좋았어.",
     "alternative": "집에 돌아오면 제일 먼저 듣고 싶은 인사를 한 줄로 적기",
     "image": "/images/i-jong-wae-an-ullyeo.webp",
-    "postcardImage": "/images/postcards/i-jong-wae-an-ullyeo.webp"
+    "postcardImage": "/images/postcards/i-jong-wae-an-ullyeo.webp",
+    "youtubeVideoId": "WSh4yF4Yu2A"
   }
 ]
