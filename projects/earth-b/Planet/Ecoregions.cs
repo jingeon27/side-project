@@ -32,6 +32,13 @@ internal static class Ecoregions
         return Biome.Meadow;
     }
 
+    public static bool AfricanSavanna(Biosphere world, int cell)
+    {
+        if (At(world, cell) != Biome.Savanna) return false;
+        var p = Orbit.Coordinates(Orbit.CellNormal(cell));
+        return p.X is >= -18 and <= 51 && p.Y is >= -24 and <= 18;
+    }
+
     public static string Name(Biome kind, bool en) => kind switch
     {
         Biome.Rainforest => en ? "Tropical rainforest" : "열대 우림",
@@ -45,7 +52,12 @@ internal static class Ecoregions
     public static int Next(Biosphere world, int current)
     {
         var index = Array.FindIndex(Route, stop => stop.Habitat == At(world, current));
-        var next = Route[(index + 1) % Route.Length];
+        return Locate(world, Route[(index + 1) % Route.Length].Habitat);
+    }
+
+    public static int Locate(Biosphere world, Biome habitat)
+    {
+        var next = Array.Find(Route, entry => entry.Habitat == habitat);
         if (next.Habitat == Biome.Meadow) return Earth.Home;
         var best = -1;
         var min = float.MaxValue;

@@ -16,11 +16,13 @@ internal static class DogCoat
         }
     }
 
-    internal static Material Fur(string colorHex, float length = .02f)
+    internal static Material Fur(string colorHex, float length = .02f, bool wolf = false, bool skinned = false)
     {
         var coat = Landscape.Shader("coat");
         coat.SetShaderParameter("tint", new Color(colorHex));
         coat.SetShaderParameter("length_m", length);
+        if (wolf) coat.SetShaderParameter("agouti", true);
+        if (skinned) coat.SetShaderParameter("rest_coordinates", true);
         // Fill the undercoat first. Two sparse combed layers soften the silhouette at close range.
         if (length > .005f)
         {

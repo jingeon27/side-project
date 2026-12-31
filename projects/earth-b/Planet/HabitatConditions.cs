@@ -60,10 +60,18 @@ internal static class MeadowTrail
         var length = from.DistanceTo(to);
         var steps = Math.Max(1, Mathf.CeilToInt(length * 2));
         var previous = terrain(from.X, from.Y);
+        var landscape = terrain.Target as Landscape;
+        var woodland = landscape is { Polar: false, Habitat: Biome.Meadow or Biome.Boreal };
         for (var i = 1; i <= steps; i++)
         {
             var p = from.Lerp(to, i / (float)steps);
-            if (p.DistanceSquaredTo(new Vector2(-8, 5)) < .73f) return false;
+            // The two close trunks belong to SeasonalGrove. Other habitats can use
+            // the open space, including the edge of the savanna waterhole.
+            if (woodland && (p.DistanceSquaredTo(new Vector2(-6.4f, 5.15f)) < .86f ||
+                p.DistanceSquaredTo(new Vector2(8.8f, 3.6f)) < .86f)) return false;
+            if (landscape is { Habitat: Biome.Alpine, Polar: false } &&
+                p.DistanceSquaredTo(new Vector2(-8, 5)) < .73f) return false;
+            if (landscape != null && ForestFloor.Clearance(p.X, p.Y) < .73f && ForestFloor.Suitable(landscape)) return false;
             var height = terrain(p.X, p.Y);
             if (height < .035f || Mathf.Abs(height - previous) > .47f) return false;
             previous = height;

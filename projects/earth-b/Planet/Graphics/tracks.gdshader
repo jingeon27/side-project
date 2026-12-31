@@ -31,6 +31,12 @@ float imprint(vec2 p) {
                          oval(p-vec2(.537,-.22),vec2(.144,.216)));
         return max(pad,toes);
     }
+    if (kind == 3) {
+        float foot = oval(p,vec2(.89,.84));
+        float nail = max(oval(p-vec2(.0,-.72),vec2(.172,.155)),
+                         oval(p-vec2(.38,-.62),vec2(.163,.147)));
+        return max(foot,nail);
+    }
     return max(oval(p-vec2(.0,-.328),vec2(.69,.495)),
                oval(p-vec2(.0,.37),vec2(.523,.44)));
 }

@@ -1,4 +1,5 @@
 using Godot;
+using EarthB.Session;
 using static Godot.Mathf;
 
 namespace EarthB.Planet;
@@ -134,8 +135,14 @@ internal partial class FieldLife : Node3D
         return batch;
     }
 
-    internal void Weather(HabitatConditions conditions)
+    private int flowers, visitors;
+    internal bool InBloom => stems is { VisibleInstanceCount: > 0 };
+
+    internal void Weather(HabitatConditions conditions, FoodWeb web)
     {
+        flowers = Math.Min(nectar.Length, (int)MathF.Ceiling(nectar.Length * web.Flowers / 68f));
+        visitors = Math.Min(flowers, (int)MathF.Ceiling(nectar.Length * web.Pollinators / 66f));
+        if (stems != null) stems.VisibleInstanceCount = 2 * flowers;
         rain = conditions.Sky.Precipitation;
         evening = conditions.Dusk;
         humidity = SmoothStep(.08f, .65f, conditions.Soil);
@@ -169,7 +176,7 @@ internal partial class FieldLife : Node3D
         activity = MoveToward(activity, flying ? 1 : 0, dt * .79f);
         travel += dt * activity * (.59f + .41f * warm);
         var show = !frozen && rain < .34f && dry && (insectSeason || activity > .02f) && evening < .75f;
-        if (stems != null) stems.VisibleInstanceCount = !frozen && dry ? -1 : 0;
+        if (stems != null) stems.VisibleInstanceCount = !frozen && dry ? flowers * 2 : 0;
         if (butterflies != null) Swarm(butterflies, nectar, false, show);
         if (darters != null) Swarm(darters, water, true, show && activity > .02f);
         if (lights == null) return;
@@ -191,7 +198,7 @@ internal partial class FieldLife : Node3D
     private float travel;
     private void Swarm(MultiMesh batch, Route[] paths, bool dragonfly, bool show)
     {
-        batch.VisibleInstanceCount = show ? -1 : 0;
+        batch.VisibleInstanceCount = show ? dragonfly ? -1 : visitors : 0;
         if (!show) return;
         for (var i = 0; i < paths.Length; i++)
         {

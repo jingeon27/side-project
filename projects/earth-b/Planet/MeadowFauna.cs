@@ -19,7 +19,7 @@ internal partial class MeadowFauna : Node3D
     private Material fur = null!;
     private float saturation, lastWet;
     private readonly Vector3[] contacts = new Vector3[4], takeoffs = new Vector3[4];
-    private enum Intent { Watch, Investigate, Escort, Drink, Rest }
+    private enum Intent { Watch, Investigate, Escort, Drink, Rest, Stalk, Pursue, Withdraw }
     private Intent intent;
     private Vector2 garden, position, goal;
     private Vector2? water;
@@ -31,7 +31,25 @@ internal partial class MeadowFauna : Node3D
     private float noticedAt;
     private float rain, accumulated, clock, phase, yaw, headYaw, headPitch;
 
-    internal Vector3? DogPosition => dog?.GlobalPosition;
+    private bool wolf;
+    private WildDeer? prey;
+    private float predators, grazers, huntDelay, pursuit, gait;
+    private float Size => wolf ? 1.257f : 1;
+    private float FurLength => wolf ? .024f : .015f;
+    internal Vector3? DogPosition => wolf ? null : dog?.GlobalPosition;
+    internal Vector3? WolfPosition => wolf ? dog?.GlobalPosition : null;
+    internal float WolfHeading => yaw;
+
+    // Keep local movement on its own clock. The cell's food web controls the
+    // encounter rate and visible herd size without writing back a second kill.
+    internal void PredatorPrey(WildDeer? deer, float predatorIndex, float grazerIndex)
+    {
+        prey = deer;
+        predators = Mathf.Clamp(predatorIndex * .01f, 0, 1);
+        grazers = Mathf.Clamp(grazerIndex * .01f, 0, 1);
+        deer?.Grazers(grazerIndex);
+    }
+
     internal float DogHeading => yaw;
 
     internal void Weather(HabitatConditions conditions)
@@ -40,7 +58,7 @@ internal partial class MeadowFauna : Node3D
         rain = conditions.Rain;
     }
 
-    public void Populate(Func<float, float, float> ground, Vector3 center, int seed, bool dog = true)
+    public void Populate(Func<float, float, float> ground, Vector3 center, int seed, bool dog = true, bool wolf = false)
     {
         foreach (var node in GetChildren()) node.QueueFree();
         elevation = ground;
@@ -49,9 +67,13 @@ internal partial class MeadowFauna : Node3D
         birds = new MeadowBirds();
         AddChild(birds);
         birds.Build(ground, seed);
-        if (!dog) return;
+        this.wolf = wolf && !dog;
+        prey = null;
+        predators = grazers = pursuit = gait = 0;
+        huntDelay = 5.9f;
+        if (!dog && !this.wolf) return;
 
-        var rig = new Skeleton3D { Name = "Village dog" };
+        var rig = new Skeleton3D { Name = this.wolf ? "Grey wolf" : "Village dog" };
         this.dog = rig;
         shadows = new FootContacts(this, 4);
         AddChild(rig);
@@ -62,18 +84,18 @@ internal partial class MeadowFauna : Node3D
             rig.SetBoneRest(i, Transform3D.Identity);
             skin.AddBind(i, Transform3D.Identity);
         }
-        fur = DogCoat.Fur("ffffff", .015f);
+        fur = DogCoat.Fur("ffffff", FurLength, this.wolf, skinned: true);
         saturation = lastWet = 0;
         rig.AddChild(new MeshInstance3D
         {
-            Mesh = new CoatMesh().Build(fur),
+            Mesh = new CoatMesh(this.wolf).Build(fur),
             Skeleton = new NodePath(".."),
             Skin = skin,
             ExtraCullMargin = 1.1f
         });
         head = new DogHead();
         rig.AddChild(head);
-        head.Build();
+        head.Build(this.wolf);
         garden = new Vector2(center.X + 1.4f, center.Z + 3.58f);
         yaw = 1.04f;
         headYaw = -.52f;
@@ -82,7 +104,14 @@ internal partial class MeadowFauna : Node3D
         noticedAt = -3;
         dice = new Random(seed ^ 9227);
         position = goal = garden + new Vector2(-1, 1.57f);
-        water = MeadowTrail.Bank(ground, .69f);
+        if (this.wolf)
+        {
+            garden = new Vector2(6.7f, 3.19f);
+            position = goal = new Vector2(5.28f, 4.38f);
+            yaw = -1.12f;
+            headYaw = .135f;
+        }
+        water = this.wolf ? null : MeadowTrail.Bank(ground, .69f);
         pause = 1.71f;
         intent = Intent.Watch;
         thirst = .49f;
@@ -153,6 +182,68 @@ internal partial class MeadowFauna : Node3D
         goal = garden;
     }
 
+    private float Hunt(float dt, bool stopped)
+    {
+        var target = prey?.Closest(position);
+        var danger = weather.Severe || weather.Sky.Temperature < -21;
+        var engaged = intent is Intent.Stalk or Intent.Pursue;
+        var inRange = predators > .025f && grazers > .04f && !danger && target.HasValue;
+        huntDelay -= dt * Mathf.Lerp(.32f, 1.85f, Mathf.SmoothStep(.045f, .52f, predators))
+            * (.48f + .94f * Mathf.SmoothStep(.07f, .61f, grazers)) * (1 + .32f * weather.Dusk);
+        if (inRange && !engaged && huntDelay <= 0 && fatigue < .8f)
+        {
+            intent = Intent.Stalk;
+            pursuit = pause = 0;
+            engaged = true;
+        }
+        if (engaged && inRange)
+        {
+            var point = target!.Value;
+            var direction = point - position;
+            var distance = direction.Length();
+            pursuit += dt;
+            if (intent == Intent.Stalk && distance < 4.55f)
+            {
+                intent = Intent.Pursue;
+                pursuit = 0;
+            }
+            // Check the approach on a short cadence. Reuse the last safe waypoint
+            // between samples instead of probing the whole glade every frame.
+            pause -= dt;
+            if (pause <= 0 || stopped)
+            {
+                pause = .23f;
+                var stopShort = direction.Normalized() * 1.35f;
+                var intercept = point - stopShort;
+                if (MeadowTrail.Clear(position, intercept, elevation)) goal = intercept;
+                else if (MeadowTrail.Clear(position, new Vector2(-1, 5.8f), elevation)) goal = new Vector2(-1, 5.8f);
+            }
+            var chase = intent == Intent.Pursue;
+            prey!.Threat(position, chase);
+            if (distance > 1.57f && pursuit < (chase ? 3.6f + predators * 1.8f : 8.6f) && fatigue < .95f)
+                return (chase ? 2.93f : 1.12f) * Mathf.SmoothStep(1.38f, 2.95f, distance);
+        }
+        if (engaged || danger && intent != Intent.Rest)
+        {
+            intent = danger ? Intent.Rest : Intent.Withdraw;
+            huntDelay = 14 + 11 * dice.NextSingle();
+            goal = MeadowTrail.Clear(position, garden, elevation) ? garden : new Vector2(2.5f, 4.12f);
+            pause = 3.8f;
+        }
+        if (stopped && !danger)
+        {
+            pause -= dt;
+            if (pause <= 0)
+            {
+                intent = fatigue > .56f ? Intent.Rest : dice.NextSingle() < .46f ? Intent.Watch : Intent.Investigate;
+                pause = 2.15f + dice.NextSingle() * 4.2f;
+                var patrol = garden + Vector2.FromAngle(dice.NextSingle() * Mathf.Tau) * 2.54f;
+                if (intent != Intent.Rest && MeadowTrail.Clear(position, patrol, elevation)) goal = patrol;
+            }
+        }
+        return intent == Intent.Withdraw ? 1.42f : .91f;
+    }
+
     private void Pose(Skeleton3D rig, Camera3D? camera, float dt)
     {
         clock += dt;
@@ -160,7 +251,7 @@ internal partial class MeadowFauna : Node3D
         if (Mathf.Abs(lastWet - saturation) > .018f || saturation == 0 && lastWet != 0)
         {
             lastWet = saturation;
-            DogCoat.Wet(fur, .015f, saturation);
+            DogCoat.Wet(fur, FurLength, saturation);
             head.Wet(saturation);
         }
         var sheltered = weather.Severe || weather.Dusk > .84f || weather.Sky.Temperature < -8;
@@ -169,15 +260,28 @@ internal partial class MeadowFauna : Node3D
         var drinking = stopped && intent == Intent.Drink && Mathf.Cos(yaw + Mathf.Pi / 2) > .96f;
         thirst = Mathf.Clamp(thirst + dt * (drinking ? -.45f : weather.Thirst * (.015f + .009f * speed)), 0, 1.1f);
         fatigue = Mathf.Clamp(fatigue + dt * (resting && stopped ? -.18f : speed * (.026f + .03f * weather.Heat)), 0, 1);
-        if (stopped && !drinking && resting && !sheltered) pause = Mathf.Min(pause, 5.5f);
-        if (stopped && (!sheltered || !resting)) pause -= dt;
-        if (pause <= 0 || sheltered && !resting) FindGoal(sheltered);
-        var greeting = 1 - Mathf.SmoothStep(.68f, 1.39f, clock - noticedAt);
-        var pace = (intent == Intent.Escort || sheltered ? 1.24f : .78f) * (1 - .75f * greeting) * weather.Traction;
+        var greeting = wolf ? 0 : 1 - Mathf.SmoothStep(.68f, 1.39f, clock - noticedAt);
+        float pace;
+        if (wolf)
+        {
+            pace = Hunt(dt, stopped) * weather.Traction;
+            if (intent is not (Intent.Stalk or Intent.Pursue)) fatigue = Mathf.Max(0, fatigue - .059f * dt);
+        }
+        else
+        {
+            if (stopped && !drinking && resting && !sheltered) pause = Mathf.Min(pause, 5.5f);
+            if (stopped && (!sheltered || !resting)) pause -= dt;
+            if (pause <= 0 || sheltered && !resting) FindGoal(sheltered);
+            pace = (intent == Intent.Escort || sheltered ? 1.24f : .78f) * (1 - .75f * greeting) * weather.Traction;
+        }
         var lastYaw = yaw;
-        var step = MeadowTrail.Approach(ref position, goal, ref yaw, ref speed, pace, dt, 2.27f, intent == Intent.Drink);
+        var waypoint = wolf && prey != null
+            ? prey.Passage(position, goal) : goal;
+        var step = MeadowTrail.Approach(ref position, waypoint, ref yaw, ref speed, pace, dt, 2.27f, intent == Intent.Drink);
+        if (wolf) prey?.Observe(position, predators > .025f && intent is not (Intent.Stalk or Intent.Pursue));
         var pivot = .22f * Mathf.Abs(Mathf.AngleDifference(lastYaw, yaw));
-        phase = (phase + (step + pivot) / Stride) % 1;
+        gait = wolf ? Mathf.SmoothStep(1.19f, 2.82f, speed) : 0;
+        phase = (phase + (step + pivot) / (Stride * Size * (1 + .74f * gait))) % 1;
         var walk = Mathf.SmoothStep(.015f, .64f, Mathf.Max(speed, pivot / Mathf.Max(.001f, dt)));
         rest = Mathf.MoveToward(rest, resting && stopped ? 1 : 0, dt * .94f);
         lapping = Mathf.MoveToward(lapping, drinking ? 1 : 0, dt * 1.7f);
@@ -185,12 +289,12 @@ internal partial class MeadowFauna : Node3D
         noseDown = Mathf.MoveToward(noseDown, tracing * (1 - greeting), dt * 1.62f);
         var sniff = noseDown;
         var alert = (1 - walk) * (1 - sniff) * (1 - rest);
-        rig.Transform = new Transform3D(new Basis(Vector3.Up, yaw),
+        rig.Transform = new Transform3D(new Basis(Vector3.Up, yaw).Scaled(Vector3.One * Size),
             new Vector3(position.X, elevation(position.X, position.Y) + .055f * weather.Pack, position.Y));
 
         var stride = Mathf.Tau * phase;
         var sway = walk * Mathf.Sin(stride) + .36f * alert * Mathf.Cos(.87f * clock);
-        var rise = .011f * walk * Mathf.Sin(2 * stride);
+        var rise = (.011f + .022f * gait) * walk * Mathf.Sin(2 * stride);
         var breath = (.004f + .002f * fatigue) * Mathf.Sin(clock * 3.08f + fatigue * 1.8f);
         var fore = Ground(rig, new Vector3(0, 0, .264f)) - .048f * rest;
         fore -= lapping * Mathf.Clamp(fore + rig.Position.Y - .05f, .036f, .17f);
@@ -203,7 +307,7 @@ internal partial class MeadowFauna : Node3D
         rig.SetBonePose(0, hips);
         rig.SetBonePose(1, ribs);
         rig.SetBonePose(2, chest);
-        Look(rig, chest, camera, sniff, alert, rise, dt);
+        Look(rig, chest, wolf ? null : camera, sniff, alert, rise, dt);
         for (var i = 0; i < 4; i++)
         {
             var wave = Mathf.Sin(5.4f * clock + 1.7f * Mathf.Sin(clock * .47f) - .29f * i);
@@ -211,6 +315,12 @@ internal partial class MeadowFauna : Node3D
             var wag = wave * (.18f + .058f * i) * (.36f + .66f * alert + .63f * greeting) * (1 - .75f * rest);
             var rotation = Basis.FromEuler(new Vector3(-.22f * walk - .46f * sniff - .66f * rest + .042f * wave,
                 .5f * wag, wag - .12f));
+            if (wolf)
+            {
+                var trail = .144f * Mathf.Sin(2.36f * clock - .38f * i) + .097f * sway;
+                rotation = Basis.FromEuler(new Vector3(.082f * walk + .358f * gait - .23f * rest,
+                    .28f * trail, trail * (.73f + .19f * i)));
+            }
             rig.SetBonePose(Tail + i, Pivot(TailRoot, hips * TailRoot, rotation));
             Leg(rig, i, i < 2 ? chest : hips, walk);
         }
@@ -219,7 +329,7 @@ internal partial class MeadowFauna : Node3D
     private float Ground(Skeleton3D rig, Vector3 local)
     {
         var p = rig.Transform * local;
-        return elevation(p.X, p.Z) + .055f * weather.Pack - rig.Position.Y;
+        return (elevation(p.X, p.Z) + .055f * weather.Pack - rig.Position.Y) / Size;
     }
 
     private void Look(Skeleton3D rig, Transform3D chest, Camera3D? camera, float sniff, float alert, float nod, float dt)
@@ -251,6 +361,12 @@ internal partial class MeadowFauna : Node3D
             var elevationAngle = Mathf.Atan2(eye.Y, new Vector2(eye.X, eye.Z).Length());
             targetPitch = Mathf.Lerp(targetPitch, -Mathf.Clamp(elevationAngle, -.24f, .27f), attention);
         }
+        if (wolf && prey?.Closest(position) is { } quarry && intent is Intent.Stalk or Intent.Pursue or Intent.Watch)
+        {
+            var bearing = Mathf.AngleDifference(yaw, Mathf.Atan2(quarry.X - position.X, quarry.Y - position.Y));
+            targetYaw = Mathf.Clamp(bearing, -.91f, .91f);
+            targetPitch = .054f + .035f * Mathf.Sin(3.1f * clock);
+        }
         var damping = 1 - Mathf.Exp(-5.6f * dt);
         headYaw = Mathf.Lerp(headYaw, targetYaw, damping);
         headPitch = Mathf.Lerp(headPitch, targetPitch, damping);
@@ -262,12 +378,15 @@ internal partial class MeadowFauna : Node3D
             + .009f * Mathf.Sin(16 * clock);
         var reach = Poll - Withers;
         var down = Mathf.Atan2(reach.Y, reach.Z) - Mathf.Asin(Mathf.Clamp((height - anchor.Y) / reach.Length(), -.9f, .9f));
-        var neck = Pivot(Withers, anchor, Basis.FromEuler(new Vector3(sniff * down + nod, .41f * look, 0)));
+        var low = wolf ? (intent == Intent.Stalk ? .64f : .28f + .22f * gait) * (1 - sniff) : 0;
+        var neck = Pivot(Withers, anchor, Basis.FromEuler(new Vector3(sniff * down + nod + low, .41f * look, 0)));
         var turn = Basis.FromEuler(new Vector3(tilt, look, alert * .103f * Mathf.Sin(1.75f * clock)));
         rig.SetBonePose(3, neck);
         rig.SetBonePose(4, Pivot(Poll, neck * Poll, turn));
-        head.Transform = new Transform3D(turn.Scaled(Vector3.One * HeadSize), neck * Poll);
+        var scale = wolf ? new Vector3(1.09f, 1.054f, 1.271f) : Vector3.One * HeadSize;
+        head.Transform = new Transform3D(turn.ScaledLocal(scale), neck * Poll);
         var pant = Mathf.Clamp(.86f * weather.Heat + .65f * fatigue, 0, 1) * (1 - sniff);
+        if (wolf && intent == Intent.Stalk) pant = 0;
         head.Animate(clock, sniff, alert, pant, lapping, rest, rain);
     }
 
@@ -281,13 +400,13 @@ internal partial class MeadowFauna : Node3D
         var joint = new Vector3(x, .335f, front ? .182f : -.14f);
         var ankle = new Vector3(x, front ? .111f : .172f, front ? .224f : -.329f);
         var paw = new Vector3(x, .044f, front ? .26f : -.301f);
-        var cycle = (phase + (index % 2) * .5f + (front ? 0 : .23f)) % 1;
-        var swing = Mathf.Clamp((cycle - .62f) / .38f, 0, 1);
+        var cycle = (phase + (index % 2) * .5f + (front ? 0 : .23f + .27f * gait)) % 1;
+        var swing = Mathf.Clamp((cycle - .62f + .164f * gait) / (.38f + .164f * gait), 0, 1);
         var lift = Mathf.Sin(Mathf.Pi * swing) * walk;
         var planted = Footfall(rig, index, paw, cycle, swing, walk);
         var support = FootSupport.Sample(elevation, rig.Transform, planted, .033f, .065f, .044f, weather.Pack);
         shadows.Place(index, support, .167f, .211f, lift, weather);
-        planted.Y = paw.Y + support.Height - .007f + lift * (.067f + .036f * weather.Pack);
+        planted.Y = paw.Y + support.Height - .007f + lift * (.067f + .036f * weather.Pack + .054f * gait);
         var reach = planted.Z - paw.Z;
         var wrist = planted + ankle - paw;
         wrist.Z -= .033f * lift + .057f * reach;
@@ -326,15 +445,15 @@ internal partial class MeadowFauna : Node3D
         if (swing == 0) takeoffs[index] = contacts[index];
         else if (walk > 0)
         {
-            var ahead = Mathf.Min((1.31f - cycle) * Stride * walk * Mathf.SmoothStep(0, .45f, speed),
+            var ahead = Mathf.Min((1.31f - .082f * gait - cycle) * Stride * walk * Size * (1 + .74f * gait) * Mathf.SmoothStep(0, .45f, speed),
                 goal.DistanceTo(position));
             var landing = rig.Transform * paw + Vector3.Back.Rotated(Vector3.Up, yaw) * ahead;
             contacts[index] = takeoffs[index].Lerp(landing, Mathf.SmoothStep(0, 1, swing));
         }
-        var local = rig.Transform.Inverse() * contacts[index];
+        var local = rig.Transform.AffineInverse() * contacts[index];
         // Bound the first partial stride after stopping to investigate a scent.
         local.X = Mathf.Clamp(local.X, paw.X - .058f, paw.X + .058f);
-        local.Z = Mathf.Clamp(local.Z, paw.Z - .222f, paw.Z + .222f);
+        local.Z = Mathf.Clamp(local.Z, paw.Z - .222f - .084f * gait, paw.Z + .222f + .084f * gait);
         return local;
     }
 
@@ -355,10 +474,12 @@ internal partial class MeadowFauna : Node3D
         public Vector4 Shape => new(Y, Z, Width, Depth);
     }
 
-    private sealed class CoatMesh
+    private sealed class CoatMesh(bool wolf)
     {
-        private static readonly Color Back = new("bd793f"), Side = new("d59a59"), Bib = new("f5deb8"),
-            Nape = new("ca8846"), Feather = new("ebbb7d"), Pad = new("4a3226"), Claw = new("856650");
+        private readonly Color Back = new(wolf ? "464748" : "bd793f"), Side = new(wolf ? "a49a88" : "d59a59"),
+            Bib = new(wolf ? "e6ded0" : "f5deb8"), Nape = new(wolf ? "686866" : "ca8846"),
+            Feather = new(wolf ? "bfb39d" : "ebbb7d"), Pad = new(wolf ? "302d2c" : "4a3226"),
+            Claw = new(wolf ? "5c554d" : "856650");
         private readonly SurfaceTool mesh = new();
         private readonly int[] bones = new int[4];
         private readonly float[] weights = new float[4];
@@ -375,6 +496,13 @@ internal partial class MeadowFauna : Node3D
                 var bib = Mathf.SmoothStep(.21f, .38f, p.Z) * (1 - Mathf.SmoothStep(-.25f, .65f, s));
                 var dorsal = Mathf.SmoothStep(.73f, .98f, s) * (1 - Mathf.SmoothStep(.17f, .42f, p.Z));
                 var flank = Side.Lerp(Back, saddle).Darkened(.17f * dorsal);
+                if (wolf)
+                {
+                    var axis = .21f * Mathf.Sin(9 * p.Z + 1.5f * s) + .078f * Mathf.Sin(42 * p.Z + 14 * s);
+                    var mantle = Mathf.SmoothStep(-.09f, .86f, s + axis);
+                    var guard = .16f * Mathf.Sin(83 * p.Z + 12 * s) + .13f * Mathf.Cos(134 * p.Y + 64 * p.Z);
+                    flank = Side.Lerp(Back, Mathf.Clamp(mantle + .24f * guard, 0, 1));
+                }
                 var ruff = .06f * Mathf.Sin(31 * p.Z + 3 * s) + .027f * Mathf.Sin(51 * p.Z);
                 return flank.Lerp(Bib, Mathf.Max(bib, Mathf.SmoothStep(.56f, .91f, -s + ruff)));
             },
@@ -393,8 +521,18 @@ internal partial class MeadowFauna : Node3D
                 new(678, 409, 129, 127, 3.53f), new(706, 439, 118, 110, 3.9f),
                 new(724, 474, 103, 89, 4), new(726, 501, 61, 57, 4));
 
-            // The pale fringe follows the outside of the curl, continuing from the back of the thigh.
-            Loft(28, Tail, 0, 0, Vector3.Zero,
+            if (wolf)
+            {
+                // A long, low brush follows the hock. Black guard hairs accumulate
+                // along its upper ridge and darken the final third of the tip.
+                Loft(28, Tail, 0, 0, Vector3.Zero,
+                    (p, s) => Feather.Lerp(Back, Mathf.SmoothStep(-.62f, .87f, s))
+                        .Lerp(new("353435"), 1 - Mathf.SmoothStep(.106f, .246f, p.Y)),
+                    new(562,-290,33,36,0), new(531,-390,54,57,.21f), new(472,-476,65,68,.58f),
+                    new(390,-549,73,78,.89f), new(300,-607,78,83,1.36f), new(226,-651,65,72,1.75f),
+                    new(171,-696,51,55,2.13f), new(135,-741,30,28,2.54f), new(124,-779,1,1,3));
+            }
+            else Loft(28, Tail, 0, 0, Vector3.Zero,
                 (p, s) => Back.Lerp(Feather, Mathf.SmoothStep(-.63f, .66f, s))
                     .Lerp(Bib, Mathf.Max(Mathf.SmoothStep(.06f, .79f, s), Mathf.SmoothStep(.427f, .62f, p.Y + p.Z))),
                 new(536, -269, 33, 31, 0), new(567, -340, 40, 40, .07f), new(603, -398, 44, 49, .38f),
@@ -413,7 +551,7 @@ internal partial class MeadowFauna : Node3D
             var bone = Limbs + index * 4;
             var front = index < 2;
             var anchor = front ? 2 : 0;
-            static Color LegColor(Vector3 p, float s)
+            Color LegColor(Vector3 p, float s)
             {
                 var baseColor = Side.Lerp(Nape, Mathf.SmoothStep(.28f, .56f, p.Y));
                 var fringe = Mathf.SmoothStep(.14f, .9f, -s) * (1 - Mathf.SmoothStep(.18f, .45f, p.Y));
@@ -481,11 +619,19 @@ internal partial class MeadowFauna : Node3D
                 influence[row] = Mathf.Lerp(a.Weight, b.Weight, t);
                 var offset = first < Limbs ? x : x * (1 - .22f * Mathf.SmoothStep(315, 495, s.X));
                 // The curled tail rests to one side of the spine rather than forming a flat ring.
-                if (first == Tail) offset += 83 * Mathf.SmoothStep(.35f, 2.8f, influence[row]);
+                if (!wolf && first == Tail) offset += 83 * Mathf.SmoothStep(.35f, 2.8f, influence[row]);
                 for (var j = 0; j < sides; j++)
                 {
                     var angle = Mathf.Tau * j / sides;
                     var position = new Vector3(offset + s.Z * Mathf.Cos(angle), s.X, s.Y) + vertical * (s.W * Mathf.Sin(angle));
+                    if (wolf && first == 0 && axis != Vector3.Up)
+                    {
+                        // Thicker hackles taper into the lower jaw.
+                        var mane = Mathf.SmoothStep(340, 538, s.X) * (1 - Mathf.SmoothStep(603, 740, s.X));
+                        var tuft = .76f + .12f * Mathf.Sin(11 * angle + row) + .12f * Mathf.Sin(4 * angle + row * .5f);
+                        position += (Vector3.Right * Mathf.Cos(angle) + vertical * Mathf.Sin(angle))
+                            * (27 * mane * tuft);
+                    }
                     if (first == Tail)
                     {
                         var tuft = .003f * Mathf.Sin(13 * angle + row * .62f) + .002f * Mathf.Cos(7 * angle - row * .39f);
@@ -514,6 +660,10 @@ internal partial class MeadowFauna : Node3D
                     // The coat shader uses vertex alpha to shorten the hair near the toes.
                     if (first >= Limbs) tint.A = .13f + .87f * Mathf.SmoothStep(.047f, .197f, points[k].Y);
                     mesh.SetColor(tint);
+                    // Sample the coat in the bind pose so the fine underfur stays
+                    // anchored to the haunch as the legs extend through a stride.
+                    mesh.SetUV(new Vector2(points[k].X, points[k].Y));
+                    mesh.SetUV2(new Vector2(points[k].Z, 0));
                     mesh.SetBones(bones);
                     mesh.SetWeights(weights);
                     mesh.AddVertex(points[k]);

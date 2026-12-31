@@ -17,6 +17,8 @@ internal sealed class Landscape
     public float Dryness { get; }
     public float Snowline { get; }
     public ShaderMaterial Material { get; }
+    public LakeBed Bed { get; private set; } = null!;
+    public float WaterLevel { get; internal set; }
     public int Seed => seed;
     public static float PathX(float z) => 6.6f - .37f * z + 1.7f * Mathf.Sin(z * .23f);
     public static float RoadDistance(float x, float z) => Mathf.Abs(x - PathX(z));
@@ -113,7 +115,12 @@ internal sealed class Landscape
         if (Habitat == Biome.Savanna) lake *= .18f;
         var field = bench + bluffs - lake * (7 + bluffs * .9f) + noise.GetNoise2D(x * 3, z * 3) *
             (Habitat == Biome.Desert ? .045f : .29f + hills * .48f);
-        return Mathf.Lerp(field, 3.25f + .049f * (TownZ - z) + .021f * x + .34f * raw, plateau);
+        var height = Mathf.Lerp(field, 3.25f + .049f * (TownZ - z) + .021f * x + .34f * raw, plateau);
+        if (Habitat != Biome.Savanna) return height;
+        // A gently shelving seasonal waterhole, with a walkable margin for drinking animals.
+        var pool = new Vector2(x + 9.4f, z - 3.4f).Length();
+        if (pool <= 4.2f) return .4f * (pool * pool / (4.2f * 4.2f) - 1);
+        return Mathf.Lerp((pool - 4.2f) * .19f, height, Mathf.SmoothStep(7.3f, 14.5f, pool));
     }
 
     public ArrayMesh Terrain()
@@ -155,6 +162,7 @@ internal sealed class Landscape
                 tangent[k * 4 + 2] = east.Z;
                 tangent[k * 4 + 3] = -1;
             }
+        Bed = new LakeBed(v, side);
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = v;

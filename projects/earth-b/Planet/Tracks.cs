@@ -12,6 +12,7 @@ internal sealed class Tracks
     private readonly ShaderMaterial material = Landscape.Shader("tracks");
     private readonly MultiMeshInstance3D path;
     private readonly Vector2 size;
+    private readonly bool elephant;
     private int next;
     private float lastTime = -1, latest, erosion;
 
@@ -19,8 +20,9 @@ internal sealed class Tracks
     {
         contact = new Vector3[feet];
         Array.Fill(contact, Vector3.Inf);
-        var type = owner switch { WildDeer => 0, MeadowFauna => 1, _ => 2 };
-        size = type switch { 0 => new(.124f, .161f), 1 => new(.153f, .165f), _ => new(.148f, .293f) };
+        var type = owner switch { WildDeer => 0, MeadowFauna => 1, ElephantHerd => 3, _ => 2 };
+        elephant = type == 3;
+        size = type switch { 0 => new(.124f, .161f), 1 => new(.153f, .165f), 3 => new(.53f, .62f), _ => new(.148f, .293f) };
         material.SetShaderParameter("kind", type);
         marks = new MultiMesh
         {
@@ -53,14 +55,15 @@ internal sealed class Tracks
                 material.SetShaderParameter("pack", conditions.Pack);
             }
         }
-        if (lift > .13f || foot.Center.DistanceSquaredTo(contact[slot]) < size.Y * size.Y * .45f) return;
+        var scale = elephant && slot >= 4 ? .535f : 1f;
+        if (lift > .13f || foot.Center.DistanceSquaredTo(contact[slot]) < size.Y * size.Y * scale * scale * .45f) return;
         contact[slot] = foot.Center;
         var snow = Mathf.SmoothStep(.055f, .35f, conditions.Pack);
         var mud = Mathf.SmoothStep(.6f, .92f, conditions.Soil) * .46f + conditions.Rain * .29f;
         var depth = Math.Max(snow, mud);
         if (depth < .12f || foot.Center.Y < .045f || foot.Tangent.Y.Normalized().Y < .76f) return;
         latest = erosion;
-        marks.SetInstanceTransform(next, new Transform3D(foot.Tangent, foot.Center + foot.Tangent.Y * .005f));
+        marks.SetInstanceTransform(next, new Transform3D(foot.Tangent.Scaled(Vector3.One * scale), foot.Center + foot.Tangent.Y * (elephant ? .014f : .005f)));
         marks.SetInstanceCustomData(next, new Color(erosion, conditions.Pack, depth, snow));
         marks.VisibleInstanceCount = Math.Max(marks.VisibleInstanceCount, next + 1);
         next = (next + 1) % Capacity;

@@ -16,7 +16,7 @@ internal partial class WildDeer : Node3D
 
     private enum Kind { Doe, Fawn, Buck }
 
-    private enum Activity { Browse, Watch, Follow, Drink, Shelter }
+    private enum Activity { Browse, Watch, Follow, Drink, Shelter, Escape, Return, Leave }
 
     private sealed class Deer(Kind kind, Vector2 start, float scale, float delay, float variation)
     {
@@ -28,6 +28,9 @@ internal partial class WildDeer : Node3D
         internal float Phase, Grazing, Attention, Speed, Pause = 1.7f + variation * 3, Thirst = .36f + variation * .32f;
         internal float Yaw = kind == Kind.Fawn ? -1.08f : 1.13f, Look = kind == Kind.Fawn ? .38f : -.54f;
         internal bool Near, SeekingCover;
+        internal bool Present = true, Wanted = true;
+        internal float Sprint, Alarm;
+        internal Vector2 Danger;
         internal Activity Task = kind == Kind.Doe ? Activity.Watch : Activity.Browse;
     }
 
@@ -35,6 +38,7 @@ internal partial class WildDeer : Node3D
     private Func<float, float, float> ground = null!;
     private float clock, rain, accumulated;
 
+    internal float Feeding => family.Count == 0 ? 0 : family[0].Grazing;
     internal Vector3? FocusPosition => family.Count == 0 ? null : family[0].Rig.GlobalPosition;
     private HabitatConditions conditions;
     private Vector2? bank;
@@ -42,6 +46,137 @@ internal partial class WildDeer : Node3D
     private ShaderMaterial coat = null!, fringe = null!;
     private float wetness;
     private FootContacts shadows = null!;
+    private bool counted;
+    private float lastAlarm = -10;
+    private Vector2? wolfPosition;
+
+    // Passing on a tangent lets a retreating hunter and a returning family cross
+    // without walking through each other. Both parties obey the same separation.
+    private static Vector2 Pass(Vector2 from, Vector2 goal, Vector2 obstacle, float radius)
+    {
+        var offset = obstacle - from;
+        var distance = offset.Length();
+        if (distance < .001f || distance > radius + 1.24f) return goal;
+        var toward = offset / distance;
+        var stride = goal - from;
+        var ahead = stride.Dot(toward);
+        if (ahead <= 0 || ahead < distance - radius && distance > radius) return goal;
+        var tangent = toward.Orthogonal();
+        var along = stride.Dot(tangent);
+        var side = along < 0 ? -1 : 1;
+        if (Mathf.Abs(along) * distance > radius * stride.Length()) return goal;
+        return from + toward * Mathf.Clamp(distance - radius - .08f, -.57f, .83f) + tangent * (.87f * side);
+    }
+
+    internal Vector2 Passage(Vector2 from, Vector2 goal)
+    {
+        foreach (var animal in family)
+            if (animal.Present) goal = Pass(from, goal, animal.Position, 1.41f);
+        return goal;
+    }
+
+    internal void Observe(Vector2 hunter, bool crossing)
+    {
+        wolfPosition = hunter;
+        if (crossing && Closest(hunter) is { } nearest && nearest.DistanceSquaredTo(hunter) < 7.3f)
+            Threat(hunter, false);
+    }
+
+    internal Vector2? Closest(Vector2 position)
+    {
+        Vector2? point = null;
+        var best = float.PositiveInfinity;
+        foreach (var animal in family)
+        {
+            if (!animal.Present || !animal.Wanted || animal.Task == Activity.Return) continue;
+            var d = position.DistanceSquaredTo(animal.Position);
+            if (d >= best) continue;
+            best = d;
+            point = animal.Position;
+        }
+        return point;
+    }
+
+    // Hysteresis prevents seasonal fluctuations at a threshold from repeatedly
+    // removing and re-creating a deer. Existing hoofprints fade on their own.
+    internal void Grazers(float abundance)
+    {
+        foreach (var animal in family)
+        {
+            if (animal.Type == Kind.Doe) continue;
+            var threshold = animal.Type == Kind.Fawn ? 19 : 38;
+            var margin = !counted ? 0 : animal.Wanted ? -4 : 4;
+            var wanted = abundance >= threshold + margin;
+            if (wanted == animal.Wanted) continue;
+            animal.Wanted = wanted;
+            if (!counted && !wanted)
+            {
+                HideDeer(animal);
+                continue;
+            }
+            // Enter and leave at the same woodland fringe, never on top of the doe.
+            var edge = animal.Type == Kind.Buck ? new Vector2(9.68f, -8.77f) : new Vector2(11.2f, -5.27f);
+            if (wanted && !animal.Present)
+            {
+                animal.Present = animal.Rig.Visible = true;
+                animal.Position = edge;
+                animal.Yaw = -1.04f;
+                animal.Speed = animal.Sprint = animal.Grazing = 0;
+                Array.Fill(animal.Planted, Vector3.Inf);
+            }
+            animal.Task = wanted ? Activity.Return : Activity.Leave;
+            animal.Goal = wanted ? new Vector2(2.8f, 4.27f) : edge;
+            animal.Pause = .63f;
+        }
+        counted = true;
+    }
+
+    private void HideDeer(Deer animal)
+    {
+        animal.Present = animal.Rig.Visible = false;
+        var hidden = new FootSupport(0, 0, 0, Vector3.Down * 8, Basis.Identity);
+        for (var i = 0; i < 4; i++)
+            shadows.Place((int)animal.Type * 4 + i, hidden, .122f, .193f, 1, conditions);
+    }
+
+    internal void Threat(Vector2 hunter, bool pursuing)
+    {
+        if (Closest(hunter) is not { } nearest) return;
+        var distance = hunter.DistanceTo(nearest);
+        if (distance > 7.65f) return;
+        var escape = distance < (pursuing ? 4.86f : 3.12f) + .55f * conditions.Sky.Fog;
+        var regroup = clock - lastAlarm > 2.42f;
+        var direction = hunter.DirectionTo(family[0].Position);
+        if (direction.LengthSquared() < .5f) direction = Vector2.Up;
+        foreach (var animal in family)
+        {
+            if (!animal.Present || !animal.Wanted || animal.Task == Activity.Return) continue;
+            animal.Alarm = 2.4f;
+            animal.Danger = hunter;
+            animal.Attention = Mathf.Max(animal.Attention, 1.17f);
+            if (!escape || !regroup) continue;
+            // Bunch on the mother's line while maintaining different escape lanes.
+            var offset = animal.Type switch { Kind.Fawn => .23f, Kind.Buck => -.31f, _ => 0 };
+            var best = float.NegativeInfinity;
+            var spot = animal.Position;
+            for (var j = 0; j < 11; j++)
+            {
+                var angle = offset + (j % 2 == 0 ? 1 : -1) * ((j + 1) / 2) * .48f;
+                var away = direction.Rotated(angle);
+                var candidate = animal.Position + away * (5.72f + .48f * animal.Variation);
+                var home = new Vector2(0, 4.5f);
+                var score = 3 * away.Dot(direction) - .095f * candidate.DistanceSquaredTo(home);
+                if (score <= best || candidate.DistanceSquaredTo(hunter) < 22 ||
+                    !MeadowTrail.Clear(animal.Position, candidate, ground)) continue;
+                spot = candidate;
+                best = score;
+            }
+            animal.Goal = spot;
+            animal.Task = Activity.Escape;
+            animal.Pause = 1.55f;
+        }
+        if (escape && regroup) lastAlarm = clock;
+    }
 
     internal void Weather(HabitatConditions weather)
     {
@@ -53,6 +188,9 @@ internal partial class WildDeer : Node3D
     {
         foreach (var node in GetChildren()) node.QueueFree();
         family.Clear();
+        counted = false;
+        wolfPosition = null;
+        lastAlarm = -10;
         ground = height;
         clock = accumulated = 0;
         dice = new Random(seed);
@@ -102,7 +240,12 @@ internal partial class WildDeer : Node3D
             coat.SetShaderParameter("wet", damp);
             fringe.SetShaderParameter("wet", damp);
         }
-        foreach (var animal in family) Pose(animal, camera, dt);
+        foreach (var animal in family)
+        {
+            if (!animal.Present) continue;
+            if (!animal.Wanted && animal.Position.DistanceSquaredTo(animal.Goal) < .014f) HideDeer(animal);
+            else Pose(animal, camera, dt);
+        }
     }
 
     private float Floor(Deer animal, Vector3 point)
@@ -125,7 +268,7 @@ internal partial class WildDeer : Node3D
         if (shelter)
         {
             var windward = conditions.Wind.Normalized();
-            center = new Vector2(-5.65f, 4.35f) + windward * .48f;
+            center = new Vector2(-5.19f, 4.14f) + windward * .48f;
             if (animal != mother) center += young ? new Vector2(.81f, .56f) : new Vector2(.32f, -1.31f);
             task = Activity.Shelter;
         }
@@ -163,7 +306,7 @@ internal partial class WildDeer : Node3D
             if (task != Activity.Drink && candidate.DistanceSquaredTo(animal.Position) < .14f && !shelter) continue;
             var occupied = false;
             foreach (var other in family)
-                if (other != animal && candidate.DistanceSquaredTo(other.Goal) < .8f) occupied = true;
+                if (other != animal && other.Present && candidate.DistanceSquaredTo(other.Goal) < .8f) occupied = true;
             if (occupied || !MeadowTrail.Clear(animal.Position, candidate, ground))
             {
                 if (shelter) return;
@@ -192,12 +335,17 @@ internal partial class WildDeer : Node3D
             animal.Thirst = Mathf.Max(0, animal.Thirst - .45f * dt);
         else animal.Thirst = Mathf.Min(1.2f, animal.Thirst + dt * conditions.Thirst * .022f);
         if (arrived && animal.Attention <= 0) animal.Pause -= dt;
-        if (shelter != animal.SeekingCover || animal.Pause <= 0 && animal.Task != Activity.Shelter ||
+        var traveling = animal.Task is Activity.Leave or Activity.Return or Activity.Escape;
+        if (traveling ? animal.Wanted && arrived && animal.Pause <= 0 :
+            shelter != animal.SeekingCover || animal.Pause <= 0 && animal.Task != Activity.Shelter ||
             !shelter && lagging && animal.Task != Activity.Follow && animal.Task != Activity.Watch)
             ChooseGround(animal, shelter);
 
         var pace = (lagging ? 1.11f : shelter ? .84f : .53f + .085f * animal.Variation) * conditions.Traction;
-        if (animal.Attention > 1.82f) pace *= .24f;
+        var fleeing = animal.Task == Activity.Escape;
+        if (fleeing) pace = (young ? 3.04f : 3.37f) * conditions.Traction;
+        else if (animal.Task is Activity.Leave or Activity.Return) pace = 1.57f * conditions.Traction;
+        else if (animal.Attention > 1.82f) pace *= .24f;
         // Yield when the grazing route intersects another animal. Offset the approach, never
         // the final drinking point, so the muzzle still reaches the measured shore.
         var waypoint = animal.Goal;
@@ -208,7 +356,7 @@ internal partial class WildDeer : Node3D
             var lateral = direction.Orthogonal();
             foreach (var other in family)
             {
-                if (other == animal) continue;
+                if (other == animal || !other.Present) continue;
                 var separation = animal.Position - other.Position;
                 var ahead = -separation.Dot(direction);
                 if (ahead is <= 0 or > 1.45f || Mathf.Abs(lateral.Dot(separation)) > .72f) continue;
@@ -217,11 +365,14 @@ internal partial class WildDeer : Node3D
                 if (MeadowTrail.Clear(animal.Position, bypass, ground)) waypoint = bypass;
             }
         }
+        if (wolfPosition is { } hunter) waypoint = Pass(animal.Position, waypoint, hunter, 1.38f);
         var lastYaw = animal.Yaw;
         var step = MeadowTrail.Approach(ref animal.Position, waypoint, ref animal.Yaw, ref animal.Speed,
-            pace, dt, 2.04f, animal.Task == Activity.Drink);
+            pace, dt, fleeing ? 5.45f : 2.04f, animal.Task == Activity.Drink);
         var pivot = .24f * Mathf.Abs(Mathf.AngleDifference(lastYaw, animal.Yaw)) * animal.Size;
-        animal.Phase = (animal.Phase + (step + pivot) / (Stride * animal.Size)) % 1;
+        animal.Sprint = Mathf.SmoothStep(.8f, 2.85f, animal.Speed);
+        var stride = Stride * animal.Size * (1 + 1.11f * animal.Sprint + (young ? .26f : 0) * animal.Sprint);
+        animal.Phase = (animal.Phase + (step + pivot) / stride) % 1;
         return Mathf.SmoothStep(.01f, .43f, Mathf.Max(animal.Speed, pivot / Mathf.Max(.001f, dt)));
     }
 
@@ -251,19 +402,26 @@ internal partial class WildDeer : Node3D
             else if (distance > 5.4f) animal.Near = false;
             bearing = Mathf.Atan2(eye.X, eye.Z);
         }
+        animal.Alarm = Mathf.Max(0, animal.Alarm - dt);
+        if (animal.Alarm > 0)
+        {
+            var danger = animal.Danger - animal.Position;
+            bearing = Mathf.AngleDifference(animal.Yaw, Mathf.Atan2(danger.X, danger.Y));
+        }
         animal.Attention = Mathf.Max(0, animal.Attention - dt);
         var alert = Mathf.SmoothStep(0, .73f, animal.Attention);
         var eating = graze * (1 - alert);
         animal.Grazing = dt == 0 ? eating : Mathf.MoveToward(animal.Grazing, eating, dt * (1.39f + .45f * alert));
         var pulse = animal.Phase * Mathf.Tau;
         var sway = .012f * walk * Mathf.Sin(pulse);
-        var bob = .013f * walk * Mathf.Sin(2 * pulse);
+        var bob = (.013f + .021f * animal.Sprint) * walk * Mathf.Sin(2 * pulse);
+        var bound = .084f * animal.Sprint * Mathf.Max(0, Mathf.Sin(pulse - .76f));
         var fore = Floor(animal, new Vector3(0, 0, .285f));
         var rear = Floor(animal, new Vector3(0, 0, -.322f));
-        var hips = new Transform3D(Basis.Identity, new Vector3(-sway, rear - bob, 0));
+        var hips = new Transform3D(Basis.Identity, new Vector3(-sway, rear - bob + bound, 0));
         var kneel = drinking ? Mathf.Clamp(fore + rig.Position.Y / animal.Size - .1f, 0, .19f) : 0;
         var chest = new Transform3D(Basis.Identity, new Vector3(sway,
-            fore + bob - (.045f + kneel) * animal.Grazing + .003f * Mathf.Sin(3.02f * t), .025f * animal.Grazing));
+            fore + bob + bound - (.045f + kneel) * animal.Grazing + .003f * Mathf.Sin(3.02f * t), .025f * animal.Grazing));
         var spine = new Basis(Vector3.Right, -Mathf.Atan2(chest.Origin.Y - hips.Origin.Y, .607f));
         rig.SetBonePose(0, hips);
         rig.SetBonePose(1, Around(new Vector3(0, .71f, 0),
@@ -271,7 +429,7 @@ internal partial class WildDeer : Node3D
         rig.SetBonePose(2, chest);
         var flick = Mathf.Pow(Mathf.Max(0, Mathf.Cos(t * 1.91f)), 14);
         rig.SetBonePose(Tail, Around(TailBase, hips * TailBase,
-            Basis.FromEuler(new Vector3(.69f * flick, .53f * flick * Mathf.Sin(17 * t), 0))));
+            Basis.FromEuler(new Vector3(.69f * flick + .78f * animal.Sprint, .53f * flick * Mathf.Sin(17 * t), 0))));
         HeadPose(animal, chest, bearing, alert, t, dt);
         for (var leg = 0; leg < 4; leg++) LegPose(animal, leg, leg < 2 ? chest : hips, walk);
     }
@@ -340,10 +498,11 @@ internal partial class WildDeer : Node3D
         var joint = new Vector3(x, front ? .498f : .467f, front ? .204f : -.202f);
         var ankle = new Vector3(x, front ? .257f : .292f, front ? .269f : -.381f);
         var hoof = new Vector3(x, .033f, front ? .288f : -.347f);
-        var phase = (animal.Phase + .5f * (index % 2) + (front ? 0 : .24f)) % 1;
-        var swing = Mathf.Clamp((phase - .63f) / .37f, 0, 1);
+        var phase = (animal.Phase + (.5f - .37f * animal.Sprint) * (index % 2)
+            + (front ? 0 : .24f + .236f * animal.Sprint)) % 1;
+        var swing = Mathf.Clamp((phase - .63f + .33f * animal.Sprint) / (.37f + .33f * animal.Sprint), 0, 1);
         var lift = Mathf.Sin(Mathf.Pi * swing) * walk;
-        if (clock == 0)
+        if (clock == 0 || !animal.Planted[index].IsFinite())
         {
             // Stagger the resting stance so the two forelegs do not line up in profile.
             var stagger = index switch { 0 => -.037f, 1 => .061f, 2 => -.044f, _ => .036f };
@@ -352,17 +511,17 @@ internal partial class WildDeer : Node3D
         if (swing == 0) animal.Takeoff[index] = animal.Planted[index];
         else if (walk > 0)
         {
-            var ahead = Mathf.Min((1.315f - phase) * Stride * walk * animal.Size *
+            var ahead = Mathf.Min((1.315f - .165f * animal.Sprint - phase) * Stride * walk * animal.Size * (1 + 1.11f * animal.Sprint) *
                 Mathf.SmoothStep(0, .35f, animal.Speed), animal.Position.DistanceTo(animal.Goal));
             var landing = rig.Transform * hoof + Vector3.Back.Rotated(Vector3.Up, animal.Yaw) * ahead;
             animal.Planted[index] = animal.Takeoff[index].Lerp(landing, Mathf.SmoothStep(0, 1, swing));
         }
         var foot = rig.Transform.AffineInverse() * animal.Planted[index];
         foot.X = Mathf.Clamp(foot.X, hoof.X - .056f, hoof.X + .056f);
-        foot.Z = Mathf.Clamp(foot.Z, hoof.Z - .22f, hoof.Z + .22f);
+        foot.Z = Mathf.Clamp(foot.Z, hoof.Z - .22f - .091f * animal.Sprint, hoof.Z + .22f + .091f * animal.Sprint);
         var support = FootSupport.Sample(ground, rig.Transform, foot, .025f, .059f, .026f, conditions.Pack);
         shadows.Place((int)animal.Type * 4 + index, support, .122f, .193f, lift, conditions);
-        foot.Y = hoof.Y + support.Height - .004f + (.092f + .028f * conditions.Pack) * lift;
+        foot.Y = hoof.Y + support.Height - .004f + (.092f + .062f * animal.Sprint + .028f * conditions.Pack) * lift;
         var reach = foot.Z - hoof.Z;
         var wrist = foot + ankle - hoof;
         wrist.Z -= .27f * reach + (front ? -.065f : .038f) * lift;
