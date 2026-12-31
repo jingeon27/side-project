@@ -29,6 +29,10 @@ export const cardSchema = z.strictObject({
 
 export type TCard = z.infer<typeof cardSchema>;
 
+export const draftSchema = cardSchema.omit({ design: true });
+
+export type TDraft = z.infer<typeof draftSchema>;
+
 export const greetings = [
   { label: '친구', message: '올해도 별일 아닌 얘기로 한참 웃자.\n새해 첫 수다는 언제가 좋아?' },
   { label: '가족', message: '올해는 다 같이 밥 먹는 날이 더 많았으면 좋겠어요.\n늘 고맙고 사랑해요.' },

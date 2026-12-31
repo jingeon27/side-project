@@ -1,4 +1,4 @@
-interface IFortune {
+export interface IFortune {
   title: string;
   wish: string;
   mission: string;

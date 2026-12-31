@@ -1,6 +1,7 @@
 import { designs, type TDesign } from './card';
 
-export type TStep = 'gallery' | 'write' | 'preview';
+const steps = ['gallery', 'write', 'preview'] as const;
+export type TStep = (typeof steps)[number];
 
 // Keep only the public cover and step in history. A received letter lives entirely in its fragment.
 export function subscribe(notify: () => void) {
@@ -17,9 +18,10 @@ export function subscribe(notify: () => void) {
 export function locationDetails(href: string) {
   const url = new URL(href);
   const selection = url.searchParams.get('design');
+  const current = url.searchParams.get('step');
   return {
     design: designs.find((design) => design === selection) ?? designs[0],
-    step: url.searchParams.get('step'),
+    step: steps.find((step) => step === current) ?? 'gallery',
     fragment: url.hash.startsWith('#card=') ? url.hash : '',
   };
 }

@@ -1,4 +1,4 @@
-import type { TDesign } from './card';
+import type { TDesign } from '../card';
 
 export const covers = {
   sheep: '새해 복 많이 받으세요',

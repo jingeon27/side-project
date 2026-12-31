@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite';
+import svgr from 'vite-plugin-svgr';
 
 import { designs } from './src/card';
 
 // Link previews are fetched before JavaScript runs. Only the public illustration varies.
 export default defineConfig({
   plugins: [
+    svgr(),
     {
       name: 'card-previews',
       apply: 'build',

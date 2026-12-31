@@ -158,3 +158,17 @@ test('a broken link can be dismissed to start a fresh card', async ({ page }) =>
   await page.getByRole('button', { name: '이 카드로 덕담 쓰기' }).click();
   await expect(greeting(page)).toHaveValue('');
 });
+
+test('reopening the preview without a draft returns to the editor until the card is finished', async ({
+  page,
+}) => {
+  await page.goto('/?step=preview&design=crane');
+  const create = page.getByRole('button', { name: '카드 완성하기' });
+  await create.click();
+  await expect(page.getByRole('alert')).toContainText('덕담을 적어 주세요');
+  await greeting(page).pressSequentially('새해');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(greeting(page)).toHaveValue('새해');
+  await create.click();
+  await expect(page.getByRole('article')).toContainText('새해');
+});
