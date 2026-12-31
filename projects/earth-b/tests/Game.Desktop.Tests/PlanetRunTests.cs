@@ -112,6 +112,13 @@ public sealed class PlanetRunTests : IDisposable
     [InlineData(Intent.Move, "move")]
     [InlineData(Intent.Explore, "explore")]
     [InlineData(Intent.Weather, "weather")]
+    [InlineData(Intent.Observe, "observe")]
+    [InlineData(Intent.Resident, "resident")]
+    [InlineData(Intent.Habitat, "habitat")]
+    [InlineData(Intent.Dive, "dive")]
+    [InlineData(Intent.Surface, "surface")]
+    [InlineData(Intent.Microscope, "microscope")]
+    [InlineData(Intent.Specimen, "specimen")]
     [InlineData(Intent.Approach, "approach")]
     [InlineData(Intent.Sound, "sound")]
     public void NavigationEventsDistinguishIntentFromResult(Intent action, string name)

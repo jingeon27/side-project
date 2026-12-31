@@ -10,7 +10,7 @@ public enum Intent
     Export, Play, Pause, Speed, Language, Replay, Step, Switch, Sound, View, Autosave, Follow, Alternative,
     Toolkit, Orbit, Rotate, Zoom, Clouds, Rain, Forest, Village, History, Planet, Inspect, Fullscreen, Power, Explore, Move, Approach, Companion, Migration, Origins, Restart,
     Multiplayer, Host, Join, Leave, Invite, Visit, StopServer, Reconnect, Talk, VoiceMute, VoiceVolume, MutePeer,
-    Weather
+    Weather, Observe, Resident, Habitat, Dive, Surface, Microscope, Specimen
 }
 
 public enum Failure { None, Invalid, Storage, Corrupt, Unsupported, Cancelled, Network, Denied, Throttled }
