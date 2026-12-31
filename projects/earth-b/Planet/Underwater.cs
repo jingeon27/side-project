@@ -35,6 +35,7 @@ internal partial class Underwater : Node3D
     private float yaw, tilt = .134f, targetYaw, targetTilt = .134f;
     private float radius = 4.65f, targetRadius = 4.65f, clock, flow;
     private int updated = -1;
+    private Biosphere? source;
     private Vector4 life, decay;
 
     internal int Cell { get; private set; }
@@ -131,8 +132,10 @@ internal partial class Underwater : Node3D
         foreach (var material in materials) material.SetShaderParameter("eye", eye);
 
         var web = world.EcologyAt(Cell);
-        if (updated != world.Tick)
+        // An intervention can arrive in a new server snapshot while its tick stays paused.
+        if (updated != world.Tick || source != world)
         {
+            source = world;
             updated = world.Tick;
             var weather = world.WeatherAt(Cell);
             flow = Marine ? .21f : Biosphere.Downstream(Cell) < 0 ? .28f :

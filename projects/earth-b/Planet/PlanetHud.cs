@@ -369,6 +369,9 @@ internal partial class PlanetHud : Control
         Text(38, 54, $"{title}     {habitat}     {state}", 20, Paper, true);
         Command(Key.E, w - 178, 54, 138, magnified ? T("관찰 마치기", "Leave view") : T("현미경", "Microscope"), "E");
         Command(Key.Escape, w - 178, 96, 138, magnified ? T("물속으로", "Underwater") : T("수면 위로", "Surface"), "Esc");
+        if (run.Storage is PlanetStorage.Unavailable or PlanetStorage.Conflict or PlanetStorage.Retry)
+            Text(0, 54, run.Storage == PlanetStorage.Retry ? T("저장 재시도 대기 중", "Save pending") :
+                T("저장이 중단되었습니다.", "Saving stopped."), 17, Gold, true, w);
         if (!magnified)
         {
             Command(Key.N, w - 178, 138, 138, T("다음 수역", "Next waters"), "N");
@@ -400,7 +403,7 @@ internal partial class PlanetHud : Control
             Microscope.Species.Detritus => T("생물의 잔해에 분해자가 모입니다.", "Decomposers gather on dead matter."),
             _ => T("생물 클릭해 추적    드래그 회전    휠 확대", "Click to follow    Drag to rotate    Scroll to zoom")
         };
-        Text(0, h - 121, focus, 18, Paper, true, w);
+        Text(0, h - 121, notice.Length == 0 ? focus : notice, 18, notice.Length == 0 ? Paper : Gold, true, w);
         Text(0, h - 75, T($"유기물  {web.Litter}      세균  {web.Bacteria}      양분  {web.Nutrients}      산소  {web.Oxygen}",
             $"Organic matter  {web.Litter}      Bacteria  {web.Bacteria}      Nutrients  {web.Nutrients}      Oxygen  {web.Oxygen}"), 16, Quiet, true, w);
         Text(0, h - 42, T($"식물성 플랑크톤  {web.Algae}      동물성 플랑크톤  {web.Plankton}      어류  {web.Fish}       생태 지수 0~100",

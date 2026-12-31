@@ -17,6 +17,7 @@ public partial class Earth
 
     private void BindEarth(PlanetRun next, double time)
     {
+        EndPointerGesture();
         StopObservation();
         CloseSample();
         CancelArrival();

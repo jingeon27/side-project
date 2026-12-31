@@ -45,9 +45,7 @@ public partial class Earth
     {
         EndTalk();
         metrics.Click(Intent.Multiplayer);
-        pressed = null;
-        if (dragged) metrics.Complete(Intent.Rotate);
-        dragged = false;
+        EndPointerGesture();
         game.Cancel();
         hud.Visible = true;
         RefreshPanel();

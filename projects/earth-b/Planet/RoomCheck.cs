@@ -113,10 +113,17 @@ public partial class Earth
                 Tap(Key.R);
                 UsePower(Home);
                 Check(metrics.Count(Intent.Rain, true) == 0, "no predicted success");
+                Tap(Key.E);
+                Check(dive?.Cell == Home, "wait for rain underwater");
                 break;
             case 6 when other!.World.BlessedUntil[Home] > other.World.Tick && game.World.BlessedUntil[Home] > game.World.Tick:
                 Check(metrics.Results(Intent.Rain, Failure.None) == 1, "acknowledged rain");
                 Check(other.World.BlessedUntil[Home] == game.World.BlessedUntil[Home], "rain shared");
+                var patch = game.World.EcologyAt(Home);
+                var expected = .0035f * patch.Litter + .0028f * patch.Bacteria + .0024f * patch.Algae +
+                    .0015f * patch.Plankton + .18f;
+                Check(Math.Abs(dive!.Turbidity - Math.Min(1, expected)) < .001f, "rain visible underwater while paused");
+                Tap(Key.Escape);
                 var before = Wire.Snapshot(game.World);
                 Tap(Key.X);
                 Check(game.Paused && orbit.Selected >= 0 && metrics.Results(Intent.Weather, Failure.None) == 1 &&

@@ -165,6 +165,14 @@ public partial class Earth
             case 703:
                 Check(dive is { Marine: false, Cell: 4140, Population: > 0 }, "river bottom");
                 Snap("decomposition");
+                var center = GetViewport().GetVisibleRect().Size * .5f;
+                HandleInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = center, Pressed = true });
+                Check(pressed != null, "pending underwater click");
+                Tap(Key.R);
+                Check(pressed == null && dive == null, "cancel click when leaving water");
+                HandleInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = center, Pressed = false });
+                Check(game.Power == Blessing.Rain && metrics.Count(Intent.Rain, false) == 0,
+                    "a water click cannot apply a power to the surface");
                 Tap(Key.Escape);
                 GD.Print("EARTH B ECOLOGY PASS: habitats, canopy, elephants, samples, feeding, selection, residents.");
                 CloseGame();

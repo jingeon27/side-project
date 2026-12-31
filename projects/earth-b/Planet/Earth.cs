@@ -83,6 +83,7 @@ public partial class Earth : Node3D
 
     private void Travel(int? destination = null, Intent? started = null)
     {
+        EndPointerGesture();
         var leaving = meadow != null && !destination.HasValue;
         var intent = started ?? (destination.HasValue ? Intent.Explore : leaving ? Intent.Planet : Intent.View);
         if (!started.HasValue) metrics.Click(intent);
@@ -233,6 +234,7 @@ public partial class Earth : Node3D
 
     private void ChangePower(Blessing action)
     {
+        EndPointerGesture();
         if (game.Power == action) game.Cancel();
         else game.Select(action);
     }
@@ -305,9 +307,19 @@ public partial class Earth : Node3D
         metrics.Complete(Intent.Habitat);
     }
 
+    // A release belongs to the view where the press started. In particular, never
+    // convert a pending underwater tap into a blessing on the land below it.
+    private void EndPointerGesture()
+    {
+        pressed = null;
+        if (dragged) metrics.Complete(Intent.Rotate);
+        dragged = false;
+    }
+
     private void CloseSample()
     {
         if (dive == null) return;
+        EndPointerGesture();
         if (microscope != null)
         {
             microscope.Visible = false;
@@ -324,6 +336,7 @@ public partial class Earth : Node3D
 
     private void OpenWater(int cell)
     {
+        EndPointerGesture();
         if (dive != null)
         {
             dive.Visible = false;
@@ -355,6 +368,7 @@ public partial class Earth : Node3D
 
     private void ToggleSample(bool back = false)
     {
+        EndPointerGesture();
         var intent = back && microscope != null ? Intent.Microscope :
             back || microscope != null ? Intent.Surface : dive != null ? Intent.Microscope : Intent.Dive;
         metrics.Click(intent);
@@ -384,9 +398,6 @@ public partial class Earth : Node3D
                 return;
             }
             game.Cancel();
-            pressed = null;
-            if (dragged) metrics.Complete(Intent.Rotate);
-            dragged = false;
             if (meadow != null) meadow.Visible = false;
             orbit.Visible = false;
             OpenWater(cell);
@@ -444,9 +455,7 @@ public partial class Earth : Node3D
                 else if (DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen) Command(Key.F11);
                 break;
             case Key.B:
-                pressed = null;
-                if (dragged) metrics.Complete(Intent.Rotate);
-                dragged = false;
+                EndPointerGesture();
                 hud.Visible = true;
                 game.RequestRestart();
                 break;
@@ -466,7 +475,7 @@ public partial class Earth : Node3D
             case Key.H: History(); break;
             case Key.J: VisitMigration(); break;
             case Key.P: Follow(); break;
-            case Key.U: game.Cancel(); ToggleObservation(); break;
+            case Key.U: EndPointerGesture(); game.Cancel(); ToggleObservation(); break;
             case Key.Z: TrackResident(); break;
             case Key.E: ToggleSample(); break;
             case Key.F2: HabitatView(); break;
@@ -771,9 +780,7 @@ public partial class Earth : Node3D
         if (what == NotificationWMWindowFocusOut)
         {
             EndTalk();
-            pressed = null;
-            if (dragged) metrics.Complete(Intent.Rotate);
-            dragged = false;
+            EndPointerGesture();
         }
     }
 
