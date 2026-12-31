@@ -14,6 +14,7 @@
   "dependencies": {
     "@amplitude/analytics-browser": "catalog:",
     "@base-ui/react": "catalog:",
+    "@hookform/resolvers": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
@@ -30,6 +31,7 @@
     "eslint": "catalog:",
     "jiti": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-svgr": "5.2.0",
     "vitest": "catalog:"
   }
 }
