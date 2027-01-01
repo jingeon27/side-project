@@ -756,5 +756,17 @@
     "image": "/images/oppa-haega-eopseo.webp",
     "postcardImage": "/images/postcards/oppa-haega-eopseo.webp",
     "youtubeVideoId": "8V1hcBAAZL4"
+  },
+  {
+    "slug": "eomma-dal-jom-jaba-bwa",
+    "title": "엄마, 달 좀 잡아 봐!",
+    "topic": "admission",
+    "hook": "내일 공예과 면접에 가져갈 모빌인데, 달이 자꾸 바닥에 닿아요.",
+    "description": "엄마는 달에 달린 빨간 단추를 떼려고 했어요. 어릴 적 지안이는 밤마다 엄마 잠옷에 달린 그 단추를 만지다가 잠들었어요. “안 돼! 그건 안 돼.” 엄마 손가락 위에서 달이 살짝 떠올랐어요. 지안이는 모빌을 매단 끈을 달 쪽으로 옮겼어요. 이번엔 별이 내려가서 끈을 조금 되돌렸어요. 달과 별이 나란히 뜨자 엄마가 면접 끝나면 모빌을 달래요. “요샌 네가 자야 나도 자.”",
+    "action": "모빌이 기울면 매단 끈을 무거운 쪽으로 조금씩 옮겨 보기",
+    "message": "엄마, 달이랑 별이 나란히 떴어. 오늘은 나 기다리지 말고 먼저 자.",
+    "alternative": "내가 잠들 때까지 기다려 준 사람에게 잘 자라는 인사 보내기",
+    "image": "/images/eomma-dal-jom-jaba-bwa.webp",
+    "postcardImage": "/images/postcards/eomma-dal-jom-jaba-bwa.webp"
   }
 ]

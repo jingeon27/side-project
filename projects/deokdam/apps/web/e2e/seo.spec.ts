@@ -1040,6 +1040,20 @@ const recentStoryCards = [
     ],
     shareMessage: /오빠, 둘이 처음 떠난 여행에서 해까지 하나 주워 왔네. 다음엔 어디로 갈까?/,
   },
+  {
+    slug: 'eomma-dal-jom-jaba-bwa',
+    title: '엄마, 달 좀 잡아 봐!',
+    action: '모빌이 기울면 매단 끈을 무거운 쪽으로 조금씩 옮겨 보기',
+    clues: [
+      '공예과 면접에 가져갈 모빌',
+      '달에 달린 빨간 단추',
+      '엄마 잠옷에 달린 그 단추',
+      '모빌을 매단 끈을 달 쪽으로 옮겼어요',
+      '별이 내려가서 끈을 조금 되돌렸어요',
+      '요샌 네가 자야 나도 자',
+    ],
+    shareMessage: /엄마, 달이랑 별이 나란히 떴어\. 오늘은 나 기다리지 말고 먼저 자\./,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
