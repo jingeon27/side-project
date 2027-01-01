@@ -189,6 +189,7 @@ test.describe('the published daily comics open only the selected episode video',
     { slug: 'gimman-ssok-beotgyeosseo', id: 'ipDLQmarWk8' },
     { slug: 'nae-eolgureul-wae-beoryeo', id: '4TQPrAG1grs' },
     { slug: 'i-jong-wae-an-ullyeo', id: 'WSh4yF4Yu2A' },
+    { slug: 'oppa-haega-eopseo', id: '8V1hcBAAZL4' },
   ];
   for (const { slug, id } of published) {
     test(slug, async ({ page }) => {
