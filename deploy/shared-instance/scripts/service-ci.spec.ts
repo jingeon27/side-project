@@ -55,28 +55,27 @@ describe('service CI selection and release gate', () => {
   });
 
   it.each([
-    ['projects/game-feedback/apps/web/src/page.tsx', true, false, false, false, false, false, false],
-    ['projects/photo-contest/apps/api/src/post.ts', false, true, false, false, false, false, false],
-    ['packages/design-system/src/button.tsx', true, true, true, true, true, true, true],
-    ['deploy/shared-instance/scripts/service.sh', true, true, true, true, true, true, true],
-    ['.github/workflows/services.yml', true, true, true, true, true, true, true],
-    ['yarn.lock', true, true, true, true, true, true, true],
-    ['projects/blog/package.json', false, false, false, false, false, false, false],
-    ['README.md', false, false, false, false, false, false, false],
-    ['projects/story-studio/.env.example', false, false, true, false, false, false, false],
-    ['projects/bookshop-mystery/apps/web/index.html', false, false, false, true, false, false, false],
-    ['projects/deokdam/apps/web/.env.example', false, false, false, false, true, false, false],
-    ['projects/fruit-tide/apps/web/src/worker.ts', false, false, false, false, false, true, false],
-    ['projects/new-year/apps/web/src/card.ts', false, false, false, false, false, false, true],
+    ['projects/game-feedback/apps/web/src/page.tsx', true, false, false, false, false, false],
+    ['projects/photo-contest/apps/api/src/post.ts', false, true, false, false, false, false],
+    ['packages/design-system/src/button.tsx', true, true, true, true, true, true],
+    ['deploy/shared-instance/scripts/service.sh', true, true, true, true, true, true],
+    ['.github/workflows/services.yml', true, true, true, true, true, true],
+    ['yarn.lock', true, true, true, true, true, true],
+    ['projects/blog/package.json', false, false, false, false, false, false],
+    ['README.md', false, false, false, false, false, false],
+    ['projects/story-studio/.env.example', false, false, true, false, false, false],
+    ['projects/bookshop-mystery/apps/web/index.html', false, false, false, true, false, false],
+    ['projects/deokdam/apps/web/.env.example', false, false, false, false, false, false],
+    ['projects/fruit-tide/apps/web/src/worker.ts', false, false, false, false, true, false],
+    ['projects/new-year/apps/web/src/card.ts', false, false, false, false, false, true],
   ])(
     '%s selects only affected services',
-    (file, gameFeedback, photoContest, storyStudio, bookshopMystery, deokdam, fruitTide, newYear) => {
+    (file, gameFeedback, photoContest, storyStudio, bookshopMystery, fruitTide, newYear) => {
       expect(selectServices({ files: [file] })).toEqual({
         gameFeedback,
         photoContest,
         storyStudio,
         bookshopMystery,
-        deokdam,
         fruitTide,
         newYear,
       });
@@ -91,7 +90,6 @@ describe('service CI selection and release gate', () => {
       photoContest: true,
       storyStudio: false,
       bookshopMystery: false,
-      deokdam: false,
       fruitTide: false,
       newYear: false,
     });
@@ -103,7 +101,6 @@ describe('service CI selection and release gate', () => {
       photoContest: true,
       storyStudio: true,
       bookshopMystery: true,
-      deokdam: true,
       fruitTide: true,
       newYear: true,
     });
@@ -115,7 +112,6 @@ describe('service CI selection and release gate', () => {
       photoContest: true,
       storyStudio: false,
       bookshopMystery: false,
-      deokdam: false,
       fruitTide: false,
       newYear: false,
     };
@@ -135,7 +131,6 @@ describe('service CI selection and release gate', () => {
       photoContest: false,
       storyStudio: false,
       bookshopMystery: false,
-      deokdam: false,
       fruitTide: false,
       newYear: false,
     };
@@ -167,7 +162,6 @@ describe('service CI selection and release gate', () => {
       photoContest: false,
       storyStudio: true,
       bookshopMystery: false,
-      deokdam: false,
       fruitTide: false,
       newYear: false,
     };
@@ -185,7 +179,6 @@ describe('service CI selection and release gate', () => {
       photoContest: false,
       storyStudio: false,
       bookshopMystery: true,
-      deokdam: false,
       fruitTide: false,
       newYear: false,
     };
@@ -196,12 +189,11 @@ describe('service CI selection and release gate', () => {
       ).toEqual(['bookshop-verify']);
     }
   });
-  it('덕담집이 선택되면 Linux 이미지 검증 성공을 요구한다', () => {
-    const selection = selectServices({ files: ['projects/deokdam/apps/web/Dockerfile'] });
-    expect(requiredChecks(selection)).toEqual(['selection', 'deokdam-verify']);
-    expect(
-      failedChecks({ selection, results: { selection: 'success', 'deokdam-verify': 'skipped' } }),
-    ).toEqual(['deokdam-verify']);
+  it('보관된 덕담집 코드와 공용 변경 모두 덕담집 검사를 요구하지 않아야 한다', () => {
+    const retired = selectServices({ files: ['projects/deokdam/apps/web/Dockerfile'] });
+    expect(requiredChecks(retired)).toEqual(['selection']);
+    const all = selectServices({ files: [], forceAll: true });
+    expect(requiredChecks(all)).not.toContain('deokdam-verify');
   });
   it('과일섬만 변경하면 게임과 랭킹 검사가 성공해야 통과한다', () => {
     const selection = selectServices({ files: ['projects/fruit-tide/apps/web/drizzle/0001.sql'] });

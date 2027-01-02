@@ -4,19 +4,12 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 type TService =
-  | 'game-feedback'
-  | 'photo-contest'
-  | 'story-studio'
-  | 'bookshop-mystery'
-  | 'deokdam'
-  | 'fruit-tide'
-  | 'new-year';
+  'game-feedback' | 'photo-contest' | 'story-studio' | 'bookshop-mystery' | 'fruit-tide' | 'new-year';
 interface ISelection {
   gameFeedback: boolean;
   photoContest: boolean;
   storyStudio: boolean;
   bookshopMystery: boolean;
-  deokdam: boolean;
   fruitTide: boolean;
   newYear: boolean;
 }
@@ -66,7 +59,6 @@ export function selectServices({
     photoContest: changed('photo-contest'),
     storyStudio: changed('story-studio'),
     bookshopMystery: changed('bookshop-mystery'),
-    deokdam: changed('deokdam'),
     fruitTide: changed('fruit-tide'),
     newYear: changed('new-year'),
   };
@@ -77,7 +69,6 @@ export function requiredChecks({
   photoContest,
   storyStudio,
   bookshopMystery,
-  deokdam,
   fruitTide,
   newYear,
 }: ISelection) {
@@ -85,7 +76,6 @@ export function requiredChecks({
     'selection',
     ...(storyStudio ? ['story-studio'] : []),
     ...(bookshopMystery ? ['bookshop-verify'] : []),
-    ...(deokdam ? ['deokdam-verify'] : []),
     ...(fruitTide ? ['fruit-tide-verify'] : []),
     ...(newYear ? ['new-year-verify'] : []),
     ...(gameFeedback || photoContest ? ['shared-contract'] : []),
@@ -127,7 +117,7 @@ function selectFromEvent() {
   });
   appendFileSync(
     process.env.GITHUB_OUTPUT ?? '',
-    `game-feedback=${selected.gameFeedback}\nphoto-contest=${selected.photoContest}\nstory-studio=${selected.storyStudio}\nbookshop-mystery=${selected.bookshopMystery}\ndeokdam=${selected.deokdam}\nfruit-tide=${selected.fruitTide}\nnew-year=${selected.newYear}\nproduction=${production}\n`,
+    `game-feedback=${selected.gameFeedback}\nphoto-contest=${selected.photoContest}\nstory-studio=${selected.storyStudio}\nbookshop-mystery=${selected.bookshopMystery}\nfruit-tide=${selected.fruitTide}\nnew-year=${selected.newYear}\nproduction=${production}\n`,
   );
 }
 
@@ -139,7 +129,6 @@ function verifyResults() {
     !['true', 'false'].includes(String(outputs['photo-contest'])) ||
     !['true', 'false'].includes(String(outputs['story-studio'])) ||
     !['true', 'false'].includes(String(outputs['bookshop-mystery'])) ||
-    !['true', 'false'].includes(String(outputs.deokdam)) ||
     !['true', 'false'].includes(String(outputs['fruit-tide'])) ||
     !['true', 'false'].includes(String(outputs['new-year']))
   )
@@ -149,7 +138,6 @@ function verifyResults() {
     photoContest: outputs['photo-contest'] === 'true',
     storyStudio: outputs['story-studio'] === 'true',
     bookshopMystery: outputs['bookshop-mystery'] === 'true',
-    deokdam: outputs.deokdam === 'true',
     fruitTide: outputs['fruit-tide'] === 'true',
     newYear: outputs['new-year'] === 'true',
   };
@@ -178,7 +166,6 @@ function verifyResults() {
     'story-studio': 'yarn workspace @side/story-studio check && yarn workspace @side/story-studio test:e2e',
     'bookshop-verify':
       'yarn workspace @side/bookshop-mystery check && yarn workspace @side/bookshop-mystery build && yarn workspace @side/bookshop-mystery test:e2e',
-    'deokdam-verify': 'yarn workspace @side/deokdam check && yarn workspace @side/deokdam test:e2e',
     'fruit-tide-verify': 'yarn workspace @side/fruit-tide check && yarn workspace @side/fruit-tide test:e2e',
     'new-year-verify': 'yarn workspace @side/new-year check && yarn workspace @side/new-year test:e2e',
     selection: 'node deploy/shared-instance/scripts/service-ci.ts select',
@@ -204,7 +191,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         service !== 'photo-contest' &&
         service !== 'story-studio' &&
         service !== 'bookshop-mystery' &&
-        service !== 'deokdam' &&
         service !== 'fruit-tide' &&
         service !== 'new-year'
       )
