@@ -768,5 +768,17 @@
     "alternative": "내가 잠들 때까지 기다려 준 사람에게 잘 자라는 인사 보내기",
     "image": "/images/eomma-dal-jom-jaba-bwa.webp",
     "postcardImage": "/images/postcards/eomma-dal-jom-jaba-bwa.webp"
+  },
+  {
+    "slug": "son-ttemyeon-tteoreojijana",
+    "title": "손 떼면 떨어지잖아!",
+    "topic": "job",
+    "hook": "오늘 게임 회사에 보낼 작품인데, 동생은 첫 발판도 못 건넜어요.",
+    "description": "고양이를 잡고 징검다리를 건너면 되는 게임이에요. 수아가 고양이를 찾으려고 손을 떼자 물에 풍덩 빠졌어요. “컴퓨터에선 잘 됐는데.” “오빠 손가락은 투명해?” 마우스로만 해 본 준이는 그제야 휴대폰을 집었어요. 고양이 발밑에 동그라미를 그려 그걸 잡고 끌게 했죠. 이번엔 발끝까지 보여요. 혼자서 물고기를 따낸 수아가 물었어요. “다음 판은?”",
+    "action": "휴대폰에서 캐릭터가 손가락에 가려지면 잡는 위치를 발밑으로 옮겨 보기",
+    "message": "네가 한 판 더 하고 싶다고 한 게 오늘 들은 말 중에 제일 좋았어.",
+    "alternative": "내가 만든 걸 제일 먼저 써 본 사람에게 고마웠던 한마디 전하기",
+    "image": "/images/son-ttemyeon-tteoreojijana.webp",
+    "postcardImage": "/images/postcards/son-ttemyeon-tteoreojijana.webp"
   }
 ]

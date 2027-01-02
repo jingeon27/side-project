@@ -1054,6 +1054,20 @@ const recentStoryCards = [
     ],
     shareMessage: /엄마, 달이랑 별이 나란히 떴어\. 오늘은 나 기다리지 말고 먼저 자\./,
   },
+  {
+    slug: 'son-ttemyeon-tteoreojijana',
+    title: '손 떼면 떨어지잖아!',
+    action: '휴대폰에서 캐릭터가 손가락에 가려지면 잡는 위치를 발밑으로 옮겨 보기',
+    clues: [
+      '게임 회사에 보낼 작품',
+      '고양이를 찾으려고 손을 떼자',
+      '오빠 손가락은 투명해',
+      '고양이 발밑에 동그라미',
+      '혼자서 물고기를 따낸 수아',
+      '다음 판은?',
+    ],
+    shareMessage: /네가 한 판 더 하고 싶다고 한 게 오늘 들은 말 중에 제일 좋았어\./,
+  },
 ];
 
 for (const { slug, title, action, clues, shareMessage } of recentStoryCards) {
