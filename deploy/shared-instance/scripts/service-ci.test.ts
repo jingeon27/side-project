@@ -148,7 +148,7 @@ describe('숨김 경로의 검사 선택과 배포 생략', () => {
       writeFileSync(join(state.directory, '.event.json'), JSON.stringify({ before: release }));
 
       expect(run(process.execPath, [policy, 'select'], release)).toBe(
-        `game-feedback=${gameFeedback}\nphoto-contest=${photoContest}\nstory-studio=${file.startsWith('packages/')}\nbookshop-mystery=${file.startsWith('packages/') || file.startsWith('projects/bookshop-mystery/')}\ndeokdam=${file.startsWith('packages/') || file.startsWith('projects/deokdam/')}\nfruit-tide=${file.startsWith('packages/') || file.startsWith('projects/fruit-tide/')}\nnew-year=${file.startsWith('packages/') || file.startsWith('projects/new-year/')}\nproduction=true`,
+        `game-feedback=${gameFeedback}\nphoto-contest=${photoContest}\nstory-studio=${file.startsWith('packages/')}\nbookshop-mystery=${file.startsWith('packages/') || file.startsWith('projects/bookshop-mystery/')}\nfruit-tide=${file.startsWith('packages/') || file.startsWith('projects/fruit-tide/')}\nnew-year=${file.startsWith('packages/') || file.startsWith('projects/new-year/')}\nproduction=true`,
       );
       const selected = {
         'game-feedback': gameFeedback,
@@ -162,6 +162,12 @@ describe('숨김 경로의 검사 선택과 배포 생략', () => {
 });
 
 describe('운영 발행·배포 job 조건', () => {
+  it('종료한 덕담집의 이미지 검사와 발행을 실행하지 않아야 한다', () => {
+    const jobs = workflowJobs('services.yml');
+    expect(jobs.has('deokdam-verify')).toBe(false);
+    expect(jobs.has('deokdam-publish')).toBe(false);
+  });
+
   // 한 서비스만 바뀐 실행에서는 다른 서비스 검사가 skipped다. 상태 함수가 없는 if는 암묵적 success()가
   // 의존 사슬 위의 skipped까지 이어받아, verification이 성공해도 발행·배포를 조용히 건너뛴다.
   it('verification 뒤의 job은 취소 여부와 바로 앞 job의 성공을 직접 확인해야 한다', () => {
@@ -172,14 +178,7 @@ describe('운영 발행·배포 job 조건', () => {
     const gated = [...new Set(after('verification'))];
 
     expect(gated).toEqual(
-      expect.arrayContaining([
-        'gf-publish',
-        'gf-deploy',
-        'pc-publish',
-        'pc-deploy',
-        'bookshop-pages',
-        'deokdam-publish',
-      ]),
+      expect.arrayContaining(['gf-publish', 'gf-deploy', 'pc-publish', 'pc-deploy', 'bookshop-pages']),
     );
     for (const name of gated) {
       const job = jobs.get(name);
@@ -251,7 +250,6 @@ describe('필수 검사로 지정하는 집계 job', () => {
                 'photo-contest': 'false',
                 'story-studio': 'false',
                 'bookshop-mystery': 'false',
-                deokdam: 'false',
                 'fruit-tide': 'false',
                 'new-year': 'false',
                 production: 'false',

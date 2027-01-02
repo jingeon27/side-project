@@ -1,7 +1,10 @@
 deokdam.bambyul.com {
 	import private_logs
-	request_body {
-		max_size 32KB
+	header {
+		Content-Type "text/html; charset=utf-8"
+		Cache-Control "no-store"
+		X-Robots-Tag "noindex, nofollow"
+		Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 	}
-	reverse_proxy deokdam-web:3460
+	respond `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>덕담집 서비스 종료</title><style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#faf7ef;color:#29251e;font-family:system-ui,sans-serif}main{width:min(85%,34rem);padding:3rem 0;word-break:keep-all}h1{font-size:clamp(1.6rem,4vw,2.1rem);letter-spacing:-.045em;line-height:1.45}p{line-height:1.8;color:#554d42}</style></head><body><main><h1>덕담집 서비스를 종료했습니다</h1><p>그동안 덕담집을 이용해 주셔서 감사합니다.</p></main></body></html>` 410
 }

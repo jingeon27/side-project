@@ -16,7 +16,7 @@
     "worktree:add": "node scripts/create-worktree.ts",
     "postinstall": "node scripts/install-git-hooks.ts",
     "dev": "concurrently --kill-others --names game-feedback,photo-contest,blog \"yarn workspace @side/game-feedback dev\" \"yarn workspace @side/photo-contest dev\" \"yarn workspace @side/blog dev\"",
-    "build": "yarn workspaces foreach -A --include \"@side/*\" run build",
+    "build": "yarn workspaces foreach -A --include \"@side/*\" --exclude @side/deokdam run build",
     "build:photo-contest": "yarn workspace @side/photo-contest build",
     "typecheck": "yarn typecheck:scripts && yarn workspaces foreach -A --include \"@side/*\" run typecheck",
     "test": "yarn workspaces foreach -A --include \"@side/*\" run test",
