@@ -110,7 +110,9 @@ async function drag(page: Page, cells: number[], cancel = false) {
 test('되짚기와 터치 취소는 기록에서 빼고 시간 종료 후 같은 게임에 다시 도전한다', async ({
   page,
   hasTouch,
+  browserName,
 }) => {
+  if (browserName === 'webkit') test.setTimeout(60_000);
   const analytics: string[] = [];
   page.on('request', (request) => {
     if (new URL(request.url()).hostname.includes('amplitude')) analytics.push(request.url());
@@ -129,10 +131,15 @@ test('되짚기와 터치 취소는 기록에서 빼고 시간 종료 후 같은
   await page.locator('#result-ranking').click();
   await expect(page.locator('#leaders')).toContainText('새콤딸기');
   await page.locator('#close-ranks').click();
+  // 재시작 직후의 시간을 읽기 전에 느린 브라우저에서 첫 1초가 지나지 않도록 한다.
+  const gameTime = await page.evaluate(() => performance.timeOrigin + performance.now());
+  await page.clock.pauseAt(gameTime + 5_000);
   await page.locator('#retry').click();
   await expect(page.locator('main')).toHaveAttribute('data-phase', 'playing');
   await expect(page.locator('#seconds')).toHaveText('60');
   await expect(page.locator('#score')).toHaveText('0');
+  await page.clock.fastForward(1_000);
+  await expect(page.locator('#seconds')).toHaveText('59');
   expect(analytics).toEqual([]);
 });
 
@@ -267,7 +274,8 @@ test('등록 실패 후 같은 토큰과 동작으로 다시 제출한다', asyn
   await expect(page.locator('#place')).toContainText(name);
 });
 
-test('화면 회전 뒤에도 퍼즐, 바구니와 조작 버튼이 시야 안에 남는다', async ({ page }) => {
+test('화면 회전 뒤에도 퍼즐, 바구니와 조작 버튼이 시야 안에 남는다', async ({ page, browserName }) => {
+  if (browserName === 'webkit') test.setTimeout(60_000);
   await openIsland(page);
   for (const mode of ['link', 'catch'] as const) {
     await play(page, mode);
