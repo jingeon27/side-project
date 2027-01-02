@@ -4,15 +4,14 @@
 
 ## 서비스
 
-| 공개 웹                                                                | 할 수 있는 일                                          | 개발 문서                                                |
-| ---------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------- |
-| [Game Mate](https://game.bambyul.com/ko)                               | 같이 게임할 사람을 찾고 플레이에 대한 조언 받기        | [웹·API·앱](projects/game-feedback/README.md)            |
-| [피식](https://contest.bambyul.com)                                    | 그룹에서 사진과 영상을 나누고 사진 대회 열기           | [웹·API·앱](projects/photo-contest/README.md)            |
-| [덕담집](https://deokdam.bambyul.com)                                  | 사주 풀이 읽기, 맞춤 덕담을 엽서로 보내기, 쇼츠툰 보기 | [웹·로컬 모델·쇼츠](projects/deokdam/README.md)          |
-| [새해우체국](https://saehae-post.observantsun5.chatgpt.site/)          | 새해 편지를 보내고 함께할 미션 뽑기                    | [카드와 공유](projects/new-year/README.md)               |
-| [새벽 기록실](https://dawn.bambyul.com/)                               | 쇼츠 속 사건을 골라 단서를 조사하고 추리하기           | [웹·3D 조사대·쇼츠](projects/bookshop-mystery/README.md) |
-| [포포의 과일섬](https://popos-fruit-island.observantsun5.chatgpt.site) | 과일 잇기와 바다 캐치에 도전하고 순위 확인하기         | [게임과 랭킹](projects/fruit-tide/README.md)             |
-| [밤별 블로그](https://blog.bambyul.com/ko)                             | 서비스 개발 과정과 기술 선택을 한국어와 영어로 읽기    | [글 작성과 배포](projects/blog/README.md)                |
+| 공개 웹                                                                | 할 수 있는 일                                       | 개발 문서                                                |
+| ---------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------- |
+| [Game Mate](https://game.bambyul.com/ko)                               | 같이 게임할 사람을 찾고 플레이에 대한 조언 받기     | [웹·API·앱](projects/game-feedback/README.md)            |
+| [피식](https://contest.bambyul.com)                                    | 그룹에서 사진과 영상을 나누고 사진 대회 열기        | [웹·API·앱](projects/photo-contest/README.md)            |
+| [새해우체국](https://saehae-post.observantsun5.chatgpt.site/)          | 새해 편지를 보내고 함께할 미션 뽑기                 | [카드와 공유](projects/new-year/README.md)               |
+| [새벽 기록실](https://dawn.bambyul.com/)                               | 쇼츠 속 사건을 골라 단서를 조사하고 추리하기        | [웹·3D 조사대·쇼츠](projects/bookshop-mystery/README.md) |
+| [포포의 과일섬](https://popos-fruit-island.observantsun5.chatgpt.site) | 과일 잇기와 바다 캐치에 도전하고 순위 확인하기      | [게임과 랭킹](projects/fruit-tide/README.md)             |
+| [밤별 블로그](https://blog.bambyul.com/ko)                             | 서비스 개발 과정과 기술 선택을 한국어와 영어로 읽기 | [글 작성과 배포](projects/blog/README.md)                |
 
 컴퓨터에서 직접 실행하는 프로젝트는 [Midnight](#midnight), [Earth B](#earth-b), [장면](#장면), [Crown Bot](#crown-bot)입니다. 개발 환경을 준비하려면 [빠른 시작](#빠른-시작)을 참고하세요.
 
@@ -77,12 +76,6 @@ Game Mate와 피식 화면의 계정과 게시물은 예시 데이터입니다.
 </details>
 
 두 서비스의 모바일 앱은 Expo WebView로 웹 화면을 공유합니다. 웹 배포와 앱스토어 배포는 각각 진행합니다.
-
-### 덕담집
-
-덕담집은 오늘 해볼 일을 사주 풀이에서 찾아보고, 맞춤 덕담을 엽서로 나누는 모바일 웹입니다. 비회원도 풀이를 읽고 덕담을 만들 수 있습니다. 기록장을 열거나, 결제가 활성화된 환경에서 7일 리포트를 구매하려면 로그인합니다.
-
-[서비스 열기](https://deokdam.bambyul.com) | [이야기와 회차 카드](https://deokdam.bambyul.com/stories) | [공개 쇼츠 재생목록](https://www.youtube.com/playlist?list=PLdR732KbVakE) | [덕담집 로컬 실행](projects/deokdam/README.md#실행)
 
 ### 새해우체국
 
@@ -160,7 +153,6 @@ yarn dev
 | ------------- | -------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------- |
 | Game Mate     | `yarn workspace @side/game-feedback dev`                 | [localhost:3300/ko](http://localhost:3300/ko) | [설정 안내](projects/game-feedback/README.md#빠른-시작)     |
 | 피식          | `yarn workspace @side/photo-contest dev`                 | [localhost:3200](http://localhost:3200)       | [설정 안내](projects/photo-contest/README.md#빠른-시작)     |
-| 덕담집        | `yarn workspace @side/deokdam dev`                       | [127.0.0.1:3460](http://127.0.0.1:3460)       | [설정 안내](projects/deokdam/README.md#실행)                |
 | 새해우체국    | `yarn workspace @side/new-year dev`                      | [127.0.0.1:43972](http://127.0.0.1:43972)     | [설정 안내](projects/new-year/README.md#실행)               |
 | Midnight      | `yarn workspace @side/midnight dev`                      | [127.0.0.1:5179](http://127.0.0.1:5179)       | [설정 안내](projects/midnight/README.md#실행)               |
 | 블로그        | `yarn workspace @side/blog dev`                          | [localhost:3100/ko](http://localhost:3100/ko) | [설정 안내](projects/blog/README.md#빠른-시작)              |
@@ -177,7 +169,6 @@ yarn dev
 | game-feedback    | 3300 / 4300   | 3301 / 4301              | PostgreSQL 개발 55442, 테스트 55444       |
 | photo-contest    | 3200 / 4200   | 3320 / 4320              | PostgreSQL 개발 55432, 테스트 55434       |
 | blog             | 3100          | 3101                     | MDX 파일                                  |
-| deokdam          | 3460          | 3461                     | SQLite 파일                               |
 | new-year         | 43972         | 43973                    | 별도 DB 없음                              |
 | midnight         | 5179          | 4179                     | 별도 DB 없음                              |
 | bookshop-mystery | 43719         | 43738                    | 브라우저에 조사 진행 상태 저장            |
@@ -192,7 +183,6 @@ yarn dev
 projects/
   game-feedback/        # Game Mate: Next.js, NestJS REST, Expo
   photo-contest/        # 피식: Next.js, NestJS GraphQL, Expo
-  deokdam/              # 덕담집: Next.js, SQLite, 로컬 Qwen, 쇼츠
   new-year/             # 새해우체국: Vite, React
   midnight/             # Midnight: Vite, Three.js, Canvas 2D
   bookshop-mystery/     # 새벽 기록실: Vite, WebGL, Unity, 쇼츠
@@ -222,14 +212,13 @@ Yarn 프로젝트의 앱은 `projects/<name>/apps/*`, 해당 프로젝트 안에
 | 대상             | 운영 반영 방법                                                                                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Game Mate · 피식 | 배포가 활성화된 서비스별로 Services가 [공용 EC2](deploy/shared-instance/README.md)에 배포합니다.                                                             |
-| 덕담집           | Services가 검증한 웹 이미지를 발행합니다. [공용 EC2에서 계정과 주문을 백업하고 이미지를 교체](projects/deokdam/deploy/shared-instance/README.md)합니다.      |
 | 새벽 기록실      | Services가 검증한 정적 파일을 [Cloudflare Pages](projects/bookshop-mystery/README.md#cloudflare-pages-배포)에 배포합니다.                                    |
 | 새해우체국       | [정적 빌드 결과를 ChatGPT Sites에 게시](projects/new-year/README.md#검증과-게시)합니다.                                                                      |
 | Midnight         | `yarn workspace @side/midnight build`로 만든 `projects/midnight/apps/web/dist`를 [도메인 루트에서 정적 파일로 제공](projects/midnight/README.md#실행)합니다. |
 | 포포의 과일섬    | [웹 빌드와 랭킹 서버](projects/fruit-tide/README.md#로컬-실행과-검증)를 함께 준비합니다. 온라인 랭킹에는 Worker와 마이그레이션을 적용한 D1이 필요합니다.     |
 | 밤별 블로그      | [Vercel Git 연동](projects/blog/docs/deployment.md)으로 배포합니다.                                                                                          |
 
-Game Mate와 피식은 EC2의 Caddy와 PostgreSQL 18을 공유하되 DB role과 네트워크를 분리합니다. 덕담집은 같은 Caddy 뒤에서 자체 SQLite 볼륨을 사용합니다. 미디어는 비공개 S3의 서비스별 prefix에, DB 백업은 별도 버킷에 저장합니다. 배포와 복구 절차는 [EC2 운영 안내](deploy/shared-instance/README.md)를 따릅니다.
+Game Mate와 피식은 EC2의 Caddy와 PostgreSQL 18을 공유하되 DB role과 네트워크를 분리합니다. 미디어는 비공개 S3의 서비스별 prefix에, DB 백업은 별도 버킷에 저장합니다. 배포와 복구 절차는 [EC2 운영 안내](deploy/shared-instance/README.md)를 따릅니다.
 
 ## 관련 문서
 
